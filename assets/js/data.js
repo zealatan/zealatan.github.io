@@ -27,46 +27,27 @@ export const sections = [
     layout: "grid",
     cards: [
       {
-        badge: "ZedBoard + AD9361 · RF to RTL",
-        title: "ZedBoard + AD9361 — OFDM over a Real Radio, Sync Chain in RTL",
+        badge: "ZedBoard + AD9361 · RF → ISAC → RTL",
+        title: "ZedBoard + AD9361 — OFDM Radio, ISAC Sensing, Sync RTL",
         result:
-          "16-QAM OFDM transmitted through the actual RF chain (DAC → TX1A → SMA → RX1A → ADC) and recovered through a live constellation / BER GUI — and the same timing / CFO synchronization chain hardened into Verilog: place-and-routed on the xc7z020, bit-exact against a Python golden model, fed through a hand-written dual-clock async FIFO crossing the radio clock into the 100 MHz processing domain.",
+          "One OFDM waveform, end to end on one board: 16-QAM transmitted through the actual RF chain (DAC → TX1A → SMA → RX1A → ADC) with a live constellation / BER GUI; the same waveform reused, unchanged, as a monostatic radar that isolates a live walking person; and the timing / CFO synchronization chain hardened into Verilog — place-and-routed on the xc7z020, bit-exact against a Python golden model, fed through a hand-written dual-clock async FIFO crossing the radio clock into the 100 MHz processing domain.",
         metrics: [
+          "ISAC: walking human +15.9 dB @ +1.6 m/s (measured, 4-static control)",
           "RF loopback: BER 0/4420 · EVM 1.8% (claimed, unverified) · 10 RX IQ captures measured",
-          "sync RTL: post-route 123 MHz MET (fmax ≈ 146 MHz) · DSP 9 · bit-exact (Verilator)",
-          "CDC FIFO: 122.88↔100 WNS +1.705 · 1×RAMB18 · report_cdc 0 Critical, no waiver",
-        ],
-        image: "assets/zedboard-ofdm-loopback.png",
-        imageAlt: "ZedBoard + FMCOMMS3 OFDM RF loopback monitoring GUI",
-        diff:
-          "CDC subsection — dual-clock async FIFO: gray-pointer design with 2FF crossings, a block-RAM FWFT prefetch stage, and disciplined status crossings, closed in a two-clock OOC P&R with per-crossing constraints; proven by 20 bound SVA, a 1,000,000-word soak, and 17-mutant fault injection (16/16 real bugs caught). The verification layers are complementary: a binary-pointer defect passes every P&R report and is caught only by the gray-coding SVA in simulation.",
-        verify:
-          "Radio: captured on the real AD9361 — the RX IQ captures, JTAG bring-up and IIOD link are log-backed; the decode-side figures (BER/EVM/SNR) are not (no decode log survived), so the project repo grades them unverified and so does this card. Brought up over JTAG only (no SD card, no Vivado), controlled through libiio v0.25 built from source with its serial backend plus a from-scratch stdlib tinyIIOD client. RTL: golden (cfo_golden.py) → committed test vectors (11 CFO + 8 correlator + a real capture) → Verilator full-length run, output-port stream equal to the golden sample-for-sample (0-LSB).",
-        note:
-          "L=2 (2 samples/clock) is verified at the detector-block level, not as a full-path silicon closure. The custom RTL is simulation- and OOC-P&R-proven and has not been loaded on the board — the board ran the stock ADI reference bitstream.",
-        links: [{ label: "CDC FIFO details →", href: "project-cdc-fifo.html" }],
-      },
-      {
-        badge: "ISAC — Comm Waveform as Radar",
-        title: "OFDM ISAC — Range-Doppler Human Sensing",
-        result:
-          "The same OFDM waveform is reused, unchanged, as a monostatic radar — a live walking person isolated over a static control on the real AD9361 radio.",
-        metrics: [
-          "walking human +15.9 dB @ +1.6 m/s",
-          "synthetic 2 targets at offset-0 bins",
-          "dR 4.88 m · dv 26.02 m/s @ 30.72 MSPS",
+          "RTL: 123 MHz MET · bit-exact (Verilator) · CDC FIFO report_cdc 0 Critical, no waiver",
         ],
         image: "assets/isac-walking-detection.png",
         imageAlt:
           "Measured Range-Doppler map: live walking human detected at +15.9 dB over a static control",
-        verify:
-          "Reciprocal filtering divides out the QAM symbols; a 2-D FFT forms a Range-Doppler map. Validated against ground truth at offset-0 bins on synthetic IQ, then run on measured IQ; detection by 4-capture static-reference subtraction, with direct leakage nulled at 0-Doppler (CFO ≈ 0). Frame sync shares the communication preamble correlator (equivalence measured on hardware).",
         diff:
-          "Includes the in-browser OFDM-ISAC Research Simulator — a monostatic Range-Doppler sensing laboratory, the synthetic perfect-sync model behind this hardware result.",
+          "CDC subsection — dual-clock async FIFO: gray-pointer design with 2FF crossings, a block-RAM FWFT prefetch stage, and disciplined status crossings, closed in a two-clock OOC P&R (122.88↔100 MHz WNS +1.705, 1×RAMB18); proven by 20 bound SVA, a 1,000,000-word soak, and 17-mutant fault injection (16/16 real bugs caught). The verification layers are complementary: a binary-pointer defect passes every P&R report and is caught only by the gray-coding SVA in simulation.",
+        verify:
+          "Radio: captured on the real AD9361 — RX IQ captures, JTAG-only bring-up (no SD card, no Vivado) and the IIOD link are log-backed; the decode-side BER/EVM/SNR figures are not (no decode log survived) and are graded unverified. ISAC: reciprocal filtering + 2-D FFT Range-Doppler, validated at offset-0 bins on synthetic IQ, then run on measured IQ with 4-capture static-reference subtraction. RTL: golden → committed test vectors (11 CFO + 8 correlator + a real capture) → Verilator full-length run, sample-for-sample equal (0-LSB).",
         note:
-          "The linked simulator is a synthetic, perfect-sync model; the numbers above are measured on an AD9361 radio.",
+          "The linked simulator is a synthetic, perfect-sync model; the ISAC numbers are measured on the radio. L=2 (2 samples/clock) is detector-block-level only. The custom RTL is simulation- and OOC-P&R-proven and has not been loaded on the board — the board ran the stock ADI reference bitstream.",
         links: [
           { label: "Range-Doppler simulator →", href: "ofdm-isac/index.html" },
+          { label: "CDC FIFO details →", href: "project-cdc-fifo.html" },
         ],
       },
     ],
