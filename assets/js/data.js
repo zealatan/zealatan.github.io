@@ -114,19 +114,19 @@ export const sections = [
     id: "hw",
     title: "Hardware-Verified (ZedBoard + AD9361)",
     intro:
-      "One communication OFDM waveform, taken from algorithm to real radio: a BER-0 RF loopback, the same waveform reused as a radar for human-motion sensing, and the synchronization chain hardened into timing-closed, golden-verified RTL. Hardware brought up entirely over JTAG on an aarch64 host.",
+      "One communication OFDM waveform, taken from algorithm to real radio: an RF loopback brought up entirely over JTAG (its BER-0 session figures are kept as claims — see the card), the same waveform reused as a radar for human-motion sensing (measured), and the synchronization chain hardened into timing-closed, golden-verified RTL.",
     layout: "grid",
     cards: [
       {
         badge: "Hardware RF Loopback",
         title: "ZedBoard + AD9361 — OFDM over a Real Radio",
         result:
-          "16-QAM OFDM transmitted through the actual RF chain (DAC → TX1A → SMA → RX1A → ADC) and recovered with zero bit errors.",
-        metrics: ["BER 0 / 4420 bits", "link EVM 1.8%", "34.8 dB SNR"],
+          "16-QAM OFDM transmitted through the actual RF chain (DAC → TX1A → SMA → RX1A → ADC) and recovered through a live constellation / BER GUI. The session's zero-bit-error decode is an honest claim, not a verified number: its decode logs were not preserved.",
+        metrics: ["BER 0 / 4420 · EVM 1.8% · 34.8 dB SNR (claimed, unverified)", "RX IQ captures: measured (10 preserved)", "JTAG bring-up + IIOD link: log-backed"],
         image: "assets/zedboard-ofdm-loopback.png",
         imageAlt: "ZedBoard + FMCOMMS3 OFDM RF loopback monitoring GUI",
         verify:
-          "Measured on the real radio. Brought up over JTAG only (no SD card, no Vivado); controlled through a from-scratch libiio serial backend speaking the no-OS IIOD protocol over UART, with a live constellation / spectrum / BER GUI.",
+          "Captured on the real radio: the RX IQ captures, JTAG bring-up and IIOD link are log-backed; the decode-side figures (BER/EVM/SNR) are not — no decode log survived, so the project repo grades them unverified and so does this card. Brought up over JTAG only (no SD card, no Vivado); controlled through libiio v0.25 built from source with its serial backend — plus a from-scratch stdlib tinyIIOD client — speaking the no-OS IIOD protocol over UART, with a live constellation / spectrum / BER GUI.",
         links: [],
       },
       {
@@ -160,7 +160,7 @@ export const sections = [
         verify:
           "golden (cfo_golden.py) → committed test vectors (vectors/*.npz: 11 CFO + 8 correlator + a real capture) → Verilator 5.044 full-length run, output-port stream equal to the integer golden sample-for-sample (0-LSB).",
         note:
-          "L=2 (2 samples/clock) is verified at the detector-block level (peak_detect_l2), not as a full-path silicon closure.",
+          "L=2 (2 samples/clock) is verified at the detector-block level (peak_detect_l2), not as a full-path silicon closure. Simulation- and OOC-P&R-proven: this RTL has not been loaded on the board — the board ran the stock ADI reference bitstream.",
         links: [],
       },
       {
