@@ -16,38 +16,6 @@ export const nav = [
   { label: "GitHub", href: profile.github },
 ];
 
-// Small inline flow diagram for the ZedBoard sync-RTL verification card.
-const syncVerifySvg = `
-  <svg viewBox="0 0 900 120" role="img" aria-labelledby="sync-flow-title" class="card-svg">
-    <title id="sync-flow-title">Golden model to Verilator bit-exact verification flow</title>
-    <defs>
-      <marker id="sfarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
-      </marker>
-    </defs>
-    <g font-family="IBM Plex Sans, sans-serif">
-      <rect x="6" y="34" width="180" height="52" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-      <text x="96" y="58" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">Python golden</text>
-      <text x="96" y="74" text-anchor="middle" font-size="10" fill="#5b6472">cfo_golden.py</text>
-
-      <rect x="236" y="34" width="180" height="52" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-      <text x="326" y="58" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">Test vectors</text>
-      <text x="326" y="74" text-anchor="middle" font-size="10" fill="#5b6472">vectors/*.npz + real capture</text>
-
-      <rect x="466" y="34" width="180" height="52" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-      <text x="556" y="58" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">Verilator 5.044</text>
-      <text x="556" y="74" text-anchor="middle" font-size="10" fill="#5b6472">full-length sim</text>
-
-      <rect x="696" y="34" width="198" height="52" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" />
-      <text x="795" y="58" text-anchor="middle" font-size="12" font-weight="600" fill="#2c3e63">Bit-exact ✓</text>
-      <text x="795" y="74" text-anchor="middle" font-size="10" fill="#5b6472">0-LSB on output ports</text>
-
-      <line x1="186" y1="60" x2="234" y2="60" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sfarrow)" />
-      <line x1="416" y1="60" x2="464" y2="60" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sfarrow)" />
-      <line x1="646" y1="60" x2="694" y2="60" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sfarrow)" />
-    </g>
-  </svg>
-`;
 
 
 export const sections = [
@@ -59,16 +27,24 @@ export const sections = [
     layout: "grid",
     cards: [
       {
-        badge: "Hardware RF Loopback",
-        title: "ZedBoard + AD9361 — OFDM over a Real Radio",
+        badge: "ZedBoard + AD9361 · RF to RTL",
+        title: "ZedBoard + AD9361 — OFDM over a Real Radio, Sync Chain in RTL",
         result:
-          "16-QAM OFDM transmitted through the actual RF chain (DAC → TX1A → SMA → RX1A → ADC) and recovered through a live constellation / BER GUI. The session's zero-bit-error decode is an honest claim, not a verified number: its decode logs were not preserved.",
-        metrics: ["BER 0 / 4420 · EVM 1.8% · 34.8 dB SNR (claimed, unverified)", "RX IQ captures: measured (10 preserved)", "JTAG bring-up + IIOD link: log-backed"],
+          "16-QAM OFDM transmitted through the actual RF chain (DAC → TX1A → SMA → RX1A → ADC) and recovered through a live constellation / BER GUI — and the same timing / CFO synchronization chain hardened into Verilog: place-and-routed on the xc7z020, bit-exact against a Python golden model, fed through a hand-written dual-clock async FIFO crossing the radio clock into the 100 MHz processing domain.",
+        metrics: [
+          "RF loopback: BER 0/4420 · EVM 1.8% (claimed, unverified) · 10 RX IQ captures measured",
+          "sync RTL: post-route 123 MHz MET (fmax ≈ 146 MHz) · DSP 9 · bit-exact (Verilator)",
+          "CDC FIFO: 122.88↔100 WNS +1.705 · 1×RAMB18 · report_cdc 0 Critical, no waiver",
+        ],
         image: "assets/zedboard-ofdm-loopback.png",
         imageAlt: "ZedBoard + FMCOMMS3 OFDM RF loopback monitoring GUI",
+        diff:
+          "CDC subsection — dual-clock async FIFO: gray-pointer design with 2FF crossings, a block-RAM FWFT prefetch stage, and disciplined status crossings, closed in a two-clock OOC P&R with per-crossing constraints; proven by 20 bound SVA, a 1,000,000-word soak, and 17-mutant fault injection (16/16 real bugs caught). The verification layers are complementary: a binary-pointer defect passes every P&R report and is caught only by the gray-coding SVA in simulation.",
         verify:
-          "Captured on the real radio: the RX IQ captures, JTAG bring-up and IIOD link are log-backed; the decode-side figures (BER/EVM/SNR) are not — no decode log survived, so the project repo grades them unverified and so does this card. Brought up over JTAG only (no SD card, no Vivado); controlled through libiio v0.25 built from source with its serial backend — plus a from-scratch stdlib tinyIIOD client — speaking the no-OS IIOD protocol over UART, with a live constellation / spectrum / BER GUI.",
-        links: [],
+          "Radio: captured on the real AD9361 — the RX IQ captures, JTAG bring-up and IIOD link are log-backed; the decode-side figures (BER/EVM/SNR) are not (no decode log survived), so the project repo grades them unverified and so does this card. Brought up over JTAG only (no SD card, no Vivado), controlled through libiio v0.25 built from source with its serial backend plus a from-scratch stdlib tinyIIOD client. RTL: golden (cfo_golden.py) → committed test vectors (11 CFO + 8 correlator + a real capture) → Verilator full-length run, output-port stream equal to the golden sample-for-sample (0-LSB).",
+        note:
+          "L=2 (2 samples/clock) is verified at the detector-block level, not as a full-path silicon closure. The custom RTL is simulation- and OOC-P&R-proven and has not been loaded on the board — the board ran the stock ADI reference bitstream.",
+        links: [{ label: "CDC FIFO details →", href: "project-cdc-fifo.html" }],
       },
       {
         badge: "ISAC — Comm Waveform as Radar",
@@ -92,25 +68,6 @@ export const sections = [
         links: [
           { label: "Range-Doppler simulator →", href: "ofdm-isac/index.html" },
         ],
-      },
-      {
-        badge: "Sync RTL + CDC · Golden-Verified",
-        title: "ZedBoard Sync Chain RTL — Timing-Closed, Bit-Exact, CDC-Crossed",
-        result:
-          "The timing / CFO synchronization chain implemented in Verilog, place-and-routed on the ZedBoard's xc7z020 and proven bit-exact against a Python golden model — fed through a hand-written dual-clock async FIFO that crosses the radio clock into the 100 MHz processing domain.",
-        metrics: [
-          "sync: post-route 123 MHz MET (fmax ≈ 146 MHz) · DSP 9 · bit-exact (Verilator)",
-          "CDC FIFO: 122.88↔100 WNS +1.705 · 1×RAMB18 · report_cdc 0 Critical, no waiver",
-          "FIFO proof: 20 SVA · 1e6-word soak · 16/16 mutants caught",
-        ],
-        svg: syncVerifySvg,
-        diff:
-          "CDC subsection — dual-clock async FIFO: gray-pointer design with 2FF crossings, a block-RAM FWFT prefetch stage, and disciplined status crossings, closed in a two-clock OOC P&R with per-crossing constraints. The verification layers are complementary: a binary-pointer defect passes every P&R report (timing, report_cdc, bus-skew, methodology) and is caught only by the gray-coding SVA in simulation — both layers are shipped, with each layer's misses recorded.",
-        verify:
-          "Sync chain: golden (cfo_golden.py) → committed test vectors (vectors/*.npz: 11 CFO + 8 correlator + a real capture) → Verilator 5.044 full-length run, output-port stream equal to the integer golden sample-for-sample (0-LSB). FIFO: 20 bound SVA properties, 126/126 functional runs over 7 clock ratios × both RAM variants, 1,000,000-word soak × 3 seeds, 17-mutant fault injection, 4 P&R negative controls.",
-        note:
-          "L=2 (2 samples/clock) is verified at the detector-block level (peak_detect_l2), not as a full-path silicon closure. Simulation- and OOC-P&R-proven: this RTL has not been loaded on the board — the board ran the stock ADI reference bitstream.",
-        links: [{ label: "CDC FIFO details →", href: "project-cdc-fifo.html" }],
       },
     ],
   },
