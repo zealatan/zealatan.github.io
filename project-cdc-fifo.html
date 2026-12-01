@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Dual-Clock Async FIFO (CDC) | Bumhee Lee</title>
+  <meta name="description" content="Hand-written dual-clock asynchronous FIFO in Verilog — gray-pointer design, SVA verification, CDC constraints, and two-clock place-and-route on xc7z020." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <a class="detail-back" href="index.html#projects">← Back to Projects</a>
+
+    <section class="hero detail-hero">
+      <span class="badge">CDC · Dual-Clock FIFO</span>
+      <h1>Radio-to-Processing Clock Crossing — Async FIFO</h1>
+      <p class="tagline">
+        A hand-written dual-clock asynchronous FIFO (Verilog, no vendor FIFO IP) for the boundary between an
+        AD9361 radio clock and a 100 MHz processing chain — taken through the full flow: gray-pointer design,
+        SystemVerilog-assertion verification, explicit CDC constraints, and two-clock place-and-route.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">1</span>Engineering Challenge</h2>
+      <p>
+        RX samples leave the radio in its own interface clock domain (122.88 MHz for a 30.72 MSPS 2R2T LVDS
+        configuration; 61.44 MHz for 1R1T) while the synchronization chain is timing-closed at 100 MHz. Moving
+        data between two unrelated clocks is where FPGA designs quietly go wrong: a correct crossing cannot be
+        shown by functional simulation alone, and cannot be shown by implementation reports alone. The goal of
+        this block was not just a working FIFO, but a crossing whose safety is <em>demonstrated at both
+        layers</em> — and whose remaining unprovable residue (metastability) is bounded and stated instead of
+        ignored.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">2</span>Architecture</h2>
+      <p>
+        The core follows the classic two-clock structure: binary+gray write/read pointers with one extra MSB,
+        each gray pointer 2FF-synchronized into the opposite domain, and full/empty computed in their own
+        domains from the synchronized opposite pointer — so a stale pointer is always pessimistic, never
+        optimistic. The write side is drop-capable for an ADC source that cannot be stalled (tail-drop with an
+        exact saturating drop counter); write-domain status crosses to the AXI-Lite domain through its own
+        disciplined crossings (2FF for the sticky flag, a toggle handshake for software clear, a request/ack
+        snapshot for the multi-bit counter — never a raw multi-bit bus). A selectable
+        <code>RAM_STYLE</code> parameter chooses between a distributed-RAM FWFT read and a block-RAM variant
+        that keeps first-word-fall-through semantics through a 2-slot prefetch stage with an
+        (occupancy, in-flight) state machine and a head-bypass for the simultaneous pop-and-arrive corner.
+      </p>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 300" role="img" aria-labelledby="cdc-page-diagram-title">
+          <title id="cdc-page-diagram-title">Dual-clock async FIFO: write domain, gray-pointer 2FF crossings, read domain with prefetch, status crossing</title>
+          <defs>
+            <marker id="cdcparrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <line x1="450" y1="8" x2="450" y2="292" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="6 4" />
+            <text x="440" y="20" text-anchor="end" font-size="11" font-weight="600" fill="#5b6472">write domain · l_clk 122.88 MHz</text>
+            <text x="460" y="20" font-size="11" font-weight="600" fill="#5b6472">read domain · aclk 100 MHz</text>
+
+            <rect x="14" y="40" width="150" height="46" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="89" y="60" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">write pointer</text>
+            <text x="89" y="76" text-anchor="middle" font-size="10" fill="#5b6472">binary + gray</text>
+
+            <rect x="14" y="110" width="150" height="46" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="89" y="130" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">full / drop logic</text>
+            <text x="89" y="146" text-anchor="middle" font-size="10" fill="#5b6472">tail-drop + drop_count</text>
+
+            <rect x="330" y="62" width="240" height="56" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.4" />
+            <text x="450" y="85" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">dual-clock RAM</text>
+            <text x="450" y="101" text-anchor="middle" font-size="10" fill="#5b6472">1×RAMB18 (block) · registered read</text>
+            <line x1="164" y1="63" x2="328" y2="80" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcparrow)" />
+
+            <rect x="380" y="140" width="140" height="34" rx="6" fill="#f3f1ec" stroke="#2c3e63" stroke-width="1.2" />
+            <text x="450" y="161" text-anchor="middle" font-size="11" font-weight="600" fill="#2c3e63">2FF sync ×2</text>
+            <line x1="164" y1="150" x2="378" y2="153" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcparrow)" />
+            <line x1="522" y1="160" x2="700" y2="160" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcparrow)" />
+            <text x="270" y="142" text-anchor="middle" font-size="10" fill="#5b6472">wr_gray →</text>
+            <text x="610" y="151" text-anchor="middle" font-size="10" fill="#5b6472">→ empty / count</text>
+            <line x1="700" y1="178" x2="524" y2="172" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcparrow)" />
+            <line x1="378" y1="168" x2="166" y2="128" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcparrow)" />
+            <text x="612" y="192" text-anchor="middle" font-size="10" fill="#5b6472">← rd_gray</text>
+
+            <rect x="700" y="52" width="186" height="76" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="793" y="72" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">prefetch stage</text>
+            <text x="793" y="88" text-anchor="middle" font-size="10" fill="#5b6472">2-slot buffer · (occ, inflight) FSM</text>
+            <text x="793" y="104" text-anchor="middle" font-size="10" fill="#5b6472">head bypass on pop + arrive</text>
+            <line x1="570" y1="90" x2="698" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcparrow)" />
+            <rect x="700" y="142" width="186" height="40" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" />
+            <text x="793" y="166" text-anchor="middle" font-size="11" font-weight="600" fill="#2c3e63">FWFT AXI-Stream out</text>
+            <line x1="793" y1="128" x2="793" y2="140" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcparrow)" />
+
+            <rect x="14" y="216" width="872" height="64" rx="6" fill="#ffffff" stroke="#9aa3b2" stroke-width="1" />
+            <text x="30" y="238" font-size="11" font-weight="600" fill="#1c2b4a">status crossing → AXI-Lite</text>
+            <text x="30" y="258" font-size="10" fill="#5b6472">overflow_sticky: 2FF → &#160;·&#160; software clear: toggle handshake ← &#160;·&#160; drop_count: request/ack snapshot (no raw multi-bit bus) ⇄</text>
+            <text x="30" y="274" font-size="10" fill="#5b6472">every crossing carries set_max_delay -datapath_only · gray buses add set_bus_skew · all sync flops ASYNC_REG</text>
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">
+        One substantive CDC boundary (gray pointers through the dual-clock RAM) plus the status-plane
+        crossings. In the block-RAM variant the data crossing lives inside the BRAM primitive itself.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">3</span>Verification — two complementary layers</h2>
+      <p>
+        <strong>Simulation layer:</strong> 20 SystemVerilog assertions are bound into the design (gray
+        one-bit-change per increment, synced-pointer never-overtake, occupancy bounds, FWFT/AXI-Stream hold,
+        reset and prefetch invariants, status-handshake rules), each with an antecedent counter so a property
+        that never fires fails the gate — no vacuous passes. On top of that: a functional suite of 10 test
+        classes across 7 clock-ratio cases (126/126 passing over both RAM variants), a 1,000,000-word soak per
+        ratio × 3 seeds × both variants, a cross-domain address-collision margin check (measured ≥ 16.3 ns
+        against a 2-read-period theoretical bound), and 17-mutant fault injection in which all 16 real bugs
+        are caught and the one safe-direction mutant is correctly not flagged.
+      </p>
+      <p>
+        <strong>Implementation layer:</strong> the FIFO is closed inside a two-clock out-of-context top
+        (122.88↔100 MHz and 61.44↔100 MHz) with per-crossing <code>set_max_delay -datapath_only</code>,
+        <code>set_bus_skew</code> on the gray buses, and <code>ASYNC_REG</code> on every synchronizer flop;
+        <code>report_cdc</code>, <code>report_bus_skew</code> and <code>report_methodology</code> are part of
+        the committed evidence, together with four negative-control runs (constraints removed, synchronizer
+        removed, 1-FF synchronizer, binary pointer crossing) that prove the reports actually detect broken CDC.
+      </p>
+      <p>
+        The two layers are complementary, not redundant. A deliberately injected
+        <em>binary-pointer crossing</em> — gray coding removed — passes <em>every</em> implementation report:
+        timing is met, report_cdc still sees "multi-bit, 2FF, ASYNC_REG" and cannot know the coding is wrong,
+        bus-skew and methodology stay clean. Only the simulation layer's gray-coding assertion and mutation
+        suite catch it. Conversely, a missing or single-flop synchronizer can slip through functional
+        simulation windows but is flagged Critical by report_cdc. Shipping both layers, with the misses of
+        each honestly recorded, is the point of this block.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">4</span>Results — block-RAM configuration</h2>
+      <p>All figures below are taken directly from the project's committed timing, CDC, and utilization reports.</p>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">WNS +1.705 ns</span>
+          <span class="label">Post-route, 122.88 ↔ 100 MHz two-clock closure (xc7z020, OOC)</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">WNS +1.687 ns</span>
+          <span class="label">Post-route, 61.44 ↔ 100 MHz (1R1T alternative clock)</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">0 Critical</span>
+          <span class="label">report_cdc — with <strong>no waiver needed</strong>: the data crossing lives inside the dual-clock BRAM</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">1× RAMB18</span>
+          <span class="label">FIFO storage (0 LUTRAM) · read latency exactly 1 cycle (DOA/DOB_REG = 0, checked in synthesis)</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">109 LUT · 212 FF</span>
+          <span class="label">FIFO + status-CDC logic, post-route (block variant)</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">41 ns</span>
+          <span class="label">FWFT first-word latency at 122.88↔100 MHz (measured in simulation)</span>
+        </div>
+      </div>
+
+      <h3 style="margin-top:28px;">Distributed vs block variant (same constraints, same suite)</h3>
+      <ul>
+        <li><strong>Timing (122.88↔100 / 61.44↔100):</strong> distributed WNS +0.191 / +1.168 — block WNS +1.705 / +1.687, both MET in all four runs.</li>
+        <li><strong>Resources:</strong> distributed 510 LUT · 161 FF · 352 LUTRAM · 0 BRAM — block 109 LUT · 212 FF · 0 LUTRAM · 1×RAMB18.</li>
+        <li><strong>report_cdc waivers:</strong> distributed needs a recorded 104-endpoint waiver (the FWFT asynchronous-read data path lands on non-FF capture primitives; safe by the gray-pointer handshake, bounded by datapath-only max-delay) — block needs <strong>none</strong>.</li>
+        <li><strong>FWFT latency:</strong> distributed 21 ns — block 41 ns (+2 read cycles from the registered RAM read and prefetch, irrelevant at frame-scale latencies).</li>
+        <li><strong>Choice:</strong> the block variant is the recommended integration configuration (fewer LUTs, more margin, structurally cleaner CDC story); the module default stays distributed so the earlier committed evidence remains the default build.</li>
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">5</span>Limitations — stated, not hidden</h2>
+      <ul>
+        <li><strong>Not on a board.</strong> The two-clock closure is an out-of-context top with real clock and CDC constraints but no pinout; the FIFO has not been loaded on hardware, and block-design integration is future work.</li>
+        <li><strong>I/O timing unverified.</strong> With no pinout there are no input/output delay constraints; I/O timing is explicitly out of scope of these results.</li>
+        <li><strong>Metastability is an estimate.</strong> RTL simulation cannot exercise metastability; the synchronizers are covered by a 2FF-vs-3FF MTBF calculation from published device-class constants, by the gray one-bit-change assertions, and by the implementation constraints — an estimate and an argument, not a measurement.</li>
+        <li><strong>Radio clock mode assumed.</strong> Both candidate radio clocks (122.88 MHz 2R2T, 61.44 MHz 1R1T) are designed for and closed; which one the eventual board build uses is not yet pinned down.</li>
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">6</span>Tools &amp; Source</h2>
+      <p>
+        Vivado 2024.2 — xsim for the SVA/functional/soak/mutation suites, synthesis and place-and-route for
+        the two-clock closure and the CDC/bus-skew/methodology reports. All runs are driven by exit-code
+        gate scripts, so every number above is regenerable from a single command.
+      </p>
+      <p class="result-note">
+        The source and the full evidence set (reports, logs, mutation tables, design note) live in a private
+        repository; access available on request.
+      </p>
+      <div class="detail-links">
+        <a href="index.html#projects">Back to Projects →</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script type="module">
+    import { profile, nav, footerText } from "./assets/js/data.js";
+    import { renderNav, renderFooter } from "./assets/js/render.js";
+    renderNav(document.getElementById("nav"), { siteTitle: profile.name, items: nav });
+    renderFooter(document.getElementById("footer"), footerText);
+  </script>
+</body>
+</html>

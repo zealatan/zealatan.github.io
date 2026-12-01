@@ -49,6 +49,66 @@ const syncVerifySvg = `
   </svg>
 `;
 
+// Inline structure diagram for the dual-clock async FIFO (CDC) card.
+const cdcFifoSvg = `
+  <svg viewBox="0 0 900 300" role="img" aria-labelledby="cdc-fifo-title" class="card-svg">
+    <title id="cdc-fifo-title">Dual-clock async FIFO: write domain, gray-pointer 2FF crossings, read domain with prefetch, status crossing</title>
+    <defs>
+      <marker id="cdcarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+      </marker>
+    </defs>
+    <g font-family="IBM Plex Sans, sans-serif">
+      <!-- clock-domain boundary -->
+      <line x1="450" y1="8" x2="450" y2="292" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="6 4" />
+      <text x="440" y="20" text-anchor="end" font-size="11" font-weight="600" fill="#5b6472">write domain · l_clk 122.88 MHz</text>
+      <text x="460" y="20" font-size="11" font-weight="600" fill="#5b6472">read domain · aclk 100 MHz</text>
+
+      <!-- write side -->
+      <rect x="14" y="40" width="150" height="46" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+      <text x="89" y="60" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">write pointer</text>
+      <text x="89" y="76" text-anchor="middle" font-size="10" fill="#5b6472">binary + gray</text>
+
+      <rect x="14" y="110" width="150" height="46" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+      <text x="89" y="130" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">full / drop logic</text>
+      <text x="89" y="146" text-anchor="middle" font-size="10" fill="#5b6472">tail-drop + drop_count</text>
+
+      <!-- dual-clock RAM on the boundary -->
+      <rect x="330" y="62" width="240" height="56" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.4" />
+      <text x="450" y="85" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">dual-clock RAM</text>
+      <text x="450" y="101" text-anchor="middle" font-size="10" fill="#5b6472">1×RAMB18 (block) · registered read</text>
+      <line x1="164" y1="63" x2="328" y2="80" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcarrow)" />
+
+      <!-- gray pointer 2FF crossings -->
+      <rect x="380" y="140" width="140" height="34" rx="6" fill="#f3f1ec" stroke="#2c3e63" stroke-width="1.2" />
+      <text x="450" y="161" text-anchor="middle" font-size="11" font-weight="600" fill="#2c3e63">2FF sync ×2</text>
+      <line x1="164" y1="150" x2="378" y2="153" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcarrow)" />
+      <line x1="522" y1="160" x2="700" y2="160" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcarrow)" />
+      <text x="270" y="142" text-anchor="middle" font-size="10" fill="#5b6472">wr_gray →</text>
+      <text x="610" y="151" text-anchor="middle" font-size="10" fill="#5b6472">→ empty / count</text>
+      <line x1="700" y1="178" x2="524" y2="172" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcarrow)" />
+      <line x1="378" y1="168" x2="166" y2="128" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcarrow)" />
+      <text x="612" y="192" text-anchor="middle" font-size="10" fill="#5b6472">← rd_gray</text>
+
+      <!-- read side: prefetch + FWFT -->
+      <rect x="700" y="52" width="186" height="76" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+      <text x="793" y="72" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">prefetch stage</text>
+      <text x="793" y="88" text-anchor="middle" font-size="10" fill="#5b6472">2-slot buffer · (occ, inflight) FSM</text>
+      <text x="793" y="104" text-anchor="middle" font-size="10" fill="#5b6472">head bypass on pop + arrive</text>
+      <line x1="570" y1="90" x2="698" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcarrow)" />
+      <rect x="700" y="142" width="186" height="40" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" />
+      <text x="793" y="166" text-anchor="middle" font-size="11" font-weight="600" fill="#2c3e63">FWFT AXI-Stream out</text>
+      <line x1="793" y1="128" x2="793" y2="140" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcarrow)" />
+
+      <!-- status crossing strip -->
+      <rect x="14" y="216" width="872" height="64" rx="6" fill="#ffffff" stroke="#9aa3b2" stroke-width="1" />
+      <text x="30" y="238" font-size="11" font-weight="600" fill="#1c2b4a">status crossing → AXI-Lite</text>
+      <text x="30" y="258" font-size="10" fill="#5b6472">overflow_sticky: 2FF →&#160;&#160;·&#160;&#160;software clear: toggle handshake ←&#160;&#160;·&#160;&#160;drop_count: request/ack snapshot (no raw multi-bit bus) ⇄</text>
+      <text x="30" y="274" font-size="10" fill="#5b6472">every crossing carries set_max_delay -datapath_only · gray buses add set_bus_skew · all sync flops ASYNC_REG</text>
+    </g>
+  </svg>
+`;
+
 export const sections = [
   {
     id: "hw",
@@ -102,6 +162,23 @@ export const sections = [
         note:
           "L=2 (2 samples/clock) is verified at the detector-block level (peak_detect_l2), not as a full-path silicon closure.",
         links: [],
+      },
+      {
+        badge: "CDC · Dual-Clock FIFO",
+        title: "Radio-to-Processing Clock Crossing — Async FIFO",
+        result:
+          "A hand-written dual-clock asynchronous FIFO (Verilog) taken through the full flow: gray-pointer design, SVA verification, CDC constraints, and two-clock place-and-route.",
+        metrics: [
+          "122.88↔100 MHz WNS +1.705 · 61.44↔100 +1.687 (block)",
+          "1×RAMB18 · report_cdc 0 Critical, no waiver",
+          "20 SVA · 1e6-word soak · 16/16 mutants caught",
+        ],
+        svg: cdcFifoSvg,
+        verify:
+          "Verified twice over, by complementary layers: simulation (20 bound SVA properties, a 1,000,000-word soak across 7 clock ratios × 3 seeds × both RAM variants, and 17-mutant fault injection — all 16 real bugs caught) and implementation (two-clock OOC place-and-route with per-crossing max-delay/bus-skew constraints, report_cdc, and 4 negative-control runs). The layers are complementary, not redundant: a binary-pointer-crossing defect passes every P&R report — timing, report_cdc, bus-skew, methodology — and is caught only by the gray-coding SVA in simulation; conversely, a missing synchronizer passes functional simulation windows and is flagged by report_cdc.",
+        note:
+          "OOC top with real two-clock constraints — not loaded on a board; I/O timing unconstrained; metastability is an MTBF estimate, not a measurement. Details and limitations on the project page.",
+        links: [{ label: "Project details →", href: "project-cdc-fifo.html" }],
       },
     ],
   },
