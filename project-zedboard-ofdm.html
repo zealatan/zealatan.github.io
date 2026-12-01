@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>ZedBoard + AD9361 — OFDM Radio, ISAC, Sync RTL | Bumhee Lee</title>
+  <meta name="description" content="One OFDM waveform end-to-end on a ZedBoard + AD9361: RF loopback, Range-Doppler human sensing, and a timing-closed, golden-verified synchronization chain with a custom CDC FIFO." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <a class="detail-back" href="index.html#projects">← Back to Projects</a>
+
+    <section class="hero detail-hero">
+      <span class="badge">ZedBoard + AD9361 · RF → ISAC → RTL</span>
+      <h1>One OFDM Waveform, End to End on One Board</h1>
+      <p class="tagline">
+        A ZedBoard + AD9361 (FMCOMMS3) project built around a single 16-QAM OFDM waveform: transmitted over
+        the real RF chain, reused unchanged as a radar for human-motion sensing, and finally hardened into
+        timing-closed, golden-verified synchronization RTL with a custom clock-domain-crossing FIFO.
+        Every figure on this page carries its evidence grade — measured, log-backed, or claimed-but-unverified.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">1</span>System &amp; Bring-Up</h2>
+      <p>
+        The board was brought up entirely over JTAG — no SD card and no Vivado on the host. OpenOCD drives the
+        Zynq PS directly (boot-mode readout, DDR probe, bare-metal app load), the PL is programmed with
+        openFPGALoader, and the radio is controlled through libiio v0.25 built from source with its serial
+        backend — plus a from-scratch, stdlib-only tinyIIOD client — speaking the no-OS IIOD protocol over
+        UART. A live constellation / spectrum / BER GUI monitors the link. The bring-up steps are log-backed:
+        TAP identification, boot-mode registers, PL DONE status, and the IIOD capture sessions.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">2</span>RF Loopback — with its evidence stated honestly</h2>
+      <div class="evidence-figure" style="margin-bottom:16px;">
+        <img src="assets/zedboard-ofdm-loopback.png" alt="ZedBoard + FMCOMMS3 OFDM RF loopback monitoring GUI" />
+        <p class="diagram-caption" style="margin:8px 0 0;">Live monitoring GUI during the RF loopback session: constellation, spectrum, and BER readout.</p>
+      </div>
+      <p>
+        16-QAM OFDM was transmitted through the actual RF chain (DAC → TX1A → SMA cable → RX1A → ADC) and
+        recovered through the live GUI. What survives as evidence is graded:
+      </p>
+      <ul>
+        <li><strong>Measured / log-backed:</strong> the JTAG bring-up, the IIOD link, the capture sessions, and 10 preserved RX IQ captures.</li>
+        <li><strong>Claimed, unverified:</strong> the session's BER 0/4420, EVM 1.8% and 34.8 dB SNR figures — their decode logs were not preserved, so the project repo grades them as claims and this page does the same. The constellation screenshots above are indirect support, not proof.</li>
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">3</span>ISAC — the Communication Waveform as a Radar</h2>
+      <div class="evidence-figure" style="margin-bottom:16px;">
+        <img src="assets/isac-walking-detection.png" alt="Measured Range-Doppler map: live walking human detected at +15.9 dB over a static control" />
+        <p class="diagram-caption" style="margin:8px 0 0;">Measured on the radio: a live walking person isolated at +15.9 dB (+1.6 m/s) over a 4-capture static control.</p>
+      </div>
+      <p>
+        The same OFDM waveform is reused, unchanged, as a monostatic radar. Reciprocal filtering divides out
+        the QAM symbols; a 2-D FFT forms the Range-Doppler map; detection subtracts a 4-capture static
+        reference, with direct leakage nulled at 0-Doppler (CFO ≈ 0). The algorithm was first validated
+        against ground truth at offset-0 bins on synthetic IQ, then run on measured IQ from the AD9361.
+        Frame sync shares the communication preamble correlator, with the timebase equivalence measured on
+        hardware. An in-browser <a href="ofdm-isac/index.html">Range-Doppler research simulator</a> implements
+        the same synthetic, perfect-sync model behind this result.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">4</span>Synchronization Chain in RTL — Golden-Verified, Timing-Closed</h2>
+      <p>
+        The timing / CFO synchronization chain was then hardened into Verilog-2001 and place-and-routed
+        out-of-context on the ZedBoard's xc7z020: post-route <strong>123 MHz MET</strong> (fmax ≈ 146 MHz) at
+        9 DSP48s and ~11.6% logic LUTs, against a 30.72 MSPS line rate. Functional correctness is proven
+        bit-exact: a Python golden model generates committed test vectors (11 CFO cases, 8 correlator cases,
+        and a real RF capture), and full-length Verilator runs match the golden output stream
+        sample-for-sample (0-LSB), including randomized gapped-valid streaming. L=2 (2 samples/clock)
+        operation is verified at the detector-block level, not as a full-path closure.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">5</span>Clock-Domain Crossing — a Hand-Written Async FIFO</h2>
+      <p>
+        Feeding that chain from the radio clock is its own discipline: a hand-written dual-clock asynchronous
+        FIFO (gray pointers, 2FF synchronizers, a block-RAM FWFT prefetch stage, disciplined status
+        crossings) closed in a two-clock place-and-route at 122.88↔100 MHz with per-crossing CDC constraints —
+        report_cdc clean with no waiver in the block-RAM configuration. Its verification combines 20 bound SVA
+        properties, a million-word soak, 17-mutant fault injection, and P&amp;R negative controls; the
+        simulation and implementation layers are deliberately complementary, each catching defects the other
+        cannot. Full write-up: <a href="project-cdc-fifo.html">CDC FIFO project page</a>.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">6</span>Limitations — stated, not hidden</h2>
+      <ul>
+        <li><strong>Loopback figures are claims.</strong> BER/EVM/SNR from the loopback session lack preserved decode logs; only the captures and bring-up are log-backed.</li>
+        <li><strong>The custom RTL has not run on the board.</strong> It is simulation- and OOC-P&amp;R-proven; the board itself ran the stock ADI reference bitstream, and block-design integration is future work.</li>
+        <li><strong>No I/O timing.</strong> The OOC closures carry real clock and CDC constraints but no pinout.</li>
+        <li><strong>Throughput was never measured successfully</strong> — the committed bench log records a failed run, and the host link (UART) is a deliberate bring-up bottleneck, not a datapath result.</li>
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">7</span>Tools &amp; Source</h2>
+      <p>
+        OpenOCD + openFPGALoader (JTAG bring-up) · libiio / no-OS IIOD (radio control) · Python/NumPy (golden
+        models, ISAC pipeline) · Verilator and Vivado 2024.2 xsim (verification) · Vivado 2024.2 (synthesis,
+        P&amp;R, report_cdc). All verification runs are driven by exit-code gate scripts.
+      </p>
+      <p class="result-note">
+        The source and full evidence set (logs, reports, captures, design notes) live in a private repository;
+        access available on request.
+      </p>
+      <div class="detail-links">
+        <a href="project-cdc-fifo.html">CDC FIFO details →</a>
+        <a href="ofdm-isac/index.html">Range-Doppler simulator →</a>
+        <a href="index.html#projects">Back to Projects →</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script type="module">
+    import { profile, nav, footerText } from "./assets/js/data.js";
+    import { renderNav, renderFooter } from "./assets/js/render.js";
+    renderNav(document.getElementById("nav"), { siteTitle: profile.name, items: nav });
+    renderFooter(document.getElementById("footer"), footerText);
+  </script>
+</body>
+</html>

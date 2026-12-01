@@ -30,24 +30,21 @@ export const sections = [
         badge: "ZedBoard + AD9361 · RF → ISAC → RTL",
         title: "ZedBoard + AD9361 — OFDM Radio, ISAC Sensing, Sync RTL",
         result:
-          "One OFDM waveform, end to end on one board: 16-QAM transmitted through the actual RF chain (DAC → TX1A → SMA → RX1A → ADC) with a live constellation / BER GUI; the same waveform reused, unchanged, as a monostatic radar that isolates a live walking person; and the timing / CFO synchronization chain hardened into Verilog — place-and-routed on the xc7z020, bit-exact against a Python golden model, fed through a hand-written dual-clock async FIFO crossing the radio clock into the 100 MHz processing domain.",
+          "One OFDM waveform end-to-end on one board: an RF loopback over the real AD9361 chain, the same waveform reused as a radar for human-motion sensing, and the synchronization chain hardened into timing-closed, golden-verified RTL behind a custom clock-domain-crossing FIFO.",
         metrics: [
-          "ISAC: walking human +15.9 dB @ +1.6 m/s (measured, 4-static control)",
-          "RF loopback: BER 0/4420 · EVM 1.8% (claimed, unverified) · 10 RX IQ captures measured",
-          "RTL: 123 MHz MET · bit-exact (Verilator) · CDC FIFO report_cdc 0 Critical, no waiver",
+          "ISAC: walking human +15.9 dB (measured)",
+          "sync RTL: 123 MHz MET · bit-exact to golden",
+          "CDC FIFO: report_cdc 0 Critical, no waiver",
         ],
         image: "assets/isac-walking-detection.png",
         imageAlt:
           "Measured Range-Doppler map: live walking human detected at +15.9 dB over a static control",
-        diff:
-          "CDC subsection — dual-clock async FIFO: gray-pointer design with 2FF crossings, a block-RAM FWFT prefetch stage, and disciplined status crossings, closed in a two-clock OOC P&R (122.88↔100 MHz WNS +1.705, 1×RAMB18); proven by 20 bound SVA, a 1,000,000-word soak, and 17-mutant fault injection (16/16 real bugs caught). The verification layers are complementary: a binary-pointer defect passes every P&R report and is caught only by the gray-coding SVA in simulation.",
         verify:
-          "Radio: captured on the real AD9361 — RX IQ captures, JTAG-only bring-up (no SD card, no Vivado) and the IIOD link are log-backed; the decode-side BER/EVM/SNR figures are not (no decode log survived) and are graded unverified. ISAC: reciprocal filtering + 2-D FFT Range-Doppler, validated at offset-0 bins on synthetic IQ, then run on measured IQ with 4-capture static-reference subtraction. RTL: golden → committed test vectors (11 CFO + 8 correlator + a real capture) → Verilator full-length run, sample-for-sample equal (0-LSB).",
-        note:
-          "The linked simulator is a synthetic, perfect-sync model; the ISAC numbers are measured on the radio. L=2 (2 samples/clock) is detector-block-level only. The custom RTL is simulation- and OOC-P&R-proven and has not been loaded on the board — the board ran the stock ADI reference bitstream.",
+          "Evidence-graded throughout: measured, log-backed, and claimed-but-unverified figures are labeled as such — details, methods and limitations on the project page.",
         links: [
+          { label: "Project details →", href: "project-zedboard-ofdm.html" },
           { label: "Range-Doppler simulator →", href: "ofdm-isac/index.html" },
-          { label: "CDC FIFO details →", href: "project-cdc-fifo.html" },
+          { label: "CDC FIFO →", href: "project-cdc-fifo.html" },
         ],
       },
     ],
@@ -93,7 +90,7 @@ export const sections = [
           "A true end-to-end OFDM chain on complex IQ samples, entirely in the browser: Gray-QAM → pilots → unitary IFFT → CP → FIR multipath / CFO / SFO / phase-noise / PA / IQ channel → Schmidl-Cox + known-preamble sync → LS channel estimation → ZF/MMSE → recovered bits.",
         metrics: ["32-check numerical test suite", "Monte-Carlo BER/EVM in a worker", "versioned IQ test-vector export"],
         diff:
-          "What's different: sample-level IQ fidelity plus versioned test-vector export for RTL / hardware digital-twin comparison — the bridge to the silicon work above. Companion view — OFDM Live Dashboard: a channel-estimation algorithm playground (LS/LMMSE with Linear/FFT/2D/CNN interpolation, BER-vs-SNR across AWGN/EPA/EVA/ETU/Rician, FEC, interpolator comparison).",
+          "Sample-level IQ fidelity with versioned test-vector export — the bridge to the silicon work above. The companion Live Dashboard covers the channel-estimation side: LS/LMMSE estimators, four interpolators, BER-vs-SNR across standard channel models.",
         links: [
           { label: "Open E2E Simulator →", href: "ofdm-e2e/index.html" },
           { label: "E2E Math →", href: "ofdm-e2e/theory.html" },
@@ -116,12 +113,12 @@ export const sections = [
         result:
           "A pure-NumPy, specification-faithful NR downlink acquisition stack — PSS/SSS detection, PBCH with polar/BCH decoding per TS 38.211/38.212 — run through LEO geometry and NTN channel models, and validated by reproducing published results rather than inventing new ones.",
         metrics: [
-          "LEO geometry vs TR 38.742 refs: diff. RTT 288.6 µs (ref 287) · UL Doppler 8.40 kHz (ref 8.4)",
-          "published LEO blind-access result (IMDEA) reproduced on a ±60 kHz / 5 kHz search grid",
-          "PSS/SSS/PBCH index sets cross-checked against an independent open-source oracle",
+          "LEO geometry matches TR 38.742 references",
+          "published LEO blind-access result reproduced",
+          "TS 38.211/212-faithful PSS/SSS/PBCH stack",
         ],
         verify:
-          "Seed-fixed, one-command test harness: clean-loopback timing/PCI/MIB decode, multi-beam two-cell detection, and through-channel MIB decode over the full frequency-hypothesis grid — each gate encoded in code, not prose. The stack is a from-scratch reimplementation against the 3GPP documents; a third-party reference implementation is used only as a dev-time oracle, kept out of the runtime path.",
+          "Seed-fixed, one-command gates: loopback MIB decode, multi-beam detection, and full-grid acquisition through the NTN channel; an independent open-source implementation serves as a dev-time oracle only.",
         note:
           "Baseline theory and reproduction only — simulation, no hardware-in-the-loop; source in a private repository.",
         links: [],
