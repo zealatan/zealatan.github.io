@@ -123,6 +123,31 @@ export const sections = [
     ],
   },
   {
+    id: "ntn",
+    title: "Satellite NTN — 5G NR over LEO (Simulation Study)",
+    intro:
+      "A standards-faithful baseline study of 5G NR initial access over LEO satellite links (3GPP NTN): what acquisition looks like when a terminal has no GNSS and must handle satellite-scale delay and Doppler.",
+    layout: "grid",
+    cards: [
+      {
+        badge: "NR-NTN · Standards Baseline",
+        title: "GNSS-Free NR Initial Access over LEO — Baseline Simulation",
+        result:
+          "A pure-NumPy, specification-faithful NR downlink acquisition stack — PSS/SSS detection, PBCH with polar/BCH decoding per TS 38.211/38.212 — run through LEO geometry and NTN channel models, and validated by reproducing published results rather than inventing new ones.",
+        metrics: [
+          "LEO geometry vs TR 38.742 refs: diff. RTT 288.6 µs (ref 287) · UL Doppler 8.40 kHz (ref 8.4)",
+          "published LEO blind-access result (IMDEA) reproduced on a ±60 kHz / 5 kHz search grid",
+          "PSS/SSS/PBCH index sets cross-checked against an independent open-source oracle",
+        ],
+        verify:
+          "Seed-fixed, one-command test harness: clean-loopback timing/PCI/MIB decode, multi-beam two-cell detection, and through-channel MIB decode over the full frequency-hypothesis grid — each gate encoded in code, not prose. The stack is a from-scratch reimplementation against the 3GPP documents; a third-party reference implementation is used only as a dev-time oracle, kept out of the runtime path.",
+        note:
+          "Baseline theory and reproduction only — simulation, no hardware-in-the-loop; source in a private repository.",
+        links: [],
+      },
+    ],
+  },
+  {
     id: "research",
     title: "SDR · mmWave Research & Publications",
     intro:
