@@ -29,7 +29,6 @@ const SECTION_META = {
   equation: { label: 'Key Equation',                   cls: 'equation' },
   rtl:      { label: 'Where It Exists in Our RTL',     cls: 'rtl'      },
   evidence: { label: 'Measured Evidence',              cls: 'evidence' },
-  interview:{ label: 'Interview Preparation',          cls: 'interview'},
 };
 
 export function section(kind, content, opts = {}) {
@@ -70,22 +69,6 @@ export function rtlRef(items) {
         ${it.localNote ? ` <span class="ins-badge ins-badge-warn">${it.localNote}</span>` : ''}</div>
     </div>`));
   }
-  return wrap;
-}
-
-export function interview(qa) {
-  // qa: {fundamental, advanced, model, spoken, mistake}
-  const wrap = h('<div class="ins-qa"></div>');
-  const block = (title, body, open = false) => {
-    const d = h(`<details class="ins-qa-item"${open ? ' open' : ''}>
-      <summary>${title}</summary><div class="ins-qa-body">${body}</div></details>`);
-    wrap.appendChild(d);
-  };
-  block(`Q (fundamental): ${qa.fundamental.q}`, qa.fundamental.a, true);
-  block(`Q (advanced): ${qa.advanced.q}`, qa.advanced.a);
-  block('Model answer (concise)', qa.model);
-  block('30–60 s spoken explanation', `<em>${qa.spoken}</em>`);
-  block('Common design mistake', `⚠ ${qa.mistake}`);
   return wrap;
 }
 

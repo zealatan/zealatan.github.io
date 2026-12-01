@@ -123,37 +123,6 @@ export const ch1 = {
     ev.appendChild(W.provenance(provFix));
     root.appendChild(W.section('evidence', ev, { badge: 'MEASURED', badgeKind: 'measured' }));
 
-    root.appendChild(W.section('interview', W.interview({
-      fundamental: {
-        q: 'How can a circuit have hundreds of cycles of latency but still process one sample per clock?',
-        a: 'Because latency and initiation interval are different quantities. A pipeline ' +
-          'holds many samples in flight simultaneously — each register stage holds a ' +
-          'different one. Latency counts the stages a single sample crosses; throughput ' +
-          'counts how often a new sample enters. With no structural hazards the II is 1 ' +
-          'regardless of depth. In this project the RX frame latency is 10,023 cycles, ' +
-          'yet the input accepts exactly one sample every clock for 100 straight frames.',
-      },
-      advanced: {
-        q: 'Your measured steady-state throughput is 0.9973 instead of 1.0. Where do you look first?',
-        a: 'At control-path boundaries, not the datapath: a datapath that is II=1 ' +
-          'everywhere still stalls if an FSM takes an extra cycle at a block boundary. ' +
-          'Here the 11 missing cycles per slot were exactly the 11 data-symbol ' +
-          'boundaries — a read-enable that dropped for one cycle during buffer handover. ' +
-          'Counting transfers per window and diffing transfer timestamps localizes it immediately.',
-      },
-      model: 'Latency = pipeline depth (cycles per sample); II = cycles between new ' +
-        'samples; throughput = 1/II × f_clk. Deep pipelines trade latency for clock ' +
-        'frequency while II stays 1.',
-      spoken: 'I would say: think of a car factory. A car takes eight hours to cross the ' +
-        'line — that is latency. But a finished car leaves every two minutes — that is ' +
-        'throughput. RTL pipelines are the same: our TX slot has a few cycles of fill ' +
-        'latency, but once streaming it delivers exactly one IQ sample per clock, and we ' +
-        'proved it by counting valid-and-ready transfers against clock cycles over a ' +
-        'hundred back-to-back frames.',
-      mistake: 'Measuring throughput over a short burst that fits in internal buffers — ' +
-        'burst rate ≠ sustained rate. Always measure across multiple frame boundaries, ' +
-        'where control FSMs re-arm.',
-    })));
     return root;
   },
 };
@@ -282,38 +251,6 @@ export const ch2 = {
     ev.appendChild(W.provenance(provFix));
     root.appendChild(W.section('evidence', ev, { badge: 'MEASURED', badgeKind: 'measured' }));
 
-    root.appendChild(W.section('interview', W.interview({
-      fundamental: {
-        q: 'What happens when TREADY goes low while TVALID is asserted?',
-        a: 'Nothing transfers. The source must keep TVALID high and hold tdata/tlast ' +
-          'unchanged until the sink raises TREADY again; the beat completes on the first ' +
-          'edge with both high. Dropping TVALID or changing tdata mid-stall violates the ' +
-          'protocol and corrupts data. In our txbp test the TX held beats through 1344 ' +
-          'stall cycles and delivered all 4032 samples byte-exact.',
-      },
-      advanced: {
-        q: 'Your source is an ADC that cannot be stalled. How do you design the ingest?',
-        a: 'The tready chain must terminate in a buffer sized for the worst-case ' +
-          'downstream busy period, and the scheduler must guarantee that bound. We ' +
-          'measured the old receiver demanding 650 idle cycles per frame — no finite ' +
-          'elastic buffer fixes a PERIODIC deficit; the fix must be architectural ' +
-          '(overlap processing so steady-state demand is ≤ 1 sample/clock), then a ' +
-          'modest bank pool absorbs jitter. Detection matters too: count drops loudly ' +
-          'instead of silently wrapping.',
-      },
-      model: 'AXI-Stream = distributed credit-less flow control: transfer on ' +
-        'valid&&ready, source-side stability under stall, hop-by-hop upstream ' +
-        'propagation, skid/FIFO at latency boundaries.',
-      spoken: 'I explain the handshake as a two-way contract. Valid says "I have a ' +
-        'word"; ready says "I can take it"; only the AND moves data. The subtle part is ' +
-        'what stalls do: the producer freezes its word, and the stall ripples upstream ' +
-        'one hop per module. At an RF boundary nobody can stall the antenna, so the ' +
-        'chain must end in a buffer plus a scheduler that keeps the average demand at ' +
-        'one sample per clock — which is exactly what our three-bank capture does.',
-      mistake: 'Gating TVALID on TREADY ("I will assert valid when you are ready") — ' +
-        'it deadlocks against sinks that wait for valid, and it hides throughput bugs ' +
-        'in simulation where both sides idle politely.',
-    })));
     return root;
   },
 };
@@ -429,39 +366,6 @@ export const ch3 = {
       scenario: 'qam16_tier1', commit: COMMITS.fix, conditions: CONDITIONS }));
     root.appendChild(W.section('evidence', ev, { badge: 'MEASURED', badgeKind: 'measured' }));
 
-    root.appendChild(W.section('interview', W.interview({
-      fundamental: {
-        q: 'Why does a streaming FFT require buffering, and how can it maintain an initiation interval of one?',
-        a: 'Two reasons: (1) a transform is defined over a BLOCK — output bin 0 depends ' +
-          'on input sample 255, so at least one frame of state must exist inside or ' +
-          'around the core; (2) system framing — CP insertion needs the END of the ' +
-          'symbol first, and fftshift changes ordering. II=1 is kept by overlapping: the ' +
-          'FFT pipeline processes frame k while frame k+1 streams in, and double ' +
-          'buffering on the output lets read-out of k overlap the fill of k+1.',
-      },
-      advanced: {
-        q: 'Why block floating point instead of fixed scaling per stage, and what does the design do with blk_exp?',
-        a: 'Fixed 1/2-per-stage scaling destroys SNR on low-amplitude frames; full-width ' +
-          'growth needs 8 extra bits. BFP scales only when a stage would overflow and ' +
-          'reports the total shift as a per-frame exponent, preserving precision for the ' +
-          'common case. The cost is that downstream math must re-align frames: our ' +
-          'recover stage computes (out ≪ blk_exp) ≫ 4, so every frame returns to one ' +
-          'global Q15 scale before the channel estimator compares symbols.',
-      },
-      model: 'Streaming FFT = log₂N butterfly stages + delay lines → II 1, latency ~N. ' +
-        'Buffers exist for block semantics, reordering and CP; BFP trades a per-frame ' +
-        'exponent for preserved mantissa precision.',
-      spoken: 'I would walk through the TX path: QAM bins stream into the inverse FFT ' +
-        'one per clock; the core is pipelined so it never stalls; it hands back time ' +
-        'samples plus a block exponent. We multiply the exponent back, apply the 1/16 ' +
-        'unitary scale with rounding, and land samples in a double buffer — because the ' +
-        'cyclic prefix is the tail of the symbol, you cannot emit sample 0 until sample ' +
-        '255 exists. Two buffers mean the IFFT fills one while the output drains the ' +
-        'other, so the stream never gaps.',
-      mistake: 'Treating blk_exp as constant across frames (it is data-dependent), or ' +
-        'feeding data before the FWD/INV config handshake completes — invisible with a ' +
-        'config-ignoring sim stub, dead on silicon.',
-    })));
     return root;
   },
 };
@@ -617,40 +521,6 @@ export const ch4 = {
     ev.appendChild(W.provenance(provFix));
     root.appendChild(W.section('evidence', ev, { badge: 'MEASURED', badgeKind: 'measured' }));
 
-    root.appendChild(W.section('interview', W.interview({
-      fundamental: {
-        q: 'Why was double buffering insufficient here, and how did triple buffering eliminate the inter-frame stalls?',
-        a: 'Double buffering hides processing only if processing ≤ one fill period. Our ' +
-          'per-frame work was capture-exclusive analysis (~650) plus a 4032-cycle replay ' +
-          '≈ 4700 > 4160, so each bank was owned ~2.1 frame periods and the ingest ' +
-          'starved ~650 cycles/frame — measured, not theoretical. A third bank extends ' +
-          'the pool to cover the ownership lifetime, and splitting analysis from replay ' +
-          'into independent engines lets the three phases run on three different banks ' +
-          'simultaneously. Measured result: zero stall cycles over 100 frames.',
-      },
-      advanced: {
-        q: 'How do you prevent a bank from being overwritten while the replay engine still reads it?',
-        a: 'Ownership, not timing. A bank leaves the free pool at capture pre-arm and ' +
-          'returns only on play_free; the capture arbiter simply cannot select an owned ' +
-          'bank, so correctness does not depend on any latency assumption. If every bank ' +
-          'were owned, tready drops — data is delayed, never silently corrupted. We also ' +
-          'exposed the ownership vector to the testbench and recorded it every cycle to ' +
-          'prove max concurrency 3 with no conflicts.',
-      },
-      model: 'banks ≥ ⌈pipeline ownership time / frame period⌉; split producers/consumers ' +
-        'into per-stage engines with explicit ownership handoff; per-bank RAMs give the ' +
-        'independent read ports for free.',
-      spoken: 'The receiver captures a frame, analyzes where it starts and what its CFO ' +
-        'is, then replays the corrected slot. Originally one state machine did those in ' +
-        'series — longer than a frame — so every new frame had to wait at the door. The ' +
-        'fix is a classic pipeline: give each stage its own bank. While bank 0 replays ' +
-        'frame k, bank 1 is being analyzed and bank 2 is catching frame k+2 off the ' +
-        'antenna. Three banks because a bank is busy for about 2.1 frame times. After ' +
-        'the change we pushed 100 gapless frames through at exactly one sample per clock.',
-      mistake: 'Sizing buffers for the AVERAGE rather than the bank ownership lifetime, ' +
-        'and muxing one physical read port between stages that must read concurrently — ' +
-        'that silently halves stage throughput and reintroduces the stall.',
-    })));
     return root;
   },
 };
@@ -759,41 +629,6 @@ export const ch5 = {
     ev.appendChild(W.provenance(provFix));
     root.appendChild(W.section('evidence', ev, { badge: 'MEASURED', badgeKind: 'measured' }));
 
-    root.appendChild(W.section('interview', W.interview({
-      fundamental: {
-        q: 'How can a seemingly harmless FSM state transition introduce a one-cycle throughput bubble?',
-        a: 'Because with nonblocking assignments a decision is observable one clock ' +
-          'later. If the boundary cycle only CLEARS the grant and a separate arm ' +
-          'condition re-raises it, there is necessarily one cycle where data was ready ' +
-          'but nothing issued. Our TX readout did exactly that at every symbol boundary ' +
-          '— 11 one-cycle bubbles per slot, found by diffing transfer timestamps, fixed ' +
-          'by granting the next buffer in the boundary cycle itself.',
-      },
-      advanced: {
-        q: 'When you split one FSM into two cooperating engines, what new hazard classes appear?',
-        a: 'Three: (1) pulse-crossing — one-cycle events from engine A can land while ' +
-          'engine B is between states (our Meyr latch; fix: unconditional latches or ' +
-          'level+ack); (2) shared-resource handoff — ownership must transfer explicitly ' +
-          '(job queue + bank pass), never inferred from timing; (3) control signals ' +
-          'whose MEANING shifted — frac_start used to mark "stream begins", after the ' +
-          'split it fires mid-replay of the previous frame, so the slot-start pulse had ' +
-          'to be re-derived from the data stream itself. All three bit us and were ' +
-          'caught in multi-frame simulation.',
-      },
-      model: 'Moore output = f(state) is a cycle late by construction; zero-bubble ' +
-        'scheduling needs Mealy-style issue = f(state, current conditions) at ' +
-        'boundaries, explicit ownership handoff, and no state-gated pulse latches.',
-      spoken: 'My favorite example: our transmitter lost exactly eleven cycles per ' +
-        'slot, one at every symbol boundary. The data was ready — the double buffer ' +
-        'was full — but the FSM first cleared its read-enable, and a separate rule ' +
-        're-armed it a cycle later. The fix is one line: at the last sample, assign ' +
-        'read-enable from whether the OTHER buffer is filled. Nonblocking assignments ' +
-        'make the value appear at the right edge, so the stream never gaps. The lesson ' +
-        'is to design handovers inside the boundary cycle, not after it.',
-      mistake: 'Returning to IDLE "for cleanliness" between back-to-back operations; ' +
-        'and latching a 1-cycle done/valid pulse inside a specific state — any ' +
-        'scheduling change silently drops the pulse.',
-    })));
     return root;
   },
 };

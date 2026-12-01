@@ -279,7 +279,6 @@ body.insights-active #legend, body.insights-active #minimap { display: none; }
   letter-spacing: .06em; color: var(--accent);
   display: flex; align-items: center; gap: 10px;
 }
-.ins-interview .ins-sec-title { color: var(--c-axil); }
 .ins-evidence .ins-sec-title { color: var(--c-axis); }
 .ins-badge {
   font-size: 10px; padding: 1px 8px; border-radius: 9px; font-weight: 700;
@@ -316,14 +315,6 @@ body.insights-active #legend, body.insights-active #minimap { display: none; }
 .ins-rtl-mod a { color: var(--accent); text-decoration: none; }
 .ins-rtl-mod .muted { display: block; font-weight: 400; }
 .ins-rtl-card a { color: var(--accent); }
-
-/* interview Q&A */
-.ins-qa-item {
-  border: 1px solid var(--border); border-radius: 7px; margin: 6px 0;
-  background: var(--bg3);
-}
-.ins-qa-item summary { padding: 8px 12px; cursor: pointer; font-weight: 600; }
-.ins-qa-body { padding: 0 12px 10px; line-height: 1.55; max-width: 78ch; }
 
 /* waveform + diagrams */
 .ins-wave { margin: 8px 0; overflow-x: auto; }

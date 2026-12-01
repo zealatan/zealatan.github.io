@@ -117,40 +117,6 @@ export const ch6 = {
     ev.appendChild(W.provenance(provStage));
     root.appendChild(W.section('evidence', ev, { badge: 'MEASURED', badgeKind: 'measured' }));
 
-    root.appendChild(W.section('interview', W.interview({
-      fundamental: {
-        q: 'Why can a mathematically correct floating-point model differ from an RTL implementation by several LSBs?',
-        a: 'Because the RTL performs a DIFFERENT, exactly-specified computation: finite ' +
-          'twiddle precision, truncating BFP shifts, round-half-up rescales and ' +
-          'saturation. Each boundary contributes a bounded fraction of an LSB and they ' +
-          'accumulate in RMS. The correct acceptance is a justified bound per stage — ' +
-          'here ≤2 LSB at the TX output, −78 dB NMSE — not equality with float. When we ' +
-          'needed exactness we compared against a BIT-EXACT integer model instead (the ' +
-          'CORDIC gate: 0 LSB on 400/400 vectors).',
-      },
-      advanced: {
-        q: 'Where would you insert saturation vs allow wraparound, and why?',
-        a: 'Saturate at REPRESENTATION boundaries where the value is a physical ' +
-          'amplitude (BFP recover, equalizer output) — wrap there turns a 1-LSB ' +
-          'overflow into a full-scale sign flip. Allow natural wrap inside modular ' +
-          'arithmetic that is DEFINED modulo 2ⁿ, like NCO phase accumulators — our ' +
-          'CORDIC phase latch deliberately wraps because angle arithmetic is modular; ' +
-          'saturating it would be the bug.',
-      },
-      model: 'Q15: 1 sign + 15 fraction bits; every rescale = shift + round/truncate ' +
-        '(+½ LSB bound); BFP = per-frame exponent preserving mantissa SNR; verify with ' +
-        'per-stage error budgets vs float, bit-exact models where exactness is claimed.',
-      spoken: 'When my RTL differs from the Python model by two LSBs I do not panic — I ' +
-        'budget. The IFFT truncates inside block floating point, my recover stage ' +
-        'rounds half-up, the channel estimator multiplies by an 18-bit coefficient and ' +
-        'drops 16 fractional bits. Each is at most half an LSB and they add in RMS. ' +
-        'Two LSBs at minus 78 dB NMSE is exactly that budget. And where I claim ' +
-        'bit-exactness, I prove it against an integer reference — our CORDIC matches ' +
-        'its bit-exact model on every single vector.',
-      mistake: 'Comparing RTL against float with a ±0 or arbitrary tolerance — either ' +
-        'spurious failures or hidden real bugs. Derive the bound from the arithmetic, ' +
-        'or build a bit-exact reference.',
-    })));
     return root;
   },
 };
@@ -254,39 +220,6 @@ export const ch7 = {
       commit: COMMITS.baseline, conditions: 'Vivado 2022.2, xczu9eg — NOT run in this environment' }));
     root.appendChild(W.section('evidence', ev, { badge: 'No local timing data', badgeKind: 'warn' }));
 
-    root.appendChild(W.section('interview', W.interview({
-      fundamental: {
-        q: 'What is the difference between passing RTL simulation and achieving FPGA timing closure?',
-        a: 'Simulation validates the register-transfer BEHAVIOR with idealized zero-delay ' +
-          'logic between edges. Timing closure validates that, after synthesis, placement ' +
-          'and routing on a specific device at a specific corner, every path meets setup/' +
-          'hold — a physical property simulation cannot observe. A design can be ' +
-          'cycle-perfect in Verilator and fail at 250 MHz in hardware, or close timing ' +
-          'yet be functionally wrong. They are orthogonal proofs; our reports are ' +
-          'explicit that the Verilator tier claims only the former.',
-      },
-      advanced: {
-        q: 'An engineer proposes crossing a multi-bit bus with per-bit 2-flop synchronizers. What do you say?',
-        a: 'Reject it: each bit resolves independently, so a multi-bit value can be ' +
-          'captured half-old half-new. Correct options: gray-code the value if it is a ' +
-          'counter (one bit changes per step — the async-FIFO pointer trick), use a ' +
-          'handshake (synchronize a single req/ack and sample the stable bus), or an ' +
-          'async FIFO for streams. Per-bit synchronizers are only valid for independent ' +
-          'single-bit levels.',
-      },
-      model: 'slack = T − (t_cq + t_logic + t_route + t_setup); pipeline to shorten ' +
-        'cones; CDC: 2-flop for levels, gray code for counters, async FIFO for data; ' +
-        'simulation ⊥ timing closure.',
-      spoken: 'I keep the two proofs separate in my head. Verilator told us our ' +
-        'receiver takes one sample per clock, cycle by cycle, for a hundred frames — ' +
-        'that is behavior. Whether a 250-megahertz clock is achievable is a question ' +
-        'for synthesis and place-and-route on the target part, with its own report. ' +
-        'Conflating them is how teams ship designs that "worked in sim". Our documents ' +
-        'state the boundary explicitly: behavioral results from the digital twin, ' +
-        'timing only ever from Vivado on the locked part.',
-      mistake: 'Claiming megahertz from a simulator, or "fixing" a CDC by adding one ' +
-        'flop without analyzing MTBF and multi-bit coherence.',
-    })));
     return root;
   },
 };
@@ -380,42 +313,6 @@ export const ch8 = {
     ev.appendChild(W.provenance(provFix));
     root.appendChild(W.section('evidence', ev, { badge: 'MEASURED', badgeKind: 'measured' }));
 
-    root.appendChild(W.section('interview', W.interview({
-      fundamental: {
-        q: 'Why is BER = 0 insufficient to prove an OFDM transceiver is ready for real-time operation?',
-        a: 'Because AXI handshakes make a too-slow design look correct: when the DUT ' +
-          'stalls, a polite testbench waits, and every bit still arrives eventually. Our ' +
-          'baseline passed BER=0 on all modulations while demanding 650 idle cycles per ' +
-          'frame — 13.5% below line rate, which on a real ADC means dropped samples and ' +
-          'lost sync. Real-time capability needs its own instrument: count ' +
-          'valid-and-ready transfers per clock against an input source that cannot be ' +
-          'back-pressured.',
-      },
-      advanced: {
-        q: 'How do you keep a golden-model comparison honest when the RTL is fixed-point and the model is float?',
-        a: 'Three disciplines: feed IDENTICAL stimuli (same bits, same pilots — we even ' +
-          'inject the golden pilot bits into the float model because the CE ROM is ' +
-          'hardwired to them); compare at the right abstraction per stage with derived ' +
-          'tolerances (≤2 LSB TX, phase-ramp-compensated FFT) rather than one global ' +
-          'epsilon; and where bit-exactness is the claim, build an integer reference — ' +
-          'our CORDIC gate moved from a float±2 criterion it could never meet to ' +
-          'bit-exact==0, which is both stricter and correct.',
-      },
-      model: 'Driver/monitor/scoreboard + golden reference for function; per-cycle ' +
-        'handshake recording + unstoppable-source model for throughput; bit-exact ' +
-        'references for exactness claims; disclose every stub.',
-      spoken: 'Our receiver passed every bit-error test and was still unshippable. The ' +
-        'testbench was polite — it waited whenever the DUT stalled — so BER stayed ' +
-        'zero while the design silently demanded six hundred fifty idle cycles per ' +
-        'frame. We added a second instrument: a probe bus sampled every clock, ' +
-        'counting valid-and-ready, plus a driver that behaves like an ADC and drops ' +
-        'what is not accepted. That turned "works" into "works at line rate", and ' +
-        'after the architecture fix the same instrument proved one sample per clock ' +
-        'for a hundred straight frames.',
-      mistake: 'Letting the testbench adapt to the DUT (waiting on ready, pacing ' +
-        'stimulus) and then quoting the result as performance; and hiding vendor-IP ' +
-        'stubs instead of disclosing their timing differences.',
-    })));
     return root;
   },
 };
@@ -507,39 +404,6 @@ export const ch9 = {
       commit: COMMITS.fix, conditions: 'estimates only — explicitly NOT synthesis results' }));
     root.appendChild(W.section('evidence', ev, { badge: 'ESTIMATES — not synthesis', badgeKind: 'warn' }));
 
-    root.appendChild(W.section('interview', W.interview({
-      fundamental: {
-        q: 'How would you optimize BRAM consumption without reducing the required streaming throughput?',
-        a: 'First right-size depths to the actual frame (4608 vs 8192 halves the bank ' +
-          'cost — our 3-bank design then uses LESS BRAM than the original 2-bank one), ' +
-          'then check width/aspect packing against the physical block, then look at ' +
-          'lifetime: a bank is only needed while owned, so shortening ownership ' +
-          '(overlapping stages) reduces the required pool. What you must NOT do is mux ' +
-          'away concurrent read ports that the throughput depends on.',
-      },
-      advanced: {
-        q: 'When do you spend a DSP slice vs LUTs for a multiplier, and what did this design do?',
-        a: 'DSP48s give a fast, power-efficient 25×18 MAC with internal pipeline ' +
-          'registers — use them for real datapath multipliers (rotators, CE multiply, ' +
-          'equalizer). LUT multipliers only make sense for tiny constants or when DSP ' +
-          'columns are exhausted or poorly placed. The streaming fix deliberately added ' +
-          'ZERO multipliers: the playback engine is single-instance, so the NCO/rotator ' +
-          'DSPs are shared across frames by scheduling, not replicated.',
-      },
-      model: 'Four currencies (LUT/FF/BRAM/DSP) + routing; RAMB36 = ⌈bits/36,864⌉; ' +
-        'replicate state for concurrency, share arithmetic via scheduling; label ' +
-        'estimates vs synthesis vs post-route honestly.',
-      spoken: 'When we added the third capture bank, the knee-jerk reaction was "that ' +
-        'is fifty percent more BRAM". The honest math said otherwise: each bank was ' +
-        'declared twice as deep as a frame needs, so right-sizing three banks lands ' +
-        'below the original two. And the fix added zero DSPs — we replicated memory, ' +
-        'which is cheap, and kept sharing the arithmetic through the job queue. The ' +
-        'numbers I quote are RTL estimates; I would never present them as synthesis ' +
-        'results — that column in our report literally says "none yet".',
-      mistake: 'Quoting estimated utilization as if it were post-route fact, and ' +
-        'forgetting that BRAM ports — not just bits — are the scarce resource for ' +
-        'streaming designs.',
-    })));
     return root;
   },
 };
@@ -650,7 +514,7 @@ export const ch10 = {
     ])));
 
     const ev = h('<div></div>');
-    ev.appendChild(h(`<div class="ins-body"><b>Interview-ready architecture summary
+    ev.appendChild(h(`<div class="ins-body"><b>Architecture summary
       (60–90 s):</b> “This is a mode-selectable OFDM transceiver: a ROM-preamble + 12-symbol
       TX through a streaming inverse FFT with block-floating-point recovery and CP
       insertion, and an RX that captures 4160-sample frames, estimates frame timing and
@@ -669,40 +533,6 @@ export const ch10 = {
     ev.appendChild(W.provenance(provFix));
     root.appendChild(W.section('evidence', ev, { badge: 'MEASURED', badgeKind: 'measured' }));
 
-    root.appendChild(W.section('interview', W.interview({
-      fundamental: {
-        q: 'Walk me through a bug that only appeared at an architectural level — not in any unit test.',
-        a: 'Every unit was correct: capture worked, frame detect worked, replay worked, ' +
-          'BER was zero. The system still could not take continuous input, because the ' +
-          'SCHEDULE — analysis then replay, serialized per frame — exceeded the frame ' +
-          'period. No unit owns a schedule; only a multi-frame, cycle-accurate ' +
-          'system-level measurement exposes it. The fix was also architectural: ' +
-          'pipeline the stages across three memory banks.',
-      },
-      advanced: {
-        q: 'You changed a proven design. How did you guarantee you did not break it?',
-        a: 'Three guards: (1) the datapath was untouched by construction — only control ' +
-          'FSMs and memory scheduling changed, and the golden stage metrics (EVM, NMSE, ' +
-          'LSB bounds) came back IDENTICAL to the digit; (2) the full functional ' +
-          'regression — four modulations, golden payload, on-chip BER checker — ran ' +
-          'unchanged with unweakened thresholds; (3) new hazards introduced by overlap ' +
-          '(pulse latches, trigger semantics, bank overwrite) each got an explicit ' +
-          'mechanism and a trace-level check, e.g. recorded bank-ownership vectors ' +
-          'proving no conflict in 100 frames. Baseline traces were preserved for ' +
-          'before/after diffing.',
-      },
-      model: 'Functionality, throughput, latency, resources, timing: five separate ' +
-        'claims, five instruments. Architecture bugs live in schedules; find them with ' +
-        'multi-frame cycle traces and fix them with pipelining + ownership.',
-      spoken: 'If I had one slide for this project it would show two numbers: BER zero ' +
-        'on day one, and 0.896 samples per clock. Correct and not ready are different ' +
-        'things. The path between them — audit with per-cycle traces, localize to the ' +
-        'exact modules and cycles, change the scheduling without touching the math, ' +
-        'and re-prove both correctness and rate over a hundred frames — is, to me, ' +
-        'what RTL engineering actually is.',
-      mistake: 'Declaring an architecture done because every block passed its ' +
-        'unit test — integration schedules, not blocks, are where streaming designs die.',
-    })));
     return root;
   },
 };
