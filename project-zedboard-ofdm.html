@@ -86,8 +86,14 @@
         9 DSP48s and ~11.6% logic LUTs, against a 30.72 MSPS line rate. Functional correctness is proven
         bit-exact: a Python golden model generates committed test vectors (11 CFO cases, 8 correlator cases,
         and a real RF capture), and full-length Verilator runs match the golden output stream
-        sample-for-sample (0-LSB), including randomized gapped-valid streaming. L=2 (2 samples/clock)
-        operation is verified at the detector-block level, not as a full-path closure.
+        sample-for-sample (0-LSB), including randomized gapped-valid streaming.
+      </p>
+      <p>
+        The chain has since been extended to <strong>L=2 (2 samples per clock)</strong> and integrated into a
+        full multirate receive front-end — async-FIFO clock crossing, runtime ÷1/2/4/8 rate conversion, and
+        the L=2 sync chain closed together as one two-clock top (122.88 / 123 MHz, block config WNS +0.049,
+        report_cdc 0 Critical with no waiver) with an end-to-end bit-exact simulation at the real clock
+        ratio. Full write-up: <a href="project-l2-frontend.html">L=2 multirate front-end page</a>.
       </p>
     </section>
 
@@ -100,7 +106,9 @@
         report_cdc clean with no waiver in the block-RAM configuration. Its verification combines 20 bound SVA
         properties, a million-word soak, 17-mutant fault injection, and P&amp;R negative controls; the
         simulation and implementation layers are deliberately complementary, each catching defects the other
-        cannot. Full write-up: <a href="project-cdc-fifo.html">CDC FIFO project page</a>.
+        cannot. The FIFO was later re-verified at the L=2 operating point (65-bit words, read side at
+        123 MHz: full suite 144/144, full-rate 2-million-word soak with zero overflows) and now feeds the
+        integrated front-end above. Full write-up: <a href="project-cdc-fifo.html">CDC FIFO project page</a>.
       </p>
     </section>
 

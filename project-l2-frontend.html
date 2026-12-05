@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>L=2 Multirate OFDM Receiver Front-End | Bumhee Lee</title>
+  <meta name="description" content="A 2-samples-per-clock OFDM receiver front-end in Verilog on xc7z020: async-FIFO clock crossing, runtime ÷1/2/4/8 rate conversion, and the synchronization chain — integrated, timing-closed as one two-clock top, and bit-exact to a golden model." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <a class="detail-back" href="project-zedboard-ofdm.html">← Back to ZedBoard + AD9361</a>
+
+    <section class="hero detail-hero">
+      <span class="badge">ZedBoard xc7z020 · CDC → Rate → Sync</span>
+      <h1>L=2 Multirate OFDM Receiver Front-End</h1>
+      <p class="tagline">
+        A receiver front-end designed and verified end-to-end in Verilog on the ZedBoard's xc7z020:
+        clock-domain crossing, runtime-selectable rate conversion (÷1/2/4/8), and 2-samples-per-clock
+        synchronization — integrated and closed as one two-clock top (write 122.88 / processing 123 MHz),
+        bit-exact against a golden model at every stage.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">1</span>Architecture — every block carries 2 samples per clock</h2>
+      <p>
+        Samples arrive on the radio's own interface clock and are carried everywhere as one AXI-Stream beat
+        of two 16-bit I/Q samples (64-bit payload). Rate reduction never changes the beat format — it is
+        expressed only through gapped <code>tvalid</code>, so one interface convention holds across the whole
+        chain. The only clock boundary in the system is the asynchronous FIFO at the front.
+      </p>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 250" role="img" aria-labelledby="l2fe-diagram-title">
+          <title id="l2fe-diagram-title">L=2 front-end: write domain feeds an async FIFO; the processing domain runs rate adapter and sync chain at 123 MHz</title>
+          <defs>
+            <marker id="l2fearrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <line x1="285" y1="8" x2="285" y2="196" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="6 4" />
+            <text x="275" y="22" text-anchor="end" font-size="11" font-weight="600" fill="#5b6472">write domain · 122.88 MHz</text>
+            <text x="295" y="22" font-size="11" font-weight="600" fill="#5b6472">processing domain · 123 MHz</text>
+
+            <rect x="14" y="60" width="120" height="64" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="74" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">capture source</text>
+            <text x="74" y="102" text-anchor="middle" font-size="10" fill="#5b6472">2 samples / clock</text>
+
+            <rect x="170" y="52" width="230" height="80" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.4" />
+            <text x="285" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">axis_async_fifo · 65-bit</text>
+            <text x="285" y="92" text-anchor="middle" font-size="10" fill="#5b6472">gray pointers · 2FF sync · FWFT</text>
+            <text x="285" y="106" text-anchor="middle" font-size="10" fill="#5b6472">overflow → drop + exact count</text>
+            <text x="285" y="120" text-anchor="middle" font-size="10" fill="#5b6472">512 deep = 1×RAMB36 (block)</text>
+            <line x1="134" y1="92" x2="168" y2="92" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+
+            <rect x="436" y="52" width="200" height="80" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.4" />
+            <text x="536" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">rate_adapter</text>
+            <text x="536" y="92" text-anchor="middle" font-size="10" fill="#5b6472">halfband ÷2 cascade · D = 1/2/4/8</text>
+            <text x="536" y="106" text-anchor="middle" font-size="10" fill="#5b6472">2 samples/clock in and out</text>
+            <text x="536" y="120" text-anchor="middle" font-size="10" fill="#5b6472">output beats at duty 1/D</text>
+            <line x1="400" y1="92" x2="434" y2="92" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+
+            <rect x="672" y="52" width="214" height="80" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.4" />
+            <text x="779" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">sync_top_l2</text>
+            <text x="779" y="92" text-anchor="middle" font-size="10" fill="#5b6472">preamble timing · CFO estimate</text>
+            <text x="779" y="106" text-anchor="middle" font-size="10" fill="#5b6472">and correction · 2 samples/clock</text>
+            <text x="779" y="120" text-anchor="middle" font-size="10" fill="#5b6472">gap-tolerant (proven bit-exact)</text>
+            <line x1="636" y1="92" x2="670" y2="92" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+
+            <rect x="14" y="160" width="872" height="56" rx="6" fill="#ffffff" stroke="#9aa3b2" stroke-width="1" />
+            <text x="30" y="182" font-size="11" font-weight="600" fill="#1c2b4a">one beat format everywhere: {sample1, sample0}, each {Q,I} S16 — 64-bit payload</text>
+            <text x="30" y="200" font-size="10" fill="#5b6472">rate changes appear only as gapped tvalid (beat duty 1/D) · the FIFO is the single clock boundary · reader clock ≥ writer clock by design, so steady-state occupancy stays at the bottom</text>
+            <text x="30" y="236" font-size="10" fill="#5b6472"></text>
+          </g>
+        </svg>
+        <p class="diagram-caption">The integrated top <code>l2_top</code>. At D=1 the path sustains 2 samples × 123 MHz = 246 MSPS — a simulation and out-of-context P&amp;R figure, not a board measurement (the AD9361 itself tops out at 61.44 MSPS).</p>
+      </div>
+
+      <h3 style="margin-top:24px;">Decimation modes (processing clock 123 MHz, input saturated at 1 beat/clock)</h3>
+      <table class="detail-table">
+        <thead>
+          <tr><th>D</th><th>input rate</th><th>output rate</th><th>output tvalid duty (beats/clock)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 (bypass)</td><td>246 MSPS</td><td>246 MSPS</td><td>1</td></tr>
+          <tr><td>2</td><td>246 MSPS</td><td>123 MSPS</td><td>1/2</td></tr>
+          <tr><td>4</td><td>246 MSPS</td><td>61.5 MSPS</td><td>1/4</td></tr>
+          <tr><td>8</td><td>246 MSPS</td><td>30.75 MSPS</td><td>1/8</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">2</span>Results — block-RAM configuration (recommended build)</h2>
+      <p>All figures are taken directly from the project's committed timing, CDC and utilization reports.</p>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">WNS +0.049 ns</span>
+          <span class="label">Integrated top, two-clock 122.88 / 123 MHz post-route (xc7z020, OOC, block FIFO)</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">0 Critical</span>
+          <span class="label">report_cdc on the integrated top — <strong>no data-path waiver needed</strong> in the block configuration</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">+0.109 / +1.504 ns</span>
+          <span class="label">Standalone block closures at 123 MHz: sync_top_l2 / rate_adapter (FIFO alone: +1.705 at 122.88↔100)</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">81 DSP48</span>
+          <span class="label">Integrated top: 12,587 LUT · 23,696 FF · 3×RAMB36 + 2×RAMB18 (rate_adapter 60 DSP + sync 21)</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">occ = 4 · 99.8 %</span>
+          <span class="label">FIFO occupancy over a 2-million-word full-rate soak (122.88 write / 123 read): steady at 4 words, never above, zero overflows</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">246 MSPS</span>
+          <span class="label">D=1 end-to-end at 123 MHz — simulation + OOC P&amp;R figure, not board-measured; AD9361 max is 61.44 MSPS</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">3</span>Verification — the gates do the arguing</h2>
+      <ul>
+        <li><strong>End-to-end bit-exact:</strong> a two-clock simulation drives the real 8138/8130 ps ratio through FIFO → rate adapter → sync chain; the corrected output stream matches the composed golden model sample-for-sample for D = 1/2/4/8 × both RAM styles — including a forced overflow window (755 dropped beats, counted exactly by the status crossing) followed by a bit-exact recovery on the accepted stream.</li>
+        <li><strong>Block-level evidence carried over:</strong> 20 bound SVA properties (all exercised, 0 violations), a 144/144 functional suite at the 65-bit/123 MHz point, million-word-class soaks, 17-mutant fault injection on the FIFO (16/16 real bugs caught), and P&amp;R negative controls that prove the CDC reports actually detect broken crossings.</li>
+        <li><strong>What the gates actually caught</strong> (kept as records, fixed after logging): ① in the rate adapter's final accumulation, a hand-written sign-extension concatenation was silently evaluated as <em>unsigned</em> (a classic Verilog trap) — every odd output sample saturated; the bit-exact vectors flagged it and a cycle dump pinned the 2³⁵ wrap. ② the first end-to-end driver started streaming on the very edge reset was released, and the FIFO's write-domain reset synchronizer silently ate the first two beats — every case failed with a −4-sample timing shift. The "valid is ignored during reset" contract binds the <em>source</em>, too.</li>
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">4</span>Timing-closure history — kept, not hidden</h2>
+      <p>
+        The L=2 sync chain first missed 123 MHz at WNS −0.994 (a single-cycle carry chain in the
+        autocorrelator's emit combine); one pipeline split later it closed at +0.109. The integrated top then
+        missed twice at −0.013 — the limiting path is the peak detector's floor-update feedback loop, which
+        advances twice per clock at L=2 and cannot be pipelined without changing its arithmetic — plain
+        phys_opt recovered nothing, and an implementation-directive recipe closed it at +0.103 (distributed) /
+        +0.049 (block). Closure of the integrated top is therefore <strong>directive-dependent with
+        tens-of-picoseconds margin</strong>, and is documented as such.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">5</span>Limitations — stated, not hidden</h2>
+      <ul>
+        <li><strong>Not on a board.</strong> The front-end is simulation- and OOC-P&amp;R-proven; it has not been loaded on hardware.</li>
+        <li><strong>246 MSPS is a simulation + OOC P&amp;R figure.</strong> The AD9361 itself tops out at 61.44 MSPS — the headroom demonstrates the architecture, not a radio operating point.</li>
+        <li><strong>No I/O timing.</strong> The closures carry real clock and CDC constraints but no pinout.</li>
+        <li><strong>Metastability is an estimate.</strong> MTBF is calculated, not measured — physical metastability cannot be demonstrated in simulation.</li>
+        <li><strong>Known timing ceiling.</strong> The peak detector's twice-per-clock floor-update loop is the integrated top's critical path; unrolling it would require redefining the golden model.</li>
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">6</span>Source</h2>
+      <p>
+        The RTL, testbenches, golden models, gate runners and committed reports live in a private
+        repository — access available on request.
+      </p>
+      <div class="detail-links">
+        <a href="project-zedboard-ofdm.html">ZedBoard + AD9361 project →</a>
+        <a href="project-cdc-fifo.html">CDC FIFO deep-dive →</a>
+        <a href="index.html#projects">Back to Projects →</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script type="module">
+    import { profile, nav, footerText } from "./assets/js/data.js";
+    import { renderNav, renderFooter } from "./assets/js/render.js";
+    renderNav(document.getElementById("nav"), { siteTitle: profile.name, items: nav });
+    renderFooter(document.getElementById("footer"), footerText);
+  </script>
+</body>
+</html>

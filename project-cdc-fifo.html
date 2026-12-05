@@ -185,6 +185,7 @@
         <li><strong>report_cdc waivers:</strong> distributed needs a recorded 104-endpoint waiver (the FWFT asynchronous-read data path lands on non-FF capture primitives; safe by the gray-pointer handshake, bounded by datapath-only max-delay) — block needs <strong>none</strong>.</li>
         <li><strong>FWFT latency:</strong> distributed 21 ns — block 41 ns (+2 read cycles from the registered RAM read and prefetch, irrelevant at frame-scale latencies).</li>
         <li><strong>Choice:</strong> the block variant is the recommended integration configuration (fewer LUTs, more margin, structurally cleaner CDC story); the module default stays distributed so the earlier committed evidence remains the default build.</li>
+        <li><strong>Since then:</strong> the FIFO was re-verified at the L=2 integration point — 65-bit words, read side at 123 MHz (suite 144/144, full-rate 2M-word soak: zero overflows, occupancy steady at 4 words for 99.8% of samples) — and closed inside the <a href="project-l2-frontend.html">integrated L=2 front-end top</a> (block config: report_cdc 0 Critical, no waiver).</li>
       </ul>
     </section>
 

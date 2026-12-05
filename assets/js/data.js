@@ -23,18 +23,18 @@ export const sections = [
     id: "hw",
     title: "Hardware-Verified (ZedBoard + AD9361)",
     intro:
-      "One communication OFDM waveform, taken from algorithm to real radio: an RF loopback brought up entirely over JTAG (its BER-0 session figures are kept as claims — see the card), the same waveform reused as a radar for human-motion sensing (measured), and the synchronization chain hardened into timing-closed, golden-verified RTL.",
+      "One communication OFDM waveform, taken from algorithm to real radio: an RF loopback brought up entirely over JTAG (its BER-0 session figures are kept as claims — see the card), the same waveform reused as a radar for human-motion sensing (measured), and the receive front-end hardened into timing-closed, golden-verified RTL — clock crossing, multirate conversion and synchronization integrated as one two-clock top.",
     layout: "grid",
     cards: [
       {
         badge: "ZedBoard + AD9361 · RF → ISAC → RTL",
         title: "ZedBoard + AD9361 — OFDM Radio, ISAC Sensing, Sync RTL",
         result:
-          "One OFDM waveform end-to-end on one board: an RF loopback over the real AD9361 chain, the same waveform reused as a radar for human-motion sensing, and the synchronization chain hardened into timing-closed, golden-verified RTL behind a custom clock-domain-crossing FIFO.",
+          "One OFDM waveform end-to-end on one board: an RF loopback over the real AD9361 chain, the same waveform reused as a radar for human-motion sensing, and an L=2 (2 samples/clock) multirate receive front-end — async-FIFO clock crossing, runtime ÷1/2/4/8 rate conversion, and the sync chain — integrated and timing-closed as one two-clock top, bit-exact to a golden model at every stage.",
         metrics: [
           "ISAC: walking human +15.9 dB (measured)",
-          "sync RTL: 123 MHz MET · bit-exact to golden",
-          "CDC FIFO: report_cdc 0 Critical, no waiver",
+          "L=2 front-end: two-clock 122.88/123 MHz MET (block +0.049)",
+          "report_cdc 0 Critical, no waiver · E2E bit-exact D=1/2/4/8",
         ],
         image: "assets/isac-walking-detection.png",
         imageAlt:
@@ -43,8 +43,9 @@ export const sections = [
           "Evidence-graded throughout: measured, log-backed, and claimed-but-unverified figures are labeled as such — details, methods and limitations on the project page.",
         links: [
           { label: "Project details →", href: "project-zedboard-ofdm.html" },
-          { label: "Range-Doppler simulator →", href: "ofdm-isac/index.html" },
+          { label: "L=2 multirate front-end →", href: "project-l2-frontend.html" },
           { label: "CDC FIFO →", href: "project-cdc-fifo.html" },
+          { label: "Range-Doppler simulator →", href: "ofdm-isac/index.html" },
         ],
       },
     ],
