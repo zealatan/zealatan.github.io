@@ -73,10 +73,16 @@
         16-QAM OFDM was transmitted through the actual RF chain (DAC → TX1A → SMA cable → RX1A → ADC) and
         recovered through the live GUI. What survives as evidence is graded:
       </p>
-      <ul>
-        <li><strong>Measured / log-backed:</strong> the JTAG bring-up, the IIOD link, the capture sessions, and 10 preserved RX IQ captures.</li>
-        <li><strong>Claimed, unverified:</strong> the session's BER 0/4420, EVM 1.8% and 34.8 dB SNR figures — their decode logs were not preserved, so the project repo grades them as claims and this page does the same. The constellation screenshots above are indirect support, not proof.</li>
-      </ul>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">Measured / log-backed</span>
+          <span class="label">The JTAG bring-up, the IIOD link, the capture sessions, and 10 preserved RX IQ captures.</span>
+        </div>
+        <div class="result-stat caveat">
+          <span class="value">Claimed, unverified</span>
+          <span class="label">The session's BER 0/4420, EVM 1.8% and 34.8 dB SNR — decode logs were not preserved, so the project repo grades them as claims and this page does the same. The constellation screenshots are indirect support, not proof.</span>
+        </div>
+      </div>
     </section>
 
     <section class="detail-section">
@@ -119,12 +125,24 @@
 
     <section class="detail-section">
       <h2><span class="step-num">5</span>Limitations — stated, not hidden</h2>
-      <ul>
-        <li><strong>Loopback figures are claims.</strong> BER/EVM/SNR from the loopback session lack preserved decode logs; only the captures and bring-up are log-backed.</li>
-        <li><strong>The custom RTL has not run on the board.</strong> It is simulation- and OOC-P&amp;R-proven; the board itself ran the stock ADI reference bitstream, and block-design integration is future work.</li>
-        <li><strong>No I/O timing.</strong> The OOC closures carry real clock and CDC constraints but no pinout.</li>
-        <li><strong>Throughput was never measured successfully</strong> — the committed bench log records a failed run, and the host link (UART) is a deliberate bring-up bottleneck, not a datapath result.</li>
-      </ul>
+      <div class="results-grid">
+        <div class="result-stat caveat">
+          <span class="value">Loopback figures are claims</span>
+          <span class="label">BER/EVM/SNR from the loopback session lack preserved decode logs; only the captures and bring-up are log-backed.</span>
+        </div>
+        <div class="result-stat caveat">
+          <span class="value">RTL has not run on the board</span>
+          <span class="label">It is simulation- and OOC-P&amp;R-proven; the board itself ran the stock ADI reference bitstream, and block-design integration is future work.</span>
+        </div>
+        <div class="result-stat caveat">
+          <span class="value">No I/O timing</span>
+          <span class="label">The OOC closures carry real clock and CDC constraints but no pinout.</span>
+        </div>
+        <div class="result-stat caveat">
+          <span class="value">Throughput never measured</span>
+          <span class="label">The committed bench log records a failed run, and the host link (UART) is a deliberate bring-up bottleneck, not a datapath result.</span>
+        </div>
+      </div>
     </section>
 
     <section class="detail-section">

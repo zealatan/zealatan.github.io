@@ -1166,3 +1166,13 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+/* --- caveat / limitation item cards: scannable but not celebratory --- */
+.result-stat.caveat {
+  border-left: 3px solid #cdbfa6;
+  background: #fbfaf7;
+}
+.result-stat.caveat .value {
+  font-size: 16px;
+  color: var(--muted);
+}
