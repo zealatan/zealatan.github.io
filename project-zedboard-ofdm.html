@@ -27,10 +27,28 @@
       <h1>One OFDM Waveform, End to End on One Board</h1>
       <p class="tagline">
         A ZedBoard + AD9361 (FMCOMMS3) project built around a single 16-QAM OFDM waveform: transmitted over
-        the real RF chain, reused unchanged as a radar for human-motion sensing, and finally hardened into
+        the real RF chain, reused unchanged as a radar for human-motion sensing, and hardened into
         timing-closed, golden-verified synchronization RTL with a custom clock-domain-crossing FIFO.
-        Every figure on this page carries its evidence grade — measured, log-backed, or claimed-but-unverified.
+        Every figure carries its evidence grade — measured, log-backed, or claimed-but-unverified.
       </p>
+    </section>
+
+    <section class="detail-section">
+      <h2>At a glance</h2>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">+15.9 dB</span>
+          <span class="label">ISAC — a live walking person isolated over a 4-capture static control, <strong>measured</strong> on the AD9361.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">123 MHz MET · bit-exact</span>
+          <span class="label">L=2 synchronization chain closed in a two-clock 122.88 / 123 MHz top (simulation + OOC P&amp;R).</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">report_cdc 0 Critical</span>
+          <span class="label">Hand-written dual-clock CDC FIFO — no waiver in the block-RAM configuration.</span>
+        </div>
+      </div>
     </section>
 
     <section class="detail-section">
@@ -79,41 +97,28 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">4</span>Synchronization Chain in RTL — Golden-Verified, Timing-Closed</h2>
+      <h2><span class="step-num">4</span>Into RTL — the receive front-end</h2>
       <p>
-        The timing / CFO synchronization chain was then hardened into Verilog-2001 and place-and-routed
-        out-of-context on the ZedBoard's xc7z020: post-route <strong>123 MHz MET</strong> (fmax ≈ 146 MHz) at
-        9 DSP48s and ~11.6% logic LUTs, against a 30.72 MSPS line rate. Functional correctness is proven
-        bit-exact: a Python golden model generates committed test vectors (11 CFO cases, 8 correlator cases,
-        and a real RF capture), and full-length Verilator runs match the golden output stream
-        sample-for-sample (0-LSB), including randomized gapped-valid streaming.
+        The timing / CFO synchronization chain, and the clock-domain crossing that feeds it from the radio
+        clock, were hardened into Verilog and taken to timing closure out-of-context on the xc7z020. Each is
+        written up in full on its own page:
       </p>
-      <p>
-        The chain has since been extended to <strong>L=2 (2 samples per clock)</strong> and integrated into a
-        full multirate receive front-end — async-FIFO clock crossing, runtime ÷1/2/4/8 rate conversion, and
-        the L=2 sync chain closed together as one two-clock top (122.88 / 123 MHz, block config WNS +0.049,
-        report_cdc 0 Critical with no waiver) with an end-to-end bit-exact simulation at the real clock
-        ratio. Full write-up: <a href="project-l2-frontend.html">L=2 multirate front-end page</a>.
-      </p>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">L=2 multirate front-end</span>
+          <span class="label">CDC + runtime ÷1/2/4/8 rate conversion + the 2-samples/clock sync chain, integrated and closed as one two-clock top (122.88 / 123 MHz, block WNS +0.049) — end-to-end bit-exact in simulation.</span>
+          <span class="label"><a href="project-l2-frontend.html">Deep-dive →</a></span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Dual-clock async FIFO (CDC)</span>
+          <span class="label">Gray pointers, 2FF synchronizers, FWFT prefetch — verified by 20 bound SVA properties, a million-word soak, and 17-mutant fault injection; report_cdc 0 Critical, no waiver (block).</span>
+          <span class="label"><a href="project-cdc-fifo.html">Deep-dive →</a></span>
+        </div>
+      </div>
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">5</span>Clock-Domain Crossing — a Hand-Written Async FIFO</h2>
-      <p>
-        Feeding that chain from the radio clock is its own discipline: a hand-written dual-clock asynchronous
-        FIFO (gray pointers, 2FF synchronizers, a block-RAM FWFT prefetch stage, disciplined status
-        crossings) closed in a two-clock place-and-route at 122.88↔100 MHz with per-crossing CDC constraints —
-        report_cdc clean with no waiver in the block-RAM configuration. Its verification combines 20 bound SVA
-        properties, a million-word soak, 17-mutant fault injection, and P&amp;R negative controls; the
-        simulation and implementation layers are deliberately complementary, each catching defects the other
-        cannot. The FIFO was later re-verified at the L=2 operating point (65-bit words, read side at
-        123 MHz: full suite 144/144, full-rate 2-million-word soak with zero overflows) and now feeds the
-        integrated front-end above. Full write-up: <a href="project-cdc-fifo.html">CDC FIFO project page</a>.
-      </p>
-    </section>
-
-    <section class="detail-section">
-      <h2><span class="step-num">6</span>Limitations — stated, not hidden</h2>
+      <h2><span class="step-num">5</span>Limitations — stated, not hidden</h2>
       <ul>
         <li><strong>Loopback figures are claims.</strong> BER/EVM/SNR from the loopback session lack preserved decode logs; only the captures and bring-up are log-backed.</li>
         <li><strong>The custom RTL has not run on the board.</strong> It is simulation- and OOC-P&amp;R-proven; the board itself ran the stock ADI reference bitstream, and block-design integration is future work.</li>
@@ -123,7 +128,7 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">7</span>Tools &amp; Source</h2>
+      <h2><span class="step-num">6</span>Tools &amp; Source</h2>
       <p>
         OpenOCD + openFPGALoader (JTAG bring-up) · libiio / no-OS IIOD (radio control) · Python/NumPy (golden
         models, ISAC pipeline) · Verilator and Vivado 2024.2 xsim (verification) · Vivado 2024.2 (synthesis,
