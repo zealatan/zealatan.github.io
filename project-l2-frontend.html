@@ -135,11 +135,20 @@
 
     <section class="detail-section">
       <h2><span class="step-num">3</span>Verification — the gates do the arguing</h2>
-      <ul>
-        <li><strong>End-to-end bit-exact:</strong> a two-clock simulation drives the real 8138/8130 ps ratio through FIFO → rate adapter → sync chain; the corrected output stream matches the composed golden model sample-for-sample for D = 1/2/4/8 × both RAM styles — including a forced overflow window (755 dropped beats, counted exactly by the status crossing) followed by a bit-exact recovery on the accepted stream.</li>
-        <li><strong>Block-level evidence carried over:</strong> 20 bound SVA properties (all exercised, 0 violations), a 144/144 functional suite at the 65-bit/123 MHz point, million-word-class soaks, 17-mutant fault injection on the FIFO (16/16 real bugs caught), and P&amp;R negative controls that prove the CDC reports actually detect broken crossings.</li>
-        <li><strong>What the gates actually caught</strong> (kept as records, fixed after logging): ① in the rate adapter's final accumulation, a hand-written sign-extension concatenation was silently evaluated as <em>unsigned</em> (a classic Verilog trap) — every odd output sample saturated; the bit-exact vectors flagged it and a cycle dump pinned the 2³⁵ wrap. ② the first end-to-end driver started streaming on the very edge reset was released, and the FIFO's write-domain reset synchronizer silently ate the first two beats — every case failed with a −4-sample timing shift. The "valid is ignored during reset" contract binds the <em>source</em>, too.</li>
-      </ul>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">End-to-end bit-exact</span>
+          <span class="label">A two-clock simulation drives the real 8138/8130 ps ratio through FIFO → rate adapter → sync chain; the corrected output matches the golden model sample-for-sample for D=1/2/4/8 × both RAM styles — including a forced overflow window (755 drops, counted exactly) and a bit-exact recovery.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Block-level evidence</span>
+          <span class="label">20 bound SVA properties (all exercised, 0 violations), a 144/144 functional suite at 65-bit/123 MHz, million-word soaks, 17-mutant injection (16/16 caught), and P&amp;R negative controls.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">What the gates caught</span>
+          <span class="label">① a hand-written sign-extension concat silently evaluated <em>unsigned</em> saturated every odd output sample (caught by the bit-exact vectors + a cycle dump); ② the first driver streamed on the reset edge and the FIFO's reset sync ate two beats (−4-sample shift). Both recorded, then fixed.</span>
+        </div>
+      </div>
     </section>
 
     <section class="detail-section">
@@ -157,13 +166,28 @@
 
     <section class="detail-section">
       <h2><span class="step-num">5</span>Limitations — stated, not hidden</h2>
-      <ul>
-        <li><strong>Not on a board.</strong> The front-end is simulation- and OOC-P&amp;R-proven; it has not been loaded on hardware.</li>
-        <li><strong>246 MSPS is a simulation + OOC P&amp;R figure.</strong> The AD9361 itself tops out at 61.44 MSPS — the headroom demonstrates the architecture, not a radio operating point.</li>
-        <li><strong>No I/O timing.</strong> The closures carry real clock and CDC constraints but no pinout.</li>
-        <li><strong>Metastability is an estimate.</strong> MTBF is calculated, not measured — physical metastability cannot be demonstrated in simulation.</li>
-        <li><strong>Known timing ceiling.</strong> The peak detector's twice-per-clock floor-update loop is the integrated top's critical path; unrolling it would require redefining the golden model.</li>
-      </ul>
+      <div class="results-grid">
+        <div class="result-stat caveat">
+          <span class="value">Not on a board</span>
+          <span class="label">The front-end is simulation- and OOC-P&amp;R-proven; it has not been loaded on hardware.</span>
+        </div>
+        <div class="result-stat caveat">
+          <span class="value">246 MSPS is a sim + OOC figure</span>
+          <span class="label">The AD9361 itself tops out at 61.44 MSPS — the headroom demonstrates the architecture, not a radio operating point.</span>
+        </div>
+        <div class="result-stat caveat">
+          <span class="value">No I/O timing</span>
+          <span class="label">The closures carry real clock and CDC constraints but no pinout.</span>
+        </div>
+        <div class="result-stat caveat">
+          <span class="value">Metastability is an estimate</span>
+          <span class="label">MTBF is calculated, not measured — physical metastability cannot be demonstrated in simulation.</span>
+        </div>
+        <div class="result-stat caveat">
+          <span class="value">Known timing ceiling</span>
+          <span class="label">The peak detector's twice-per-clock floor-update loop is the integrated top's critical path; unrolling it would require redefining the golden model.</span>
+        </div>
+      </div>
     </section>
 
     <section class="detail-section">

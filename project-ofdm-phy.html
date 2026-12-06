@@ -35,6 +35,24 @@
     </section>
 
     <section class="detail-section">
+      <h2>At a glance</h2>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">187.5 MHz silicon · BER 0</span>
+          <span class="label">Full RX chain on ZCU216 silicon at full sample rate, zero bit errors (16-QAM).</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">post-route Fmax 232 MHz</span>
+          <span class="label">WNS +0.656 ns at the 200 MHz closure target.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">C → golden → RTL → silicon</span>
+          <span class="label">Bit-exact against a C/NumPy golden model and the real Xilinx xfft IP before silicon.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-section">
       <h2><span class="step-num">1</span>Engineering Challenge</h2>
       <p>
         A wideband OFDM PHY — the same family of waveform used by Wi-Fi, LTE, and 5G — has to run frame
@@ -160,13 +178,28 @@
 
     <section class="detail-section">
       <h2><span class="step-num">4</span>Implementation</h2>
-      <ul>
-        <li>RTL: synthesizable Verilog, 256-point FFT/IFFT via the Xilinx xfft 9.1 IP, fixed-point QAM mapping/slicing (QPSK, 16/64/256-QAM).</li>
-        <li>Synchronization: frame/timing detection plus integer and fractional carrier-frequency offset (CFO) correction using a Meyr-style estimator.</li>
-        <li>Channel estimation / equalization: pilot-based least-squares channel estimation feeding a zero-forcing equalizer.</li>
-        <li>Platform: AMD ZCU216 RFSoC evaluation board, locked target part <code>xczu9eg-ffvb1156-2-e</code>; Vivado 2021.1 for synthesis/simulation, Vitis 2022.2 for firmware.</li>
-        <li>Integration: AXI-Stream IQ datapath, AXI-Lite/GPIO control plane, RFDC + DMA in the Vivado block design.</li>
-      </ul>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">RTL</span>
+          <span class="label">Synthesizable Verilog, 256-point FFT/IFFT via the Xilinx xfft 9.1 IP, fixed-point QAM mapping/slicing (QPSK, 16/64/256-QAM).</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Synchronization</span>
+          <span class="label">Frame/timing detection plus integer and fractional carrier-frequency offset (CFO) correction using a Meyr-style estimator.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Channel estimation / EQ</span>
+          <span class="label">Pilot-based least-squares channel estimation feeding a zero-forcing equalizer.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Platform</span>
+          <span class="label">AMD ZCU216 RFSoC, locked part <code>xczu9eg-ffvb1156-2-e</code>; Vivado 2021.1 (synth/sim), Vitis 2022.2 (firmware).</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Integration</span>
+          <span class="label">AXI-Stream IQ datapath, AXI-Lite/GPIO control plane, RFDC + DMA in the Vivado block design.</span>
+        </div>
+      </div>
     </section>
 
     <section class="detail-section">
@@ -268,11 +301,20 @@
 
     <section class="detail-section">
       <h2><span class="step-num">7</span>Engineering Challenges</h2>
-      <ul>
-        <li><strong>Full-rate timing closure.</strong> The channel-estimation complex-divide was reworked into a precomputed-constant multiply to close timing at the full 187.5 MHz sample rate.</li>
-        <li><strong>RF loopback debug.</strong> An RF DAC→ADC analog loopback test uncovered a DAC C2R (complex-to-real) mixer bug; it was root-caused and fixed on silicon. The remaining residual error was isolated to a degraded SMA test cable through physical substitution testing — a design-external cause, not a logic bug.</li>
-        <li><strong>Keeping simulation honest.</strong> A "real-IP rule" was enforced throughout: a simulation gate only counts as PASS when it runs against the actual Xilinx xfft 9.1 IP on the locked target part — stub/behavioral runs are treated as sanity checks only, not evidence.</li>
-      </ul>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">Full-rate timing closure</span>
+          <span class="label">The channel-estimation complex-divide was reworked into a precomputed-constant multiply to close timing at the full 187.5 MHz sample rate.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">RF loopback debug</span>
+          <span class="label">An RF DAC→ADC analog loopback uncovered a DAC C2R mixer bug, root-caused and fixed on silicon; a residual error was isolated to a degraded SMA cable by physical substitution — a design-external cause, not a logic bug.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Keeping simulation honest</span>
+          <span class="label">A &quot;real-IP rule&quot;: a simulation gate counts as PASS only when it runs against the actual Xilinx xfft 9.1 IP on the locked part — stub/behavioral runs are sanity checks, not evidence.</span>
+        </div>
+      </div>
     </section>
 
     <section class="detail-section">

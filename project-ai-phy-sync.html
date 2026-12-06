@@ -35,6 +35,24 @@
     </section>
 
     <section class="detail-section">
+      <h2>At a glance</h2>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">2-stage CNN</span>
+          <span class="label">Offline-trained filter plus online calibration.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">USRP X410 (measured)</span>
+          <span class="label">Demonstrated live with measured BER-vs-SNR under harsh channels.</span>
+        </div>
+        <div class="result-stat caveat">
+          <span class="value">Host-side inference</span>
+          <span class="label">Whether any inference runs on the X410 FPGA fabric vs the host is unconfirmed — no FPGA deployment is claimed.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-section">
       <h2><span class="step-num">1</span>Traditional Synchronization Challenges</h2>
       <p>
         Classical PHY synchronization (correlation-based frame detection, Meyr-style integer/fractional CFO

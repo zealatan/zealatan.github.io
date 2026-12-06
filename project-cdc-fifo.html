@@ -33,6 +33,24 @@
     </section>
 
     <section class="detail-section">
+      <h2>At a glance</h2>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">WNS +1.705 ns · MET</span>
+          <span class="label">Two-clock 122.88 ↔ 100 MHz closure, block config (xc7z020, OOC).</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">report_cdc 0 Critical</span>
+          <span class="label">No waiver needed in the block-RAM configuration.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">20 SVA · 1M soak · 17 mutants</span>
+          <span class="label">Simulation and P&amp;R verification layers, each catching what the other cannot.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-section">
       <h2><span class="step-num">1</span>Engineering Challenge</h2>
       <p>
         RX samples leave the radio in its own interface clock domain (122.88 MHz for a 30.72 MSPS 2R2T LVDS
@@ -179,24 +197,54 @@
       </div>
 
       <h3 style="margin-top:28px;">Distributed vs block variant (same constraints, same suite)</h3>
-      <ul>
-        <li><strong>Timing (122.88↔100 / 61.44↔100):</strong> distributed WNS +0.191 / +1.168 — block WNS +1.705 / +1.687, both MET in all four runs.</li>
-        <li><strong>Resources:</strong> distributed 510 LUT · 161 FF · 352 LUTRAM · 0 BRAM — block 109 LUT · 212 FF · 0 LUTRAM · 1×RAMB18.</li>
-        <li><strong>report_cdc waivers:</strong> distributed needs a recorded 104-endpoint waiver (the FWFT asynchronous-read data path lands on non-FF capture primitives; safe by the gray-pointer handshake, bounded by datapath-only max-delay) — block needs <strong>none</strong>.</li>
-        <li><strong>FWFT latency:</strong> distributed 21 ns — block 41 ns (+2 read cycles from the registered RAM read and prefetch, irrelevant at frame-scale latencies).</li>
-        <li><strong>Choice:</strong> the block variant is the recommended integration configuration (fewer LUTs, more margin, structurally cleaner CDC story); the module default stays distributed so the earlier committed evidence remains the default build.</li>
-        <li><strong>Since then:</strong> the FIFO was re-verified at the L=2 integration point — 65-bit words, read side at 123 MHz (suite 144/144, full-rate 2M-word soak: zero overflows, occupancy steady at 4 words for 99.8% of samples) — and closed inside the <a href="project-l2-frontend.html">integrated L=2 front-end top</a> (block config: report_cdc 0 Critical, no waiver).</li>
-      </ul>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">Timing</span>
+          <span class="label">122.88↔100 / 61.44↔100 — distributed WNS +0.191 / +1.168; block +1.705 / +1.687, all MET.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Resources</span>
+          <span class="label">Distributed 510 LUT · 161 FF · 352 LUTRAM · 0 BRAM; block 109 LUT · 212 FF · 0 LUTRAM · 1×RAMB18.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">report_cdc waivers</span>
+          <span class="label">Distributed needs a recorded 104-endpoint waiver (FWFT async-read lands on non-FF capture primitives; safe by the gray-pointer handshake); block needs <strong>none</strong>.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">FWFT latency</span>
+          <span class="label">Distributed 21 ns, block 41 ns (+2 read cycles from the registered RAM read and prefetch) — irrelevant at frame scale.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Recommended build</span>
+          <span class="label">The block variant (fewer LUTs, more margin, cleaner CDC story); the module default stays distributed to keep the earlier committed evidence.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Re-verified at L=2</span>
+          <span class="label">Re-verified at the L=2 point — 65-bit words, read 123 MHz (suite 144/144, 2M-word soak: zero overflows) — inside the <a href="project-l2-frontend.html">integrated L=2 front-end top</a> (block: report_cdc 0 Critical, no waiver).</span>
+        </div>
+      </div>
     </section>
 
     <section class="detail-section">
       <h2><span class="step-num">5</span>Limitations — stated, not hidden</h2>
-      <ul>
-        <li><strong>Not on a board.</strong> The two-clock closure is an out-of-context top with real clock and CDC constraints but no pinout; the FIFO has not been loaded on hardware, and block-design integration is future work.</li>
-        <li><strong>I/O timing unverified.</strong> With no pinout there are no input/output delay constraints; I/O timing is explicitly out of scope of these results.</li>
-        <li><strong>Metastability is an estimate.</strong> RTL simulation cannot exercise metastability; the synchronizers are covered by a 2FF-vs-3FF MTBF calculation from published device-class constants, by the gray one-bit-change assertions, and by the implementation constraints — an estimate and an argument, not a measurement.</li>
-        <li><strong>Radio clock mode assumed.</strong> Both candidate radio clocks (122.88 MHz 2R2T, 61.44 MHz 1R1T) are designed for and closed; which one the eventual board build uses is not yet pinned down.</li>
-      </ul>
+      <div class="results-grid">
+        <div class="result-stat caveat">
+          <span class="value">Not on a board</span>
+          <span class="label">The two-clock closure is an out-of-context top with real clock and CDC constraints but no pinout; the FIFO has not been loaded on hardware.</span>
+        </div>
+        <div class="result-stat caveat">
+          <span class="value">I/O timing unverified</span>
+          <span class="label">With no pinout there are no input/output delay constraints; I/O timing is explicitly out of scope of these results.</span>
+        </div>
+        <div class="result-stat caveat">
+          <span class="value">Metastability is an estimate</span>
+          <span class="label">RTL simulation cannot exercise metastability; the synchronizers are covered by a 2FF-vs-3FF MTBF calculation, the gray one-bit-change assertions, and the implementation constraints — an argument, not a measurement.</span>
+        </div>
+        <div class="result-stat caveat">
+          <span class="value">Radio clock mode assumed</span>
+          <span class="label">Both candidate radio clocks (122.88 MHz 2R2T, 61.44 MHz 1R1T) are designed for and closed; which one the eventual board build uses is not yet pinned down.</span>
+        </div>
+      </div>
     </section>
 
     <section class="detail-section">
