@@ -7,6 +7,18 @@
   <title>Bumhee Lee | Wireless PHY Engineer — Algorithm to Verified Silicon</title>
   <meta name="description" content="Wireless PHY engineer — RF/DSP algorithm design (sync, channel estimation, radar sensing), real-time FPGA/RFSoC implementation, and bit-exact hardware verification. Portfolio of Bumhee Lee." />
 
+  <!-- Open Graph / Twitter (LinkedIn & social link previews) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Bumhee Lee — Portfolio" />
+  <meta property="og:title" content="Bumhee Lee — Wireless PHY Engineer (Algorithm to Verified Silicon)" />
+  <meta property="og:description" content="RF/DSP algorithm design (sync, channel estimation, OFDM radar sensing), real-time FPGA/RFSoC implementation, and bit-exact hardware verification." />
+  <meta property="og:url" content="https://zealatan.github.io/" />
+  <meta property="og:image" content="https://zealatan.github.io/assets/photo.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Bumhee Lee — Wireless PHY Engineer (Algorithm to Verified Silicon)" />
+  <meta name="twitter:description" content="RF/DSP algorithm design, real-time FPGA/RFSoC implementation, and bit-exact hardware verification." />
+  <meta name="twitter:image" content="https://zealatan.github.io/assets/photo.jpg" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -17,14 +29,33 @@
 </head>
 
 <body>
-  <div id="nav"></div>
+  <div id="nav"><!--pr:nav:start-->
+    <nav class="site-nav">
+      <a class="site-title" href="index.html">Bumhee Lee</a>
+      <div class="site-nav-links"><a href="index.html">Portfolio</a>
+<a href="index.html#hw">Hardware</a>
+<a href="demos.html">Demos</a>
+<a href="https://github.com/zealatan" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+    </nav>
+  <!--pr:nav:end--></div>
 
   <main class="container">
 
     <!-- Hero / Profile Header -->
     <section class="hero">
       <div class="hero-main">
-        <div class="hero-text" id="hero-text"></div>
+        <div class="hero-text" id="hero-text"><!--pr:hero-text:start-->
+    <h1>Bumhee Lee</h1>
+    <p class="subtitle">Wireless PHY Engineer — Algorithm to Verified Silicon</p>
+    <p class="tagline">RF/DSP Algorithm Design · FPGA/RFSoC Implementation · Bit-Exact Hardware Verification</p>
+    <p class="intro">I take wireless PHY from DSP algorithm to verified silicon — designing synchronization, channel-estimation and OFDM radar-sensing algorithms, implementing them on FPGA/RFSoC, and validating them end-to-end against bit-exact golden models and on real radios. Backed by industry experience in FPGA-based SoC validation and cellular modems.</p>
+    <div class="links">
+      <a href="#projects">↓ View Projects</a>
+      <a href="mailto:zealatan@gmail.com">✉ zealatan@gmail.com</a>
+      <a href="https://www.linkedin.com/in/bumhee-lee-357417138/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://github.com/zealatan" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  <!--pr:hero-text:end--></div>
 
         <img class="hero-photo"
              src="assets/photo.jpg"
@@ -32,17 +63,256 @@
       </div>
     </section>
 
-    <section id="projects"></section>
+    <section id="projects"><!--pr:projects:start-->
+    <div class="portfolio-section" id="hw">
+      <h2 class="section-title">Hardware-Verified (ZedBoard + AD9361)</h2>
+      <p class="section-intro">One waveform, one board — from an RF loopback to radar sensing to a timing-closed receive front-end in RTL.</p>
+      <div class="portfolio-grid single">
+    <article class="card portfolio-card card-with-image">
+      <div class="portfolio-card-body">
+        <span class="badge">ZedBoard + AD9361 · RF → ISAC → RTL</span>
+        <h3>ZedBoard + AD9361 — OFDM Radio, ISAC Sensing, Sync RTL</h3>
+        <p class="card-result">One OFDM waveform taken from algorithm to a real AD9361 radio, reused as a radar for human-motion sensing, and hardened into a timing-closed L=2 receive front-end — bit-exact to a golden model.</p>
+        <div class="metric-row"><span class="metric">ISAC: walking human +15.9 dB (measured)</span><span class="metric">L=2 front-end: two-clock 122.88/123 MHz MET (block +0.049)</span><span class="metric">report_cdc 0 Critical, no waiver · E2E bit-exact D=1/2/4/8</span></div>
+        
+        
+        
+        <div class="card-link-row"><a class="card-link" href="project-zedboard-ofdm.html">Project details →</a>
+<a class="card-link" href="project-l2-frontend.html">L=2 multirate front-end →</a>
+<a class="card-link" href="project-cdc-fifo.html">CDC FIFO →</a></div>
+      </div>
+      <img class="portfolio-card-image" src="assets/isac-walking-detection.png" alt="Measured Range-Doppler map: live walking human detected at +15.9 dB over a static control" />
+    </article>
+  </div>
+    </div>
+  
 
-    <section id="experience"></section>
+    <div class="portfolio-section" id="rfsoc">
+      <h2 class="section-title">RFSoC / FPGA (ZCU216)</h2>
+      <p class="section-intro">A wideband OFDM transceiver in synthesizable Verilog, proven bit-exact and on RFSoC silicon.</p>
+      <div class="portfolio-grid single">
+    <article class="card portfolio-card card-with-image">
+      <div class="portfolio-card-body">
+        <span class="badge">RFSoC Silicon · RTL</span>
+        <h3>Real-Time FPGA OFDM PHY — ZCU216 RFSoC</h3>
+        <p class="card-result">Mode-selectable OFDM transceiver, bit-exact to a C/NumPy golden model and running at full sample rate on ZCU216 silicon with zero bit errors.</p>
+        <div class="metric-row"><span class="metric">187.5 MHz silicon, BER 0 (16-QAM)</span><span class="metric">post-route Fmax 232 MHz</span><span class="metric">LUT 7.5% · DSP 7.8% · 1.27 W</span></div>
+        
+        
+        
+        <div class="card-link-row"><a class="card-link" href="project-ofdm-phy.html">Project details →</a>
+<a class="card-link" href="rtl-explorer/index.html">RTL Explorer →</a>
+<a class="card-link" href="https://github.com/zealatan/realtime-Gbps-OFDM-for-Wideband" target="_blank" rel="noopener noreferrer">GitHub →</a></div>
+      </div>
+      <img class="portfolio-card-image" src="assets/project-fpga.jpg" alt="ZCU216 RFSoC evaluation board with RF front-end on the bench" />
+    </article>
+  </div>
+    </div>
+  
 
-    <section id="skills"></section>
+    <div class="portfolio-section" id="sims">
+      <h2 class="section-title">Interactive Simulators (in-browser)</h2>
+      <p class="section-intro">Live PHY simulators that run entirely in the browser.</p>
+      
+    <article class="card portfolio-card portfolio-card-feature">
+      <div class="portfolio-card-body">
+        <span class="badge">Representative · Browser E2E Transceiver</span>
+        <h3>OFDM E2E Live Simulator — Sample-Level Transceiver</h3>
+        <p class="card-result">A true end-to-end OFDM transceiver on complex IQ samples — modulation, channel impairments, synchronization, channel estimation and equalization — running entirely in the browser.</p>
+        <div class="metric-row"><span class="metric">32-check numerical test suite</span><span class="metric">Monte-Carlo BER/EVM in a worker</span><span class="metric">versioned IQ test-vector export</span></div>
+        
+        
+        
+        <div class="card-link-row"><a class="card-link" href="ofdm-e2e/index.html">Open E2E Simulator →</a>
+<a class="card-link" href="ofdm-sim/index.html">Open Live Dashboard →</a></div>
+      </div>
+      
+    </article>
+  
+    </div>
+  
 
-    <section id="education"></section>
+    <div class="portfolio-section" id="ntn">
+      <h2 class="section-title">Satellite NTN — 5G NR over LEO (Simulation Study)</h2>
+      <p class="section-intro">A standards-faithful study of GNSS-free 5G NR initial access over LEO.</p>
+      <div class="portfolio-grid single">
+    <article class="card portfolio-card">
+      <div class="portfolio-card-body">
+        <span class="badge">NR-NTN · Standards Baseline</span>
+        <h3>GNSS-Free NR Initial Access over LEO — Baseline Simulation</h3>
+        <p class="card-result">A specification-faithful NR initial-access stack — PSS/SSS/PBCH per TS 38.211/38.212 — run through LEO geometry and NTN channels, validated by reproducing published results.</p>
+        <div class="metric-row"><span class="metric">LEO geometry matches TR 38.742 references</span><span class="metric">published LEO blind-access result reproduced</span><span class="metric">TS 38.211/212-faithful PSS/SSS/PBCH stack</span></div>
+        
+        
+        <p class="card-note">Simulation study; source in a private repository.</p>
+        
+      </div>
+      
+    </article>
+  </div>
+    </div>
+  
+
+    <div class="portfolio-section" id="research">
+      <h2 class="section-title">SDR · mmWave Research & Publications</h2>
+      <p class="section-intro">Over-the-air SDR and mmWave research from the RWTH Aachen Chair for Distributed Signal Processing.</p>
+      <div class="portfolio-grid">
+    <article class="card portfolio-card card-with-image">
+      <div class="portfolio-card-body">
+        <span class="badge">mmWave MU-MIMO · WCNC 2025</span>
+        <h3>28 GHz mmWave MU-MIMO Testbed</h3>
+        <p class="card-result">A programmable multi-user MIMO prototype operated live over the air at 28 GHz with real-time beam tracking. First-author paper, IEEE WCNC 2025.</p>
+        <div class="metric-row"><span class="metric">28 GHz over-the-air</span><span class="metric">2-user MIMO + real-time beam tracking</span><span class="metric">IEEE WCNC 2025 (first author)</span></div>
+        
+        
+        
+        <div class="card-link-row"><a class="card-link" href="https://ieeexplore.ieee.org/document/10978370" target="_blank" rel="noopener noreferrer">IEEE Paper →</a>
+<a class="card-link" href="project-mmwave-mimo.html">Project details →</a>
+<a class="card-link" href="demos.html">Demo →</a></div>
+      </div>
+      <img class="portfolio-card-image" src="assets/testbed-poster.jpg" alt="28 GHz mmWave MU-MIMO testbed" />
+    </article>
+  
+
+    <article class="card portfolio-card card-with-image">
+      <div class="portfolio-card-body">
+        <span class="badge">Hardware-Aware AI</span>
+        <h3>Hardware-Aware ML for PHY Synchronization</h3>
+        <p class="card-result">A two-stage CNN synchronizer — offline-trained filter plus online calibration — demonstrated on a USRP X410 under harsh channel conditions.</p>
+        <div class="metric-row"><span class="metric">2-stage CNN (offline + online)</span><span class="metric">USRP X410 SDR</span><span class="metric">harsh-channel BER-vs-SNR measured</span></div>
+        
+        
+        
+        <div class="card-link-row"><a class="card-link" href="project-ai-phy-sync.html">Project details →</a>
+<a class="card-link" href="demos.html">Demo →</a></div>
+      </div>
+      <img class="portfolio-card-image" src="assets/project-ber.jpg" alt="Measured BER-vs-SNR comparison from the AI synchronizer" />
+    </article>
+  </div>
+    </div>
+  <!--pr:projects:end--></section>
+
+    <section id="experience"><!--pr:experience:start-->
+    <h2 class="section-title">Experience</h2>
+    <div class="experience-list">
+    <div class="card experience-item">
+      <div class="experience-header">
+        <div>
+          <h3>RWTH Aachen University</h3>
+          <p class="experience-meta">Aachen, Germany | Research Assistant, Chair for Distributed Signal Processing</p>
+        </div>
+        <span class="experience-date">Aug 2023 – Aug 2026</span>
+      </div>
+      
+      <ul class="experience-highlights"><li>Developed multi-rate, high-throughput OFDM transceiver systems on RFSoC (187.5 MHz silicon, BER 0; sustained-rate closure in progress).</li>
+<li>Designed an AI-native neural synchronizer on SDR.</li>
+<li>Built a programmable 28 GHz MU-MIMO testbed with real-time beam tracking.</li></ul>
+      
+    </div>
+  
+
+    <div class="card experience-item">
+      <div class="experience-header">
+        <div>
+          <h3>Samsung Electronics (System LSI)</h3>
+          <p class="experience-meta">Hwaseong, South Korea | SoC FPGA Validation, Modem Protocols, and NPU Algorithm Research</p>
+        </div>
+        
+      </div>
+      
+      
+      <div class="compact-role-list">
+    <div class="compact-role">
+      <div class="compact-role-header">
+        <strong>Algorithm Researcher — Next Generation Task Force</strong>
+        <span>Nov 2017 – May 2018</span>
+      </div>
+      <p>Researched memory-efficient neural network optimization for NPUs (NAS, quantization, pruning) and conducted model compression to reduce inference memory footprint; generated fixed-point test vectors for NPU verification.</p>
+    </div>
+  
+
+    <div class="compact-role">
+      <div class="compact-role-header">
+        <strong>Software Engineer — Protocol Team</strong>
+        <span>Sep 2015 – Oct 2017</span>
+      </div>
+      <p>Developed HRPD (High-Rate Packet Data) protocol features, designed Layer-1 downlink modules for mobility and cell management per 3GPP2 C.S0074, and resolved Layer-1 issues in closed-loop power control, HARQ, and symbol detection.</p>
+    </div>
+  
+
+    <div class="compact-role">
+      <div class="compact-role-header">
+        <strong>FPGA Test Engineer — Multimedia Core Team</strong>
+        <span>Mar 2013 – Aug 2015</span>
+      </div>
+      <p>Performed functional verification of multi-format video codec IPs (VP9, MPEG, HEVC, H.264) on FPGA (HAPS) across 100,000+ test cases, and contributed to test automation that reduced overall test time by up to 15%.</p>
+    </div>
+  </div>
+    </div>
+  </div>
+  <!--pr:experience:end--></section>
+
+    <section id="skills"><!--pr:skills:start-->
+    <h2 class="section-title">Skills</h2>
+    <div class="skill-grid">
+      <span>Verilog / SystemVerilog</span>
+<span>C / C++ / Python</span>
+<span>Xilinx Vivado / Vitis</span>
+<span>RFSoC (ZCU216) / USRP X410</span>
+<span>AXI4 / DMA / ARM Integration</span>
+<span>Wideband OFDM / Real-time PHY</span>
+<span>MIMO / Beamforming / RIS</span>
+<span>LTE / NR / EVDO PHY</span>
+<span>NPU Quantization / Pruning / NAS</span>
+<span>Spectrum Analyzer / Oscilloscope</span>
+<span>Trace32 / Git</span>
+<span>Streaming Dataflow Design</span>
+    </div>
+  <!--pr:skills:end--></section>
+
+    <section id="education"><!--pr:education:start-->
+    <h2 class="section-title">Education &amp; Publications</h2>
+    <div class="education-publication-grid">
+      <div>
+        <h3 class="subsection-title">Education</h3>
+        
+    <p>
+      <strong>M.Sc. in Communication and Multimedia Engineering</strong><br />
+      Friedrich-Alexander-Universität Erlangen-Nürnberg, Germany<br />
+      Institute for Digital Communications (IDC) — Supervisor: Prof. Laura Cottatellucci; Examiner: Prof. Robert Schober<br />
+      <span class="small-text">Oct 2019 – Dec 2022</span>
+    </p>
+    <p class="education-note">Master's thesis: power-efficient reconfigurable intelligent surface (RIS)-assisted wireless power transfer algorithms, achieving ~11% transmission power reduction in simulation.</p>
+  
+
+    <p>
+      <strong>B.Sc. in Electronics and Computer Engineering</strong><br />
+      Hanyang University, Seoul, South Korea<br />
+      
+      <span class="small-text">Mar 2006 – Feb 2013</span>
+    </p>
+    
+  
+        <p>Completed mandatory military service from 2008 to 2010.</p>
+      </div>
+      <div>
+        <h3 class="subsection-title">Publications</h3>
+        
+    <p>
+      <strong>Programmable 28 GHz mmWave MU-MIMO Testbed</strong><br />
+      First Author, Proc. IEEE WCNC 2025, Milan, Italy
+    </p>
+    <p class="publication-links"><a href="https://ieeexplore.ieee.org/document/10978370" target="_blank" rel="noopener noreferrer">Paper →</a>
+<a href="project-mmwave-mimo.html">Project Page →</a>
+<a href="demos.html">Demo Video →</a></p>
+  
+      </div>
+    </div>
+  <!--pr:education:end--></section>
 
   </main>
 
-  <div id="footer"></div>
+  <div id="footer"><!--pr:footer:start--><footer><p>© 2026 Bumhee Lee. All rights reserved.</p></footer><!--pr:footer:end--></div>
 
   <script type="module" src="assets/js/page-index.js"></script>
 </body>

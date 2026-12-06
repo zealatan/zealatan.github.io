@@ -16,7 +16,15 @@
 </head>
 
 <body>
-  <div id="nav"></div>
+  <div id="nav"><!--pr:nav:start-->
+    <nav class="site-nav">
+      <a class="site-title" href="index.html">Bumhee Lee</a>
+      <div class="site-nav-links"><a href="index.html">Portfolio</a>
+<a href="index.html#hw">Hardware</a>
+<a href="demos.html">Demos</a>
+<a href="https://github.com/zealatan" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+    </nav>
+  <!--pr:nav:end--></div>
 
   <main class="container">
 
@@ -33,11 +41,39 @@
       </p>
     </section>
 
-    <section id="demos"></section>
+    <section id="demos"><!--pr:demos:start-->
+    <div class="card demo-video-card">
+      <video controls preload="metadata" poster="assets/testbed-poster.jpg">
+        <source src="assets/28GHz-mmWave-MU-MIMO-Testbed-demo.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+      <div class="demo-video-text">
+        <h3>Programmable 28 GHz mmWave MU-MIMO Testbed</h3>
+        <p>Demonstration of a 28 GHz mmWave MU-MIMO experimental platform with programmable beam control and real-time system-level validation capability.</p>
+        <p class="tags">28 GHz · MU-MIMO · Beam Control · SDR · Real-time Validation</p>
+        <a class="card-link" href="https://ieeexplore.ieee.org/document/10978370" target="_blank" rel="noopener noreferrer">Related Paper →</a>
+<a class="card-link" href="project-mmwave-mimo.html">Project Page →</a>
+      </div>
+    </div>
+  
+
+    <div class="card demo-video-card">
+      <video controls preload="metadata" poster="assets/ai_sync-poster.jpg">
+        <source src="assets/ai_sync.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+      <div class="demo-video-text">
+        <h3>AI-Native Synchronizer on X410</h3>
+        <p>A two-stage CNN-based synchronizer deployed on USRP X410, combining offline-trained filters with online training for calibration and synchronization under harsh channel conditions.</p>
+        <p class="tags">X410 · 2-Stage CNN · Offline + Online Training · Harsh Channel Conditions</p>
+        <a class="card-link" href="project-ai-phy-sync.html">Project Page →</a>
+      </div>
+    </div>
+  <!--pr:demos:end--></section>
 
   </main>
 
-  <div id="footer"></div>
+  <div id="footer"><!--pr:footer:start--><footer><p>© 2026 Bumhee Lee. All rights reserved.</p></footer><!--pr:footer:end--></div>
 
   <script type="module" src="assets/js/page-demos.js"></script>
 </body>
