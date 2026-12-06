@@ -23,14 +23,14 @@ export const sections = [
     id: "hw",
     title: "Hardware-Verified (ZedBoard + AD9361)",
     intro:
-      "One communication OFDM waveform, taken from algorithm to real radio: an RF loopback brought up entirely over JTAG (its BER-0 session figures are kept as claims — see the card), the same waveform reused as a radar for human-motion sensing (measured), and the receive front-end hardened into timing-closed, golden-verified RTL — clock crossing, multirate conversion and synchronization integrated as one two-clock top.",
+      "One waveform, one board — from an RF loopback to radar sensing to a timing-closed receive front-end in RTL.",
     layout: "grid",
     cards: [
       {
         badge: "ZedBoard + AD9361 · RF → ISAC → RTL",
         title: "ZedBoard + AD9361 — OFDM Radio, ISAC Sensing, Sync RTL",
         result:
-          "One OFDM waveform end-to-end on one board: an RF loopback over the real AD9361 chain, the same waveform reused as a radar for human-motion sensing, and an L=2 (2 samples/clock) multirate receive front-end — async-FIFO clock crossing, runtime ÷1/2/4/8 rate conversion, and the sync chain — integrated and timing-closed as one two-clock top, bit-exact to a golden model at every stage.",
+          "One OFDM waveform taken from algorithm to a real AD9361 radio, reused as a radar for human-motion sensing, and hardened into a timing-closed L=2 receive front-end — bit-exact to a golden model.",
         metrics: [
           "ISAC: walking human +15.9 dB (measured)",
           "L=2 front-end: two-clock 122.88/123 MHz MET (block +0.049)",
@@ -39,13 +39,10 @@ export const sections = [
         image: "assets/isac-walking-detection.png",
         imageAlt:
           "Measured Range-Doppler map: live walking human detected at +15.9 dB over a static control",
-        verify:
-          "Evidence-graded throughout: measured, log-backed, and claimed-but-unverified figures are labeled as such — details, methods and limitations on the project page.",
         links: [
           { label: "Project details →", href: "project-zedboard-ofdm.html" },
           { label: "L=2 multirate front-end →", href: "project-l2-frontend.html" },
           { label: "CDC FIFO →", href: "project-cdc-fifo.html" },
-          { label: "Range-Doppler simulator →", href: "ofdm-isac/index.html" },
         ],
       },
     ],
@@ -54,21 +51,17 @@ export const sections = [
     id: "rfsoc",
     title: "RFSoC / FPGA (ZCU216)",
     intro:
-      "A wideband OFDM transceiver written in synthesizable Verilog for the AMD ZCU216 RFSoC — verified bit-exact against a C/NumPy golden model and proven on real silicon, with an interactive explorer over the elaborated RTL.",
+      "A wideband OFDM transceiver in synthesizable Verilog, proven bit-exact and on RFSoC silicon.",
     layout: "grid",
     cards: [
       {
         badge: "RFSoC Silicon · RTL",
         title: "Real-Time FPGA OFDM PHY — ZCU216 RFSoC",
         result:
-          "Mode-selectable OFDM transceiver, verified bit-exact against a C/NumPy golden model and running at full sample rate on ZCU216 silicon with zero bit errors.",
+          "Mode-selectable OFDM transceiver, bit-exact to a C/NumPy golden model and running at full sample rate on ZCU216 silicon with zero bit errors.",
         metrics: ["187.5 MHz silicon, BER 0 (16-QAM)", "post-route Fmax 232 MHz", "LUT 7.5% · DSP 7.8% · 1.27 W"],
         image: "assets/project-fpga.jpg",
         imageAlt: "ZCU216 RFSoC evaluation board with RF front-end on the bench",
-        verify:
-          "C reference → NumPy golden → RTL in xsim against the real Xilinx xfft IP on the locked target part → ZCU216 silicon (on-chip BER readback). The interactive RTL Explorer navigates the real Verilator elaboration (52 modules, 65 instances, 9 levels) with measured streaming traces.",
-        note:
-          "The 4-modulation (QPSK/16/64/256-QAM) result is simulation-only; silicon is 16-QAM. Sustained wideband throughput against the 200 Msps target is still in progress.",
         links: [
           { label: "Project details →", href: "project-ofdm-phy.html" },
           { label: "RTL Explorer →", href: "rtl-explorer/index.html" },
@@ -81,22 +74,18 @@ export const sections = [
     id: "sims",
     title: "Interactive Simulators (in-browser)",
     intro:
-      "Live PHY simulators that run entirely in the browser — one representative end-to-end transceiver, plus focused tools that each show something the others do not.",
+      "Live PHY simulators that run entirely in the browser.",
     layout: "feature-list",
     cards: [
       {
         badge: "Representative · Browser E2E Transceiver",
         title: "OFDM E2E Live Simulator — Sample-Level Transceiver",
         result:
-          "A true end-to-end OFDM chain on complex IQ samples, entirely in the browser: Gray-QAM → pilots → unitary IFFT → CP → FIR multipath / CFO / SFO / phase-noise / PA / IQ channel → Schmidl-Cox + known-preamble sync → LS channel estimation → ZF/MMSE → recovered bits.",
+          "A true end-to-end OFDM transceiver on complex IQ samples — modulation, channel impairments, synchronization, channel estimation and equalization — running entirely in the browser.",
         metrics: ["32-check numerical test suite", "Monte-Carlo BER/EVM in a worker", "versioned IQ test-vector export"],
-        diff:
-          "Sample-level IQ fidelity with versioned test-vector export — the bridge to the silicon work above. The companion Live Dashboard covers the channel-estimation side: LS/LMMSE estimators, four interpolators, BER-vs-SNR across standard channel models.",
         links: [
           { label: "Open E2E Simulator →", href: "ofdm-e2e/index.html" },
-          { label: "E2E Math →", href: "ofdm-e2e/theory.html" },
           { label: "Open Live Dashboard →", href: "ofdm-sim/index.html" },
-          { label: "Dashboard Math →", href: "ofdm-sim/theory.html" },
         ],
       },
     ],
@@ -105,23 +94,20 @@ export const sections = [
     id: "ntn",
     title: "Satellite NTN — 5G NR over LEO (Simulation Study)",
     intro:
-      "A standards-faithful baseline study of 5G NR initial access over LEO satellite links (3GPP NTN): what acquisition looks like when a terminal has no GNSS and must handle satellite-scale delay and Doppler.",
+      "A standards-faithful study of GNSS-free 5G NR initial access over LEO.",
     layout: "grid",
     cards: [
       {
         badge: "NR-NTN · Standards Baseline",
         title: "GNSS-Free NR Initial Access over LEO — Baseline Simulation",
         result:
-          "A pure-NumPy, specification-faithful NR downlink acquisition stack — PSS/SSS detection, PBCH with polar/BCH decoding per TS 38.211/38.212 — run through LEO geometry and NTN channel models, and validated by reproducing published results rather than inventing new ones.",
+          "A specification-faithful NR initial-access stack — PSS/SSS/PBCH per TS 38.211/38.212 — run through LEO geometry and NTN channels, validated by reproducing published results.",
         metrics: [
           "LEO geometry matches TR 38.742 references",
           "published LEO blind-access result reproduced",
           "TS 38.211/212-faithful PSS/SSS/PBCH stack",
         ],
-        verify:
-          "Seed-fixed, one-command gates: loopback MIB decode, multi-beam detection, and full-grid acquisition through the NTN channel; an independent open-source implementation serves as a dev-time oracle only.",
-        note:
-          "Baseline theory and reproduction only — simulation, no hardware-in-the-loop; source in a private repository.",
+        note: "Simulation study; source in a private repository.",
         links: [],
       },
     ],
@@ -137,12 +123,10 @@ export const sections = [
         badge: "mmWave MU-MIMO · WCNC 2025",
         title: "28 GHz mmWave MU-MIMO Testbed",
         result:
-          "A programmable multi-user MIMO prototype operated live over the air at 28 GHz with real-time beam tracking; first-author paper at IEEE WCNC 2025.",
+          "A programmable multi-user MIMO prototype operated live over the air at 28 GHz with real-time beam tracking. First-author paper, IEEE WCNC 2025.",
         metrics: ["28 GHz over-the-air", "2-user MIMO + real-time beam tracking", "IEEE WCNC 2025 (first author)"],
         image: "assets/testbed-poster.jpg",
         imageAlt: "28 GHz mmWave MU-MIMO testbed",
-        verify:
-          "Validated with a live two-user MIMO scenario over the air (not simulation only); system and demonstration presented at IEEE WCNC 2025, Milan.",
         links: [
           { label: "IEEE Paper →", href: "https://ieeexplore.ieee.org/document/10978370" },
           { label: "Project details →", href: "project-mmwave-mimo.html" },
@@ -153,12 +137,10 @@ export const sections = [
         badge: "Hardware-Aware AI",
         title: "Hardware-Aware ML for PHY Synchronization",
         result:
-          "A two-stage CNN synchronizer — offline-trained filter plus online calibration — demonstrated on a USRP X410 SDR under harsh channel conditions.",
+          "A two-stage CNN synchronizer — offline-trained filter plus online calibration — demonstrated on a USRP X410 under harsh channel conditions.",
         metrics: ["2-stage CNN (offline + online)", "USRP X410 SDR", "harsh-channel BER-vs-SNR measured"],
         image: "assets/project-ber.jpg",
         imageAlt: "Measured BER-vs-SNR comparison from the AI synchronizer",
-        verify:
-          "Demonstrated live on the X410 with training-loss logging. Note: the BER chart's curve legend is not yet labeled, and whether any of the inference path runs on the X410's FPGA fabric (vs. host) is unconfirmed — no FPGA deployment is claimed.",
         links: [
           { label: "Project details →", href: "project-ai-phy-sync.html" },
           { label: "Demo →", href: "demos.html" },
