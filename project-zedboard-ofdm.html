@@ -106,7 +106,13 @@
       <h2><span class="step-num">4</span>Into RTL — the receive front-end</h2>
       <p>
         The timing / CFO synchronization chain, and the clock-domain crossing that feeds it from the radio
-        clock, were hardened into Verilog and taken to timing closure out-of-context on the xc7z020. Each is
+        clock, were hardened into Verilog and taken to timing closure out-of-context on the xc7z020.
+        The closure itself came down to two distinct design calls: a −0.994 ns miss in the autocorrelator's
+        single-cycle emit combine was fixed by splitting it into a registered pairwise-sum stage —
+        feedforward only, with all eight MACC accumulate loops untouched — while the peak detector's
+        twice-per-clock floor-update feedback loop was deliberately <em>not</em> pipelined (any register in
+        that loop changes the arithmetic sequence and breaks golden bit-exactness) and its remaining
+        tens-of-picoseconds miss was closed through implementation directives instead. Each block is
         written up in full on its own page:
       </p>
       <div class="results-grid">
