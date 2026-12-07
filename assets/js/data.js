@@ -10,8 +10,8 @@ export const profile = {
 };
 
 export const nav = [
-  { label: "Portfolio", href: "index.html" },
-  { label: "Hardware", href: "index.html#hw" },
+  { label: "FPGA", href: "index.html#fpga" },
+  { label: "Research", href: "index.html#research" },
   { label: "Demos", href: "demos.html" },
   { label: "GitHub", href: profile.github },
 ];
@@ -20,12 +20,26 @@ export const nav = [
 
 export const sections = [
   {
-    id: "hw",
-    title: "Hardware-Verified (ZedBoard + AD9361)",
+    id: "fpga",
+    title: "FPGA",
     intro:
-      "One waveform, one board — from an RF loopback to radar sensing to a timing-closed receive front-end in RTL.",
+      "FPGA/RFSoC Implementation · Bit-Exact Hardware Verification",
     layout: "grid",
     cards: [
+      {
+        badge: "RFSoC Silicon · RTL",
+        title: "Real-Time FPGA OFDM PHY — ZCU216 RFSoC",
+        result:
+          "Mode-selectable OFDM transceiver, bit-exact to a C/NumPy golden model and running at full sample rate on ZCU216 silicon with zero bit errors.",
+        metrics: ["187.5 MHz silicon, BER 0 (16-QAM)", "post-route Fmax 232 MHz", "LUT 7.5% · DSP 7.8% · 1.27 W"],
+        image: "assets/project-fpga.jpg",
+        imageAlt: "ZCU216 RFSoC evaluation board with RF front-end on the bench",
+        links: [
+          { label: "Project details →", href: "project-ofdm-phy.html" },
+          { label: "RTL Explorer →", href: "rtl-explorer/index.html" },
+          { label: "GitHub →", href: "https://github.com/zealatan/realtime-Gbps-OFDM-for-Wideband" },
+        ],
+      },
       {
         badge: "ZedBoard + AD9361 · RF → ISAC → RTL",
         title: "ZedBoard + AD9361 — OFDM Radio, ISAC Sensing, Sync RTL",
@@ -50,66 +64,10 @@ export const sections = [
     ],
   },
   {
-    id: "rfsoc",
-    title: "RFSoC / FPGA (ZCU216)",
-    intro:
-      "A wideband OFDM transceiver in synthesizable Verilog, proven bit-exact and on RFSoC silicon.",
-    layout: "grid",
-    cards: [
-      {
-        badge: "RFSoC Silicon · RTL",
-        title: "Real-Time FPGA OFDM PHY — ZCU216 RFSoC",
-        result:
-          "Mode-selectable OFDM transceiver, bit-exact to a C/NumPy golden model and running at full sample rate on ZCU216 silicon with zero bit errors.",
-        metrics: ["187.5 MHz silicon, BER 0 (16-QAM)", "post-route Fmax 232 MHz", "LUT 7.5% · DSP 7.8% · 1.27 W"],
-        image: "assets/project-fpga.jpg",
-        imageAlt: "ZCU216 RFSoC evaluation board with RF front-end on the bench",
-        links: [
-          { label: "Project details →", href: "project-ofdm-phy.html" },
-          { label: "RTL Explorer →", href: "rtl-explorer/index.html" },
-          { label: "GitHub →", href: "https://github.com/zealatan/realtime-Gbps-OFDM-for-Wideband" },
-        ],
-      },
-    ],
-  },
-  {
-    id: "sims",
-    title: "Simulation & Algorithm Research",
-    intro:
-      "Simulation-only work — a standards-faithful NTN acquisition baseline, and live PHY simulators that run entirely in the browser.",
-    layout: "grid",
-    cards: [
-      {
-        badge: "NR-NTN · Standards Baseline",
-        title: "GNSS-Free NR Initial Access over LEO — Baseline Simulation",
-        result:
-          "A specification-faithful NR initial-access stack — PSS/SSS/PBCH per TS 38.211/38.212 — run through LEO geometry and NTN channels, validated by reproducing published results.",
-        metrics: [
-          "LEO geometry matches TR 38.742 references",
-          "published LEO blind-access result reproduced",
-          "TS 38.211/212-faithful PSS/SSS/PBCH stack",
-        ],
-        note: "Simulation study; source in a private repository.",
-        links: [],
-      },
-      {
-        badge: "Browser E2E Transceiver",
-        title: "OFDM E2E Live Simulator — Sample-Level Transceiver",
-        result:
-          "A true end-to-end OFDM transceiver on complex IQ samples — modulation, channel impairments, synchronization, channel estimation and equalization — running entirely in the browser.",
-        metrics: ["32-check numerical test suite", "Monte-Carlo BER/EVM in a worker", "versioned IQ test-vector export"],
-        links: [
-          { label: "Open E2E Simulator →", href: "ofdm-e2e/index.html" },
-          { label: "Open Live Dashboard →", href: "ofdm-sim/index.html" },
-        ],
-      },
-    ],
-  },
-  {
     id: "research",
-    title: "SDR · mmWave Research & Publications",
+    title: "Research",
     intro:
-      "Over-the-air SDR and mmWave research from the RWTH Aachen Chair for Distributed Signal Processing.",
+      "Over-the-air SDR and mmWave research, a standards-faithful NTN acquisition baseline, and live PHY simulators that run entirely in the browser.",
     layout: "grid",
     cards: [
       {
@@ -137,6 +95,30 @@ export const sections = [
         links: [
           { label: "Project details →", href: "project-ai-phy-sync.html" },
           { label: "Demo →", href: "demos.html" },
+        ],
+      },
+      {
+        badge: "NR-NTN · Standards Baseline",
+        title: "GNSS-Free NR Initial Access over LEO — Baseline Simulation",
+        result:
+          "A specification-faithful NR initial-access stack — PSS/SSS/PBCH per TS 38.211/38.212 — run through LEO geometry and NTN channels, validated by reproducing published results.",
+        metrics: [
+          "LEO geometry matches TR 38.742 references",
+          "published LEO blind-access result reproduced",
+          "TS 38.211/212-faithful PSS/SSS/PBCH stack",
+        ],
+        note: "Simulation study; source in a private repository.",
+        links: [],
+      },
+      {
+        badge: "Browser E2E Transceiver",
+        title: "OFDM E2E Live Simulator — Sample-Level Transceiver",
+        result:
+          "A true end-to-end OFDM transceiver on complex IQ samples — modulation, channel impairments, synchronization, channel estimation and equalization — running entirely in the browser.",
+        metrics: ["32-check numerical test suite", "Monte-Carlo BER/EVM in a worker", "versioned IQ test-vector export"],
+        links: [
+          { label: "Open E2E Simulator →", href: "ofdm-e2e/index.html" },
+          { label: "Open Live Dashboard →", href: "ofdm-sim/index.html" },
         ],
       },
     ],

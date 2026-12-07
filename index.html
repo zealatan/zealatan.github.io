@@ -32,8 +32,8 @@
   <div id="nav"><!--pr:nav:start-->
     <nav class="site-nav">
       <a class="site-title" href="index.html">Bumhee Lee</a>
-      <div class="site-nav-links"><a href="index.html">Portfolio</a>
-<a href="index.html#hw">Hardware</a>
+      <div class="site-nav-links"><a href="index.html#fpga">FPGA</a>
+<a href="index.html#research">Research</a>
 <a href="demos.html">Demos</a>
 <a href="https://github.com/zealatan" target="_blank" rel="noopener noreferrer">GitHub</a></div>
     </nav>
@@ -64,10 +64,27 @@
     </section>
 
     <section id="projects"><!--pr:projects:start-->
-    <div class="portfolio-section" id="hw">
-      <h2 class="section-title">Hardware-Verified (ZedBoard + AD9361)</h2>
-      <p class="section-intro">One waveform, one board — from an RF loopback to radar sensing to a timing-closed receive front-end in RTL.</p>
-      <div class="portfolio-grid single">
+    <div class="portfolio-section" id="fpga">
+      <h2 class="section-title">FPGA</h2>
+      <p class="section-intro">FPGA/RFSoC Implementation · Bit-Exact Hardware Verification</p>
+      <div class="portfolio-grid">
+    <article class="card portfolio-card card-with-image">
+      <div class="portfolio-card-body">
+        <span class="badge">RFSoC Silicon · RTL</span>
+        <h3>Real-Time FPGA OFDM PHY — ZCU216 RFSoC</h3>
+        <p class="card-result">Mode-selectable OFDM transceiver, bit-exact to a C/NumPy golden model and running at full sample rate on ZCU216 silicon with zero bit errors.</p>
+        <div class="metric-row"><span class="metric">187.5 MHz silicon, BER 0 (16-QAM)</span><span class="metric">post-route Fmax 232 MHz</span><span class="metric">LUT 7.5% · DSP 7.8% · 1.27 W</span></div>
+        
+        
+        
+        <div class="card-link-row"><a class="card-link" href="project-ofdm-phy.html">Project details →</a>
+<a class="card-link" href="rtl-explorer/index.html">RTL Explorer →</a>
+<a class="card-link" href="https://github.com/zealatan/realtime-Gbps-OFDM-for-Wideband" target="_blank" rel="noopener noreferrer">GitHub →</a></div>
+      </div>
+      <img class="portfolio-card-image" src="assets/project-fpga.jpg" alt="ZCU216 RFSoC evaluation board with RF front-end on the bench" />
+    </article>
+  
+
     <article class="card portfolio-card card-with-image">
       <div class="portfolio-card-body">
         <span class="badge">ZedBoard + AD9361 · RF → ISAC → RTL</span>
@@ -87,69 +104,9 @@
     </div>
   
 
-    <div class="portfolio-section" id="rfsoc">
-      <h2 class="section-title">RFSoC / FPGA (ZCU216)</h2>
-      <p class="section-intro">A wideband OFDM transceiver in synthesizable Verilog, proven bit-exact and on RFSoC silicon.</p>
-      <div class="portfolio-grid single">
-    <article class="card portfolio-card card-with-image">
-      <div class="portfolio-card-body">
-        <span class="badge">RFSoC Silicon · RTL</span>
-        <h3>Real-Time FPGA OFDM PHY — ZCU216 RFSoC</h3>
-        <p class="card-result">Mode-selectable OFDM transceiver, bit-exact to a C/NumPy golden model and running at full sample rate on ZCU216 silicon with zero bit errors.</p>
-        <div class="metric-row"><span class="metric">187.5 MHz silicon, BER 0 (16-QAM)</span><span class="metric">post-route Fmax 232 MHz</span><span class="metric">LUT 7.5% · DSP 7.8% · 1.27 W</span></div>
-        
-        
-        
-        <div class="card-link-row"><a class="card-link" href="project-ofdm-phy.html">Project details →</a>
-<a class="card-link" href="rtl-explorer/index.html">RTL Explorer →</a>
-<a class="card-link" href="https://github.com/zealatan/realtime-Gbps-OFDM-for-Wideband" target="_blank" rel="noopener noreferrer">GitHub →</a></div>
-      </div>
-      <img class="portfolio-card-image" src="assets/project-fpga.jpg" alt="ZCU216 RFSoC evaluation board with RF front-end on the bench" />
-    </article>
-  </div>
-    </div>
-  
-
-    <div class="portfolio-section" id="sims">
-      <h2 class="section-title">Simulation & Algorithm Research</h2>
-      <p class="section-intro">Simulation-only work — a standards-faithful NTN acquisition baseline, and live PHY simulators that run entirely in the browser.</p>
-      <div class="portfolio-grid">
-    <article class="card portfolio-card">
-      <div class="portfolio-card-body">
-        <span class="badge">NR-NTN · Standards Baseline</span>
-        <h3>GNSS-Free NR Initial Access over LEO — Baseline Simulation</h3>
-        <p class="card-result">A specification-faithful NR initial-access stack — PSS/SSS/PBCH per TS 38.211/38.212 — run through LEO geometry and NTN channels, validated by reproducing published results.</p>
-        <div class="metric-row"><span class="metric">LEO geometry matches TR 38.742 references</span><span class="metric">published LEO blind-access result reproduced</span><span class="metric">TS 38.211/212-faithful PSS/SSS/PBCH stack</span></div>
-        
-        
-        <p class="card-note">Simulation study; source in a private repository.</p>
-        
-      </div>
-      
-    </article>
-  
-
-    <article class="card portfolio-card">
-      <div class="portfolio-card-body">
-        <span class="badge">Browser E2E Transceiver</span>
-        <h3>OFDM E2E Live Simulator — Sample-Level Transceiver</h3>
-        <p class="card-result">A true end-to-end OFDM transceiver on complex IQ samples — modulation, channel impairments, synchronization, channel estimation and equalization — running entirely in the browser.</p>
-        <div class="metric-row"><span class="metric">32-check numerical test suite</span><span class="metric">Monte-Carlo BER/EVM in a worker</span><span class="metric">versioned IQ test-vector export</span></div>
-        
-        
-        
-        <div class="card-link-row"><a class="card-link" href="ofdm-e2e/index.html">Open E2E Simulator →</a>
-<a class="card-link" href="ofdm-sim/index.html">Open Live Dashboard →</a></div>
-      </div>
-      
-    </article>
-  </div>
-    </div>
-  
-
     <div class="portfolio-section" id="research">
-      <h2 class="section-title">SDR · mmWave Research & Publications</h2>
-      <p class="section-intro">Over-the-air SDR and mmWave research from the RWTH Aachen Chair for Distributed Signal Processing.</p>
+      <h2 class="section-title">Research</h2>
+      <p class="section-intro">Over-the-air SDR and mmWave research, a standards-faithful NTN acquisition baseline, and live PHY simulators that run entirely in the browser.</p>
       <div class="portfolio-grid">
     <article class="card portfolio-card card-with-image">
       <div class="portfolio-card-body">
@@ -181,6 +138,37 @@
 <a class="card-link" href="demos.html">Demo →</a></div>
       </div>
       <img class="portfolio-card-image" src="assets/project-ber.jpg" alt="Measured BER-vs-SNR comparison from the AI synchronizer" />
+    </article>
+  
+
+    <article class="card portfolio-card">
+      <div class="portfolio-card-body">
+        <span class="badge">NR-NTN · Standards Baseline</span>
+        <h3>GNSS-Free NR Initial Access over LEO — Baseline Simulation</h3>
+        <p class="card-result">A specification-faithful NR initial-access stack — PSS/SSS/PBCH per TS 38.211/38.212 — run through LEO geometry and NTN channels, validated by reproducing published results.</p>
+        <div class="metric-row"><span class="metric">LEO geometry matches TR 38.742 references</span><span class="metric">published LEO blind-access result reproduced</span><span class="metric">TS 38.211/212-faithful PSS/SSS/PBCH stack</span></div>
+        
+        
+        <p class="card-note">Simulation study; source in a private repository.</p>
+        
+      </div>
+      
+    </article>
+  
+
+    <article class="card portfolio-card">
+      <div class="portfolio-card-body">
+        <span class="badge">Browser E2E Transceiver</span>
+        <h3>OFDM E2E Live Simulator — Sample-Level Transceiver</h3>
+        <p class="card-result">A true end-to-end OFDM transceiver on complex IQ samples — modulation, channel impairments, synchronization, channel estimation and equalization — running entirely in the browser.</p>
+        <div class="metric-row"><span class="metric">32-check numerical test suite</span><span class="metric">Monte-Carlo BER/EVM in a worker</span><span class="metric">versioned IQ test-vector export</span></div>
+        
+        
+        
+        <div class="card-link-row"><a class="card-link" href="ofdm-e2e/index.html">Open E2E Simulator →</a>
+<a class="card-link" href="ofdm-sim/index.html">Open Live Dashboard →</a></div>
+      </div>
+      
     </article>
   </div>
     </div>
