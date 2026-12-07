@@ -74,29 +74,9 @@ export const sections = [
   },
   {
     id: "sims",
-    title: "Interactive Simulators (in-browser)",
+    title: "Simulation & Algorithm Research",
     intro:
-      "Live PHY simulators that run entirely in the browser.",
-    layout: "feature-list",
-    cards: [
-      {
-        badge: "Representative · Browser E2E Transceiver",
-        title: "OFDM E2E Live Simulator — Sample-Level Transceiver",
-        result:
-          "A true end-to-end OFDM transceiver on complex IQ samples — modulation, channel impairments, synchronization, channel estimation and equalization — running entirely in the browser.",
-        metrics: ["32-check numerical test suite", "Monte-Carlo BER/EVM in a worker", "versioned IQ test-vector export"],
-        links: [
-          { label: "Open E2E Simulator →", href: "ofdm-e2e/index.html" },
-          { label: "Open Live Dashboard →", href: "ofdm-sim/index.html" },
-        ],
-      },
-    ],
-  },
-  {
-    id: "ntn",
-    title: "Satellite NTN — 5G NR over LEO (Simulation Study)",
-    intro:
-      "A standards-faithful study of GNSS-free 5G NR initial access over LEO.",
+      "Simulation-only work — a standards-faithful NTN acquisition baseline, and live PHY simulators that run entirely in the browser.",
     layout: "grid",
     cards: [
       {
@@ -111,6 +91,17 @@ export const sections = [
         ],
         note: "Simulation study; source in a private repository.",
         links: [],
+      },
+      {
+        badge: "Browser E2E Transceiver",
+        title: "OFDM E2E Live Simulator — Sample-Level Transceiver",
+        result:
+          "A true end-to-end OFDM transceiver on complex IQ samples — modulation, channel impairments, synchronization, channel estimation and equalization — running entirely in the browser.",
+        metrics: ["32-check numerical test suite", "Monte-Carlo BER/EVM in a worker", "versioned IQ test-vector export"],
+        links: [
+          { label: "Open E2E Simulator →", href: "ofdm-e2e/index.html" },
+          { label: "Open Live Dashboard →", href: "ofdm-sim/index.html" },
+        ],
       },
     ],
   },
