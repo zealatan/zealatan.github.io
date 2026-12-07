@@ -3,7 +3,7 @@ export const profile = {
   subtitle: "Wireless PHY Engineer — Algorithm to Verified Silicon",
   tagline: "RF/DSP Algorithm Design · FPGA/RFSoC Implementation · Bit-Exact Hardware Verification",
   intro:
-    "I take wireless PHY from DSP algorithm to verified silicon — Backed by industry experience in FPGA-based SoC validation and cellular modems.",
+    "I take wireless PHY from DSP algorithm to verified silicon — backed by industry experience in FPGA-based SoC validation and cellular modems.",
   email: "zealatan@gmail.com",
   linkedin: "https://www.linkedin.com/in/bumhee-lee-357417138/",
   github: "https://github.com/zealatan",
