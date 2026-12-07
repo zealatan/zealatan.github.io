@@ -36,6 +36,8 @@ export const sections = [
           "L=2 front-end: two-clock 122.88/123 MHz MET (block +0.049)",
           "report_cdc 0 Critical, no waiver · E2E bit-exact D=1/2/4/8",
         ],
+        diff:
+          "The design call behind those numbers: a −0.994 ns timing miss was closed by registering only the feedforward combine — the MACC accumulate loops stayed untouched — while the peak detector's twice-per-clock feedback loop was deliberately not pipelined (splitting it would change the arithmetic and break bit-exactness) and was closed through implementation directives instead.",
         image: "assets/isac-walking-detection.png",
         imageAlt:
           "Measured Range-Doppler map: live walking human detected at +15.9 dB over a static control",

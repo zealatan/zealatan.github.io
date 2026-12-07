@@ -74,7 +74,7 @@
         <h3>ZedBoard + AD9361 — OFDM Radio, ISAC Sensing, Sync RTL</h3>
         <p class="card-result">One OFDM waveform taken from algorithm to a real AD9361 radio, reused as a radar for human-motion sensing, and hardened into a timing-closed L=2 receive front-end — bit-exact to a golden model.</p>
         <div class="metric-row"><span class="metric">ISAC: walking human +15.9 dB (measured)</span><span class="metric">L=2 front-end: two-clock 122.88/123 MHz MET (block +0.049)</span><span class="metric">report_cdc 0 Critical, no waiver · E2E bit-exact D=1/2/4/8</span></div>
-        
+        <p class="card-diff">The design call behind those numbers: a −0.994 ns timing miss was closed by registering only the feedforward combine — the MACC accumulate loops stayed untouched — while the peak detector's twice-per-clock feedback loop was deliberately not pipelined (splitting it would change the arithmetic and break bit-exactness) and was closed through implementation directives instead.</p>
         
         
         <div class="card-link-row"><a class="card-link" href="project-zedboard-ofdm.html">Project details →</a>
