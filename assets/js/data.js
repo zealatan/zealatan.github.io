@@ -160,7 +160,7 @@ export const experience = [
     highlights: [
       "Developed multi-rate, high-throughput OFDM transceiver systems on RFSoC (187.5 MHz silicon, BER 0; sustained-rate closure in progress).",
       "Designed an AI-native neural synchronizer on SDR.",
-      "Built a programmable 28 GHz MU-MIMO testbed with real-time beam tracking.",
+      "Built a programmable 28GHz MU-MIMO testbed with mmWave real-time beam tracking.",
     ],
     roles: null,
   },
