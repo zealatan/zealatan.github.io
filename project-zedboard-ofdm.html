@@ -235,7 +235,8 @@
         twice-per-clock floor-update feedback loop was deliberately <em>not</em> pipelined (any register in
         that loop changes the arithmetic sequence and breaks golden bit-exactness) and its remaining
         tens-of-picoseconds miss was closed through implementation directives instead. Each block is
-        written up in full on its own page:
+        written up in full on its own page — follow the
+        deep-dive links in the diagram.
       </p>
       <div class="diagram-card">
         <svg viewBox="0 0 900 330" role="img" aria-labelledby="sync-rtl-diagram-title">
@@ -315,18 +316,6 @@
         </svg>
       </div>
       <p class="diagram-caption">The synchronizer RTL as closed at 122.88 / 123 MHz: timing path (correlator → peak detector → scheduler) on top, CFO path (CP autocorrelator → CORDIC → NCO corrector) below, fed through the CDC FIFO and rate adapter. The two dashed callouts are the §4 timing-closure calls: the registered pairwise-sum fix in the autocorrelator, and the deliberately unpipelined floor-feedback loop in the peak detector.</p>
-      <div class="results-grid">
-        <div class="result-stat">
-          <span class="value">L=2 multirate front-end</span>
-          <span class="label">CDC + runtime ÷1/2/4/8 rate conversion + the 2-samples/clock sync chain, integrated and closed as one two-clock top (122.88 / 123 MHz, block WNS +0.049) — end-to-end bit-exact in simulation.</span>
-          <span class="label"><a href="project-l2-frontend.html">Deep-dive →</a></span>
-        </div>
-        <div class="result-stat">
-          <span class="value">Dual-clock async FIFO (CDC)</span>
-          <span class="label">Gray pointers, 2FF synchronizers, FWFT prefetch — verified by 20 bound SVA properties, a million-word soak, and 17-mutant fault injection; report_cdc 0 Critical, no waiver (block).</span>
-          <span class="label"><a href="project-cdc-fifo.html">Deep-dive →</a></span>
-        </div>
-      </div>
     </section>
 
     <section class="detail-section">
