@@ -204,20 +204,37 @@
       </p>
     </section>
 
-    <section class="detail-section">
-      <h2><span class="step-num">6</span>The same waveform as a radar</h2>
+    <section class="detail-section" id="isac-math">
+      <h2><span class="step-num">6</span>The same waveform as a radar — the full chain</h2>
       <p>
-        The ISAC path divides each received data symbol by what was transmitted — reciprocal filtering —
-        leaving the channel response per resource element, then forms the Range-Doppler map with a 2-D DFT
-        over the data frames only (\( \ell \ge 2 \), so the preamble never biases the map):
+        The ISAC path is the Sturm &amp; Wiesbeck OFDM-radar chain, run on the data symbols only
+        (\( \ell \ge 2 \), so the preamble never biases the map). Per received symbol the CP is stripped
+        and an FFT recovers \( Y_\ell[k] \). Dividing out what was transmitted leaves the channel per
+        resource element — but a plain \( Y/X \) blows up on the null bins, so the implementation uses the
+        <em>stabilized</em> (matched-filter) form with the inactive bins masked:
       </p>
-      $$ H_\ell[k] \;=\; \frac{Y_\ell[k]}{X_\ell[k]}, \qquad
-         \chi[r, d] \;=\; \sum_{\ell} \Big( \sum_{k} H_\ell[k]\, e^{\,j 2\pi k r / N} \Big)\, e^{-j 2\pi \ell d / M_{\mathrm{d}}} $$
+      $$ H_\ell[k] \;=\; \frac{Y_\ell[k]\; X_\ell^{*}[k]}{\;|X_\ell[k]|^{2} + \epsilon\;},
+         \qquad \epsilon = 10^{-3} \cdot \overline{|X[k]|^{2}}\Big|_{k \in \mathcal{A}},
+         \qquad H_\ell[k] = 0 \;\; \forall k \notin \mathcal{A} $$
       <p>
-        with range from the inner IFFT across subcarriers and Doppler from the outer FFT across symbols;
-        detection subtracts a 4-capture static reference and nulls direct leakage at 0-Doppler (CFO ≈ 0).
-        The <a href="ofdm-isac/index.html">in-browser Range-Doppler simulator</a> implements exactly this
-        synthetic, perfect-sync model.
+        A moving-target-indication step subtracts a static reference \( \bar{H}[k] \) averaged over 4
+        empty-scene captures, so static clutter and direct TX→RX leakage cancel before mapping:
+        \( \tilde{H}_\ell[k] = H_\ell[k] - \bar{H}[k] \). The Range-Doppler map is then a 2-D DFT with the
+        two time axes kept strictly separate:
+      </p>
+      $$ \chi[r, d] \;=\; \sum_{\ell} \Big( \sum_{k} \tilde{H}_\ell[k]\, e^{\,j 2\pi k r / N} \Big)\,
+         e^{-j 2\pi \ell d / M_{\mathrm{d}}} $$
+      <p>
+        <strong>Range</strong> comes from the inner IFFT across subcarriers on the per-<em>sample</em> delay
+        grid — one range bin is one sample of delay, \( \Delta R = c / (2 f_s) \approx 4.88\,\mathrm{m} \),
+        and the CP plays no part. <strong>Doppler</strong> comes from the outer FFT across symbols on the
+        per-<em>symbol</em> grid with spacing \( T_{\mathrm{sym}} = 288/f_s \), giving
+        \( \Delta v = c \,/\, (2 f_c\, M_{\mathrm{d}}\, T_{\mathrm{sym}}) \). The detection figure is
+        conservative by construction: each map is normalized to its own leakage peak, the 0-Doppler
+        region (±1 bin, where residual leakage lives) is excluded, and the walking-person peak is read
+        against the empty-room floor — that comparison is the <strong>+15.9 dB at +1.6 m/s</strong> on the
+        project page. The <a href="ofdm-isac/index.html">in-browser Range-Doppler simulator</a> implements
+        the same synthetic, perfect-sync model.
       </p>
       <div class="detail-links">
         <a href="project-zedboard-ofdm.html">Back to the project →</a>

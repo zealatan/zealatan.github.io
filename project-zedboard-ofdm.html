@@ -218,7 +218,9 @@
         against ground truth at offset-0 bins on synthetic IQ, then run on measured IQ from the AD9361.
         Frame sync shares the communication preamble correlator, with the timebase equivalence measured on
         hardware. An in-browser <a href="ofdm-isac/index.html">Range-Doppler research simulator</a> implements
-        the same synthetic, perfect-sync model behind this result.
+        the same synthetic, perfect-sync model behind this result. The full chain — stabilized reciprocal
+        filter, the two time axes, and how the +15.9 dB figure is defined — is written out in
+        <a href="ofdm-algorithm.html#isac-math">the equations page, §6</a>.
       </p>
     </section>
 
