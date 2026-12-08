@@ -1217,3 +1217,12 @@ code {
 .detail-links a {
   color: #1f5fa8;
 }
+
+/* hero tagline follow-up list */
+.detail-hero .tagline-list {
+  margin: 6px 0 0;
+  padding-left: 22px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
