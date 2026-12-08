@@ -39,24 +39,22 @@
 
     <section class="detail-section">
       <h2><span class="step-num">1</span>Numerology</h2>
-      <div class="results-grid">
-        <div class="result-stat">
-          <span class="value">30.72 MSPS · Δf = 120 kHz</span>
-          <span class="label">AD9361 sampling rate; subcarrier spacing Δf = f_s / N = 30.72 MHz / 256.</span>
-        </div>
-        <div class="result-stat">
-          <span class="value">N = 256 · N_cp = 32</span>
-          <span class="label">288 samples per OFDM symbol = 9.375 µs (CP 1.042 µs).</span>
-        </div>
-        <div class="result-stat">
-          <span class="value">M = 258 symbols / frame</span>
-          <span class="label">2 preamble + 256 data = P = 74,304 samples = 2.419 ms frame period.</span>
-        </div>
-        <div class="result-stat">
-          <span class="value">253 active subcarriers</span>
-          <span class="label">k = 0 (DC) and k = 127, 128 (band edge) are null. Data: Gray 16-QAM. Preamble: BPSK.</span>
-        </div>
-      </div>
+      <table class="port-table">
+        <thead><tr><th>parameter</th><th>symbol</th><th>value</th><th>notes</th></tr></thead>
+        <tbody>
+          <tr><td>sampling rate</td><td>\( f_s \)</td><td>30.72 MSPS</td><td>AD9361, both directions</td></tr>
+          <tr><td>IDFT size</td><td>\( N \)</td><td>256</td><td>plain bin order, no fftshift</td></tr>
+          <tr><td>subcarrier spacing</td><td>\( \Delta f = f_s / N \)</td><td>120 kHz</td><td></td></tr>
+          <tr><td>cyclic prefix</td><td>\( N_{\mathrm{cp}} \)</td><td>32 samples</td><td>1.042 µs</td></tr>
+          <tr><td>OFDM symbol</td><td>\( N + N_{\mathrm{cp}} \)</td><td>288 samples</td><td>9.375 µs</td></tr>
+          <tr><td>frame length</td><td>\( M \)</td><td>258 symbols</td><td>2 preamble + 256 data</td></tr>
+          <tr><td>frame period</td><td>\( P = 288M \)</td><td>74,304 samples</td><td>2.419 ms</td></tr>
+          <tr><td>active subcarriers</td><td>\( |\mathcal{A}| \)</td><td>253</td><td>null at k = 0 (DC) and k = 127, 128</td></tr>
+          <tr><td>data modulation</td><td></td><td>Gray 16-QAM</td><td>symbols ℓ = 2 … 257</td></tr>
+          <tr><td>preamble</td><td></td><td>BPSK, bins 55–181</td><td>m-seq / Gold, 127 bins, √(N/127) scale</td></tr>
+          <tr><td>DAC scaling</td><td></td><td>int16 × 612.04</td><td>≈ 2,000-code peak — 12-bit headroom</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section class="detail-section">
