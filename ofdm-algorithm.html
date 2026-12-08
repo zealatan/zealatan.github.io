@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>The OFDM Waveform, in Equations — ZedBoard + AD9361 | Bumhee Lee</title>
+  <meta name="description" content="The exact OFDM waveform behind the ZedBoard + AD9361 project, written out: signal model, resource grid, preamble construction, timing/CFO synchronization math, and the ISAC reciprocal filter." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+</head>
+
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <a class="detail-back" href="project-zedboard-ofdm.html">← Back to the ZedBoard project</a>
+
+    <section class="hero detail-hero">
+      <span class="badge">ZedBoard + AD9361 · the waveform itself</span>
+      <h1>The OFDM Waveform, in Equations</h1>
+      <p class="tagline">
+        The exact numerology, signal model, resource grid and synchronization math of the one waveform this
+        project is built around. Everything below is read from the committed generator and golden models
+        (<code>tx_framed.py</code>, <code>corr_golden.py</code>, <code>cfo_golden.py</code>) — the same code
+        whose outputs the RTL is verified bit-exact against.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">1</span>Numerology</h2>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">30.72 MSPS · Δf = 120 kHz</span>
+          <span class="label">AD9361 sampling rate; subcarrier spacing Δf = f_s / N = 30.72 MHz / 256.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">N = 256 · N_cp = 32</span>
+          <span class="label">288 samples per OFDM symbol = 9.375 µs (CP 1.042 µs).</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">M = 258 symbols / frame</span>
+          <span class="label">2 preamble + 256 data = P = 74,304 samples = 2.419 ms frame period.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">253 active subcarriers</span>
+          <span class="label">k = 0 (DC) and k = 127, 128 (band edge) are null. Data: Gray 16-QAM. Preamble: BPSK.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">2</span>Transmit signal model</h2>
+      <p>
+        Each OFDM symbol \( \ell \) carries frequency-domain symbols \( X_\ell[k] \) on bins
+        \( k = 0 \dots N-1 \) (plain IDFT bin order, no fftshift). The time-domain symbol is the
+        inverse DFT, and the cyclic prefix is the last \( N_{\mathrm{cp}} \) samples copied in front:
+      </p>
+      $$ x_\ell[n] \;=\; \frac{1}{N}\sum_{k=0}^{N-1} X_\ell[k]\; e^{\,j 2\pi k n / N}, \qquad N = 256 $$
+      $$ s_\ell[n] \;=\; x_\ell\big[(n - N_{\mathrm{cp}}) \bmod N\big], \qquad n = 0,\dots,287,\;\; N_{\mathrm{cp}} = 32 $$
+      <p>The frame concatenates \( M = 258 \) symbols and repeats with period \( P \):</p>
+      $$ s[n] \;=\; \sum_{\ell=0}^{M-1} s_\ell[\,n - 288\,\ell\,], \qquad P = 288 \cdot M = 74{,}304 $$
+      <p>
+        <strong>Data symbols</strong> (\( \ell = 2 \dots 257 \)): Gray-mapped 16-QAM on the active set
+        \( \mathcal{A} = \{1..126\} \cup \{129..255\} \), \( |\mathcal{A}| = 253 \);
+        \( X_\ell[0] = X_\ell[127] = X_\ell[128] = 0 \).
+      </p>
+      <p>
+        <strong>Preamble symbols</strong> (\( \ell = 0, 1 \)): BPSK-mapped binary sequences on 127
+        contiguous bins \( k = 55 \dots 181 \), zero elsewhere, energy-normalized to the data symbols:
+      </p>
+      $$ X_0[55+i] \;=\; \sqrt{\tfrac{N}{127}}\,\big(1 - 2\,c^{(\mathrm{m})}_i\big), \qquad
+         X_1[55+i] \;=\; \sqrt{\tfrac{N}{127}}\,\big(1 - 2\,c^{(\mathrm{gold})}_i\big), \qquad i = 0 \dots 126 $$
+      <p>
+        where \( c^{(\mathrm{m})} \) is a length-127 m-sequence selected by \( N_{\mathrm{ID},2} = 2 \) and
+        \( c^{(\mathrm{gold})} \) a length-127 Gold sequence selected by \( (N_{\mathrm{ID},1}, N_{\mathrm{ID},2}) = (170, 2) \)
+        — a PSS/SSS-style two-stage identity, though only timing is used downstream. For the DAC the stream
+        is scaled to int16 with ≈ 2,000-code peak (12-bit headroom): \( s_{\mathrm{DAC}}[n] = \mathrm{round}(612.04\, s[n]) \).
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">3</span>Resource grid</h2>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 380" role="img" aria-labelledby="ofdm-grid-title">
+          <title id="ofdm-grid-title">Resource grid: 256 subcarriers by 258 symbols; two BPSK preamble symbols on bins 55 to 181, then 256 data symbols of 16-QAM on 253 active subcarriers; nulls at DC and bins 127 and 128</title>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <rect x="70" y="40" width="780" height="280" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <!-- data region active halves -->
+            <rect x="150" y="41" width="699" height="137" fill="#f3f1ec" />
+            <rect x="150" y="182" width="699" height="137" fill="#f3f1ec" />
+            <!-- preamble columns -->
+            <rect x="71" y="121" width="39" height="139" fill="#2c3e63" />
+            <rect x="110" y="121" width="39" height="139" fill="#44588a" />
+            <!-- null stripes across all columns -->
+            <rect x="71" y="178" width="778" height="4" fill="#ffffff" stroke="#9aa3b2" stroke-width="0.6" />
+            <rect x="71" y="316" width="778" height="4" fill="#ffffff" stroke="#9aa3b2" stroke-width="0.6" />
+            <line x1="149" y1="40" x2="149" y2="320" stroke="#9aa3b2" stroke-width="1" stroke-dasharray="4 3" />
+            <!-- axis labels -->
+            <text x="60" y="325" text-anchor="end" font-size="10" fill="#5b6472">k=0</text>
+            <text x="60" y="183" text-anchor="end" font-size="10" fill="#5b6472">k=127·128</text>
+            <text x="60" y="264" text-anchor="end" font-size="10" fill="#5b6472">k=55</text>
+            <text x="60" y="127" text-anchor="end" font-size="10" fill="#5b6472">k=181</text>
+            <text x="60" y="48" text-anchor="end" font-size="10" fill="#5b6472">k=255</text>
+            <text x="30" y="180" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472" transform="rotate(-90 30 180)">subcarrier k (IDFT bin order)</text>
+            <text x="90" y="338" text-anchor="middle" font-size="10" fill="#5b6472">ℓ=0</text>
+            <text x="129" y="338" text-anchor="middle" font-size="10" fill="#5b6472">ℓ=1</text>
+            <text x="500" y="338" text-anchor="middle" font-size="10" fill="#5b6472">ℓ = 2 … 257 — 256 data symbols</text>
+            <text x="460" y="358" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472">OFDM symbol ℓ (288 samples each)</text>
+            <!-- in-plot labels -->
+            <text x="90" y="200" text-anchor="middle" font-size="9" fill="#ffffff" transform="rotate(-90 90 200)">m-seq · BPSK</text>
+            <text x="129" y="200" text-anchor="middle" font-size="9" fill="#ffffff" transform="rotate(-90 129 200)">Gold · BPSK</text>
+            <text x="500" y="115" text-anchor="middle" font-size="11" fill="#5b6472">16-QAM data — 253 active subcarriers</text>
+            <text x="500" y="254" text-anchor="middle" font-size="11" fill="#5b6472">16-QAM data</text>
+            <text x="500" y="174" text-anchor="middle" font-size="8.5" fill="#5b6472">null k = 127, 128 (band edge)</text>
+            <text x="500" y="314" text-anchor="middle" font-size="8.5" fill="#5b6472">null k = 0 (DC)</text>
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">The frame on the grid: two BPSK preamble symbols confined to bins 55–181, then 256 symbols of Gray 16-QAM on all 253 active bins. The reciprocal-filter ISAC path uses the data symbols only (ℓ ≥ 2).</p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">4</span>The waveform itself</h2>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 320" role="img" aria-labelledby="ofdm-wave-title">
+          <title id="ofdm-wave-title">Top: envelope of the first six transmitted symbols from the committed TX binary — two preamble blocks then data. Bottom: real part of one data symbol with the 32-sample cyclic prefix marked as a copy of the symbol tail</title>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <text x="40" y="24" font-size="11" font-weight="600" fill="#5b6472">|s[n]| — first 6 symbols of the committed tx_radar_framed.bin</text>
+            <rect x="40" y="32" width="259" height="124" fill="#f3f1ec" opacity="0.6" />
+            <line x1="169.6" y1="32" x2="169.6" y2="156" stroke="#9aa3b2" stroke-width="1" stroke-dasharray="4 3" />
+            <line x1="299.2" y1="32" x2="299.2" y2="156" stroke="#1c2b4a" stroke-width="1" stroke-dasharray="4 3" />
+            <line x1="428.8" y1="32" x2="428.8" y2="156" stroke="#9aa3b2" stroke-width="0.8" stroke-dasharray="4 3" />
+            <line x1="558.4" y1="32" x2="558.4" y2="156" stroke="#9aa3b2" stroke-width="0.8" stroke-dasharray="4 3" />
+            <line x1="688" y1="32" x2="688" y2="156" stroke="#9aa3b2" stroke-width="0.8" stroke-dasharray="4 3" />
+            <polyline points="40.0,79.7 41.8,110.7 43.6,90.6 45.4,112.0 47.2,102.9 49.0,89.5 50.8,111.2 52.6,110.8 54.4,110.8 56.2,111.2 58.0,89.5 59.8,102.9 61.6,110.5 63.4,90.6 65.2,108.7 67.0,79.7 68.8,99.8 70.6,96.0 72.4,97.2 74.2,102.2 76.0,97.1 77.8,105.5 79.6,99.7 81.4,99.9 83.2,97.9 85.0,109.5 86.8,110.0 88.6,88.4 90.4,80.2 92.2,100.7 94.0,104.2 95.8,102.5 97.6,86.4 99.4,102.2 101.2,94.5 103.0,110.7 104.8,100.4 106.6,102.0 108.4,107.9 110.2,95.8 112.0,110.8 113.8,95.8 115.6,102.0 117.4,100.4 119.2,110.7 121.0,94.5 122.8,102.2 124.6,110.4 126.4,86.4 128.2,111.3 130.0,100.7 131.8,115.3 133.6,80.2 135.4,112.4 137.2,110.0 139.0,97.9 140.8,111.3 142.6,99.7 144.4,104.6 146.2,97.1 148.0,102.2 149.8,97.2 151.6,96.0 153.4,99.8 155.2,79.7 157.0,110.7 158.8,90.6 160.6,112.0 162.4,102.9 164.2,89.5 166.0,111.2 167.8,110.8 169.6,97.5 171.4,84.1 173.2,121.0 175.0,93.7 176.8,98.3 178.6,91.8 180.4,109.1 182.2,94.2 184.0,91.2 185.8,109.1 187.6,91.8 189.4,98.3 191.2,93.7 193.0,95.6 194.8,84.1 196.6,119.1 198.4,97.5 200.2,83.9 202.0,105.3 203.8,109.0 205.6,100.4 207.4,74.2 209.2,65.2 211.0,110.8 212.8,100.4 214.6,117.7 216.4,98.8 218.2,106.0 220.0,116.5 221.8,95.1 223.6,78.1 225.4,110.4 227.2,108.9 229.0,95.7 230.8,99.6 232.6,89.3 234.4,74.3 236.2,104.7 238.0,121.3 239.8,103.6 241.6,103.6 243.4,114.7 245.2,104.7 247.0,74.3 248.8,89.3 250.6,95.7 252.4,95.7 254.2,103.2 256.0,110.4 257.8,78.3 259.6,78.1 261.4,116.5 263.2,106.0 265.0,98.8 266.8,105.0 268.6,100.4 270.4,110.8 272.2,65.2 274.0,74.2 275.8,103.0 277.6,100.4 279.4,105.3 281.2,83.9 283.0,109.2 284.8,97.5 286.6,84.1 288.4,121.0 290.2,93.7 292.0,98.3 293.8,91.8 295.6,109.1 297.4,94.2 299.2,101.9 301.0,116.3 302.8,90.6 304.6,110.3 306.4,83.9 308.2,86.9 310.0,97.7 311.8,107.0 313.6,101.4 315.4,92.8 317.2,90.2 319.0,98.8 320.8,81.7 322.6,107.7 324.4,98.3 326.2,93.2 328.0,84.9 329.8,98.6 331.6,99.6 333.4,88.6 335.2,93.8 337.0,89.5 338.8,85.8 340.6,86.5 342.4,92.9 344.2,87.2 346.0,93.0 347.8,87.2 349.6,86.6 351.4,91.9 353.2,128.1 355.0,108.6 356.8,42.1 358.6,125.3 360.4,101.3 362.2,122.5 364.0,83.9 365.8,104.2 367.6,81.6 369.4,99.9 371.2,103.1 373.0,90.0 374.8,114.0 376.6,101.5 378.4,103.7 380.2,67.3 382.0,102.1 383.8,107.0 385.6,81.4 387.4,103.9 389.2,107.4 391.0,118.1 392.8,109.2 394.6,118.4 396.4,103.2 398.2,104.2 400.0,77.9 401.8,84.9 403.6,99.9 405.4,86.4 407.2,98.2 409.0,42.0 410.8,107.2 412.6,101.5 414.4,101.9 416.2,116.3 418.0,90.6 419.8,110.3 421.6,83.9 423.4,86.9 425.2,97.7 427.0,107.0 428.8,121.9 430.6,119.9 432.4,93.1 434.2,61.4 436.0,107.4 437.8,110.7 439.6,101.0 441.4,101.5 443.2,100.2 445.0,120.7 446.8,92.7 448.6,94.3 450.4,79.2 452.2,105.1 454.0,95.2 455.8,99.1 457.6,89.3 459.4,80.9 461.2,100.6 463.0,110.3 464.8,111.5 466.6,80.0 468.4,92.1 470.2,87.7 472.0,87.3 473.8,105.0 475.6,88.4 477.4,80.4 479.2,91.6 481.0,115.2 482.8,115.2 484.6,101.1 486.4,99.0 488.2,96.4 490.0,102.6 491.8,110.7 493.6,55.0 495.4,88.5 497.2,98.6 499.0,109.7 500.8,127.5 502.6,100.2 504.4,108.7 506.2,100.3 508.0,82.6 509.8,95.5 511.6,85.4 513.4,54.4 515.2,90.0 517.0,59.5 518.8,77.6 520.6,74.3 522.4,83.0 524.2,80.6 526.0,112.1 527.8,97.0 529.6,116.4 531.4,87.8 533.2,71.7 535.0,71.3 536.8,75.6 538.6,107.3 540.4,76.0 542.2,66.7 544.0,121.9 545.8,119.9 547.6,93.1 549.4,61.4 551.2,107.4 553.0,110.7 554.8,101.0 556.6,101.5 558.4,88.2 560.2,70.8 562.0,84.0 563.8,83.4 565.6,107.4 567.4,99.5 569.2,94.3 571.0,118.7 572.8,113.4 574.6,111.0 576.4,91.3 578.2,102.0 580.0,103.0 581.8,88.0 583.6,118.9 585.4,96.5 587.2,101.5 589.0,83.1 590.8,90.5 592.6,82.4 594.4,107.0 596.2,112.8 598.0,111.9 599.8,94.7 601.6,93.5 603.4,74.5 605.2,107.2 607.0,97.7 608.8,102.9 610.6,85.2 612.4,78.2 614.2,98.8 616.0,80.0 617.8,79.9 619.6,73.3 621.4,103.4 623.2,56.1 625.0,99.9 626.8,107.6 628.6,97.6 630.4,84.9 632.2,103.7 634.0,89.6 635.8,106.0 637.6,115.0 639.4,89.7 641.2,104.4 643.0,109.8 644.8,104.1 646.6,84.0 648.4,100.1 650.2,104.8 652.0,78.7 653.8,65.8 655.6,96.9 657.4,78.1 659.2,90.3 661.0,130.1 662.8,108.7 664.6,69.8 666.4,109.4 668.2,106.7 670.0,81.3 671.8,87.6 673.6,88.2 675.4,70.8 677.2,84.0 679.0,83.4 680.8,107.4 682.6,99.5 684.4,94.3 686.2,118.7 688.0,72.0 689.8,99.6 691.6,85.3 693.4,100.9 695.2,102.3 697.0,116.6 698.8,123.5 700.6,105.2 702.4,107.2 704.2,106.9 706.0,93.0 707.8,84.1 709.6,100.1 711.4,79.4 713.2,87.3 715.0,113.3 716.8,93.9 718.6,102.9 720.4,121.3 722.2,96.9 724.0,95.7 725.8,81.3 727.6,102.0 729.4,79.8 731.2,106.2 733.0,104.9 734.8,96.6 736.6,121.6 738.4,81.2 740.2,106.2 742.0,106.3 743.8,107.8 745.6,95.0 747.4,124.0 749.2,104.8 751.0,75.1 752.8,92.6 754.6,99.4 756.4,77.4 758.2,97.2 760.0,104.6 761.8,69.0 763.6,93.4 765.4,108.3 767.2,78.3 769.0,76.6 770.8,78.5 772.6,112.8 774.4,83.9 776.2,92.7 778.0,104.0 779.8,133.1 781.6,110.8 783.4,76.0 785.2,116.2 787.0,85.1 788.8,98.9 790.6,87.8 792.4,113.9 794.2,67.9 796.0,109.0 797.8,60.2 799.6,92.8 801.4,74.0 803.2,72.0 805.0,99.6 806.8,85.3 808.6,100.9 810.4,102.3 812.2,116.6 814.0,123.5 815.8,105.2" fill="none" stroke="#1c2b4a" stroke-width="1" />
+            <text x="105" y="46" text-anchor="middle" font-size="9" fill="#2c3e63">ℓ=0 · m-seq</text>
+            <text x="234" y="46" text-anchor="middle" font-size="9" fill="#2c3e63">ℓ=1 · Gold</text>
+            <text x="493" y="46" text-anchor="middle" font-size="9" fill="#5b6472">ℓ=2… · 16-QAM data</text>
+            <line x1="40" y1="156" x2="816" y2="156" stroke="#9aa3b2" stroke-width="1" />
+            <text x="816" y="170" text-anchor="end" font-size="9" fill="#5b6472">n → (1,728 samples · 56.25 µs)</text>
+
+            <text x="40" y="202" font-size="11" font-weight="600" fill="#5b6472">Re s[n] — one data symbol (288 samples): the CP is the symbol tail, copied</text>
+            <rect x="40" y="212" width="89.6" height="80" fill="#f3f1ec" />
+            <rect x="756.8" y="212" width="86.8" height="80" fill="none" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="5 4" />
+            <polyline points="40.0,269.4 42.8,297.2 45.6,253.2 48.4,292.7 51.2,297.2 54.0,265.6 56.8,281.3 59.6,298.9 62.4,287.2 65.2,271.8 68.0,262.4 70.8,271.8 73.6,259.2 76.4,279.5 79.2,273.9 82.0,276.1 84.8,254.2 87.6,279.2 90.4,296.2 93.2,296.2 96.0,262.1 98.8,268.2 101.6,308.0 104.4,270.6 107.2,287.7 110.0,292.4 112.8,288.0 115.6,293.6 118.4,300.2 121.2,267.0 124.0,261.5 126.8,265.4 129.6,295.4 132.4,286.7 135.2,310.3 138.0,268.5 140.8,266.2 143.6,274.5 146.4,277.6 149.2,315.4 152.0,292.2 154.8,267.3 157.6,284.3 160.4,314.4 163.2,282.9 166.0,292.6 168.8,293.7 171.6,270.4 174.4,290.4 177.2,289.8 180.0,304.4 182.8,288.5 185.6,291.0 188.4,262.7 191.2,269.7 194.0,272.2 196.8,276.0 199.6,281.6 202.4,270.2 205.2,289.3 208.0,248.4 210.8,282.3 213.6,276.2 216.4,286.2 219.2,287.5 222.0,300.6 224.8,285.5 227.6,283.1 230.4,274.3 233.2,266.3 236.0,308.7 238.8,296.6 241.6,271.4 244.4,258.1 247.2,274.2 250.0,291.9 252.8,297.5 255.6,278.3 258.4,317.7 261.2,273.1 264.0,310.5 266.8,278.0 269.6,298.4 272.4,276.2 275.2,293.7 278.0,253.3 280.8,265.1 283.6,295.6 286.4,296.2 289.2,286.9 292.0,244.2 294.8,280.4 297.6,276.5 300.4,272.0 303.2,249.0 306.0,309.7 308.8,296.3 311.6,269.8 314.4,282.1 317.2,298.6 320.0,252.4 322.8,295.6 325.6,268.3 328.4,319.7 331.2,292.2 334.0,252.5 336.8,296.2 339.6,307.2 342.4,268.6 345.2,250.5 348.0,269.0 350.8,300.4 353.6,291.2 356.4,285.3 359.2,287.8 362.0,294.9 364.8,298.3 367.6,248.9 370.4,289.8 373.2,254.3 376.0,292.8 378.8,274.3 381.6,289.4 384.4,290.6 387.2,286.5 390.0,303.7 392.8,286.8 395.6,275.3 398.4,289.0 401.2,284.1 404.0,303.4 406.8,220.0 409.6,289.8 412.4,290.8 415.2,272.0 418.0,285.9 420.8,262.0 423.6,303.0 426.4,297.2 429.2,297.5 432.0,285.5 434.8,284.1 437.6,298.4 440.4,287.4 443.2,292.0 446.0,274.8 448.8,282.7 451.6,242.4 454.4,293.4 457.2,270.1 460.0,289.2 462.8,309.4 465.6,316.9 468.4,306.8 471.2,248.5 474.0,264.1 476.8,270.0 479.6,267.4 482.4,284.1 485.2,268.9 488.0,287.1 490.8,267.5 493.6,279.4 496.4,294.6 499.2,277.9 502.0,313.6 504.8,283.8 507.6,308.0 510.4,285.6 513.2,274.5 516.0,286.1 518.8,262.1 521.6,258.1 524.4,276.9 527.2,280.0 530.0,263.0 532.8,254.3 535.6,282.5 538.4,273.6 541.2,298.3 544.0,293.4 546.8,296.5 549.6,298.4 552.4,324.2 555.2,253.2 558.0,290.6 560.8,274.1 563.6,290.3 566.4,281.3 569.2,281.5 572.0,294.4 574.8,268.6 577.6,256.1 580.4,278.7 583.2,274.4 586.0,242.9 588.8,295.4 591.6,283.5 594.4,289.6 597.2,260.8 600.0,281.2 602.8,292.9 605.6,265.7 608.4,280.0 611.2,273.0 614.0,285.6 616.8,294.8 619.6,272.3 622.4,275.0 625.2,306.4 628.0,280.8 630.8,278.7 633.6,298.0 636.4,279.4 639.2,287.5 642.0,268.4 644.8,288.2 647.6,274.4 650.4,284.4 653.2,278.2 656.0,302.7 658.8,256.4 661.6,283.5 664.4,276.4 667.2,260.2 670.0,294.7 672.8,252.2 675.6,262.8 678.4,292.5 681.2,281.0 684.0,320.6 686.8,306.2 689.6,284.1 692.4,293.8 695.2,279.3 698.0,280.5 700.8,291.2 703.6,287.9 706.4,274.8 709.2,313.0 712.0,303.2 714.8,291.2 717.6,260.0 720.4,273.9 723.2,236.5 726.0,294.1 728.8,273.5 731.6,280.5 734.4,304.2 737.2,290.8 740.0,296.4 742.8,265.8 745.6,271.2 748.4,300.7 751.2,261.9 754.0,264.4 756.8,269.4 759.6,297.2 762.4,253.2 765.2,292.7 768.0,297.2 770.8,265.6 773.6,281.3 776.4,298.9 779.2,287.2 782.0,271.8 784.8,262.4 787.6,271.8 790.4,259.2 793.2,279.5 796.0,273.9 798.8,276.1 801.6,254.2 804.4,279.2 807.2,296.2 810.0,296.2 812.8,262.1 815.6,268.2 818.4,308.0 821.2,270.6 824.0,287.7 826.8,292.4 829.6,288.0 832.4,293.6 835.2,300.2 838.0,267.0 840.8,261.5 843.6,265.4" fill="none" stroke="#1c2b4a" stroke-width="1" />
+            <path d="M798,208 C700,178 260,178 90,208" fill="none" stroke="#2c3e63" stroke-width="1.2" marker-end="url(#owarrow)" />
+            <defs>
+              <marker id="owarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#2c3e63" />
+              </marker>
+            </defs>
+            <text x="444" y="178" text-anchor="middle" font-size="9" fill="#2c3e63">copy of last 32 samples → cyclic prefix</text>
+            <text x="84" y="306" text-anchor="middle" font-size="9" fill="#5b6472">CP (32)</text>
+            <text x="800" y="306" text-anchor="middle" font-size="9" fill="#5b6472">tail (32)</text>
+            <line x1="40" y1="292" x2="843" y2="292" stroke="#9aa3b2" stroke-width="1" />
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">Drawn from the committed TX binary, not a sketch: the preamble blocks are visibly lower-PAPR than the 16-QAM data (127 BPSK bins vs 253 QAM bins), and the shaded CP of the data symbol is sample-exact equal to its dashed tail.</p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">5</span>Receive synchronization — the math the RTL implements</h2>
+      <p>
+        <strong>Timing.</strong> A 64-tap ternary matched filter correlates the received stream
+        \( r[n] \) against the preamble's time-domain signature, with taps quantized to
+        \( c[n] \in \{-1, 0, +1\} + j\{-1, 0, +1\} \) (0 DSPs — sign-select adds only):
+      </p>
+      $$ y[k] \;=\; \sum_{n=0}^{63} r[k+n]\; c[n], \qquad
+         m[k] \;=\; \max(|y_I|, |y_Q|) \;+\; \tfrac{3}{8}\min(|y_I|, |y_Q|) $$
+      <p>
+        (\( \tfrac38 = 2^{-2} + 2^{-3} \), the alpha-max-beta-min magnitude). A leaky noise floor
+        tracks the metric with a truncating integer EMA, and a periodic max-hold over the frame
+        period commits once per frame:
+      </p>
+      $$ f \;\leftarrow\; f + \big\lfloor (m[k] - f)\, 2^{-9} \big\rfloor, \qquad
+         m_{\mathrm{pk}} \ge 4 f \;\Rightarrow\; \hat{m}_{\mathrm{start}} = (k_{\mathrm{pk}} - 41) \bmod P $$
+      <p>
+        where 41 is the tap-window offset into the preamble. <strong>Fractional CFO.</strong> The cyclic
+        prefix of \( M_{\mathrm{cfo}} = 4 \) consecutive symbols correlates against the symbol tail it was
+        copied from; a frequency offset rotates that product by a fixed angle:
+      </p>
+      $$ R \;=\; \sum_{j=0}^{3} \sum_{i=0}^{31} r^{*}[\,b_j + i\,]\; r[\,b_j + i + 256\,],
+         \qquad b_j = \hat{m}_{\mathrm{start}} + 288\,j $$
+      $$ \hat{\varepsilon} \;=\; \frac{\arg R}{2\pi} \;\;\text{[subcarrier spacings]}, \qquad
+         y[n] \;=\; r[n]\; e^{-j 2\pi \hat{\varepsilon}\, n / 256} $$
+      <p>
+        In fixed point: \( R \) accumulates exactly in 40-bit integers, the angle comes from an integer
+        CORDIC atan2 into a Q1.15 phase, and the de-rotation is a 16-bit NCO ROM — the Verilog chain is
+        verified <em>bit-exact</em> against this integer model (clean, CFO-swept, AWGN and real-capture
+        vectors). Downstream of sync, the host SW completes the link: FFT, per-subcarrier one-tap
+        equalization, Gray demapping and BER counting.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">6</span>The same waveform as a radar</h2>
+      <p>
+        The ISAC path divides each received data symbol by what was transmitted — reciprocal filtering —
+        leaving the channel response per resource element, then forms the Range-Doppler map with a 2-D DFT
+        over the data frames only (\( \ell \ge 2 \), so the preamble never biases the map):
+      </p>
+      $$ H_\ell[k] \;=\; \frac{Y_\ell[k]}{X_\ell[k]}, \qquad
+         \chi[r, d] \;=\; \sum_{\ell} \Big( \sum_{k} H_\ell[k]\, e^{\,j 2\pi k r / N} \Big)\, e^{-j 2\pi \ell d / M_{\mathrm{d}}} $$
+      <p>
+        with range from the inner IFFT across subcarriers and Doppler from the outer FFT across symbols;
+        detection subtracts a 4-capture static reference and nulls direct leakage at 0-Doppler (CFO ≈ 0).
+        The <a href="ofdm-isac/index.html">in-browser Range-Doppler simulator</a> implements exactly this
+        synthetic, perfect-sync model.
+      </p>
+      <div class="detail-links">
+        <a href="project-zedboard-ofdm.html">Back to the project →</a>
+        <a href="project-l2-frontend.html">The sync chain in RTL →</a>
+        <a href="ofdm-isac/index.html">Range-Doppler simulator →</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script type="module">
+    import { profile, nav, footerText } from "./assets/js/data.js";
+    import { renderNav, renderFooter } from "./assets/js/render.js";
+    renderNav(document.getElementById("nav"), { siteTitle: profile.name, items: nav });
+    renderFooter(document.getElementById("footer"), footerText);
+  </script>
+</body>
+</html>
