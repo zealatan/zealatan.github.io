@@ -57,8 +57,6 @@ export const sections = [
           "Measured Range-Doppler map: live walking human detected at +15.9 dB over a static control",
         links: [
           { label: "Project details →", href: "project-zedboard-ofdm.html" },
-          { label: "L=2 multirate front-end →", href: "project-l2-frontend.html" },
-          { label: "CDC FIFO →", href: "project-cdc-fifo.html" },
         ],
       },
     ],
