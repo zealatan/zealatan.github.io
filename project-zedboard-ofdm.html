@@ -238,7 +238,7 @@
         deep-dive links in the diagram.
       </p>
       <div class="diagram-card">
-        <svg viewBox="0 0 900 330" role="img" aria-labelledby="sync-rtl-diagram-title">
+        <svg viewBox="0 0 900 368" role="img" aria-labelledby="sync-rtl-diagram-title">
           <title id="sync-rtl-diagram-title">Synchronizer RTL block diagram: async CDC FIFO crossing from the 122.88 MHz radio clock into the 123 MHz sync domain, rate adapter, then sync_top_l2 — ternary preamble correlator into peak detector into scheduler on the timing path, CP autocorrelator into CORDIC into NCO corrector on the CFO path — with the two timing-closure callouts</title>
           <defs>
             <marker id="srarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -263,6 +263,10 @@
               <rect x="180" y="120" width="110" height="70" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
               <text x="235" y="148" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">rate_adapter</text>
               <text x="235" y="164" text-anchor="middle" font-size="10" fill="#5b6472">÷1/2/4/8 → L=2 beat</text>
+            </a>
+            <line x1="235" y1="224" x2="235" y2="192" stroke="#1c2b4a" stroke-width="1" marker-end="url(#srarrow)" />
+            <text x="235" y="236" text-anchor="middle" font-size="8.5" fill="#2c3e63" font-family="ui-monospace, Menlo, monospace">d_sel[1:0]</text>
+            <a href="project-l2-frontend.html" style="cursor:pointer">
               <text x="235" y="182" text-anchor="middle" font-size="8.5" fill="#2c3e63" text-decoration="underline">deep-dive ↗</text>
             </a>
 
@@ -320,7 +324,12 @@
             <text x="528" y="284" text-anchor="middle" font-size="9" fill="#5b6472">beats → corrector delay line</text>
 
             <line x1="860" y1="218" x2="894" y2="218" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#srarrow)" />
-            <text x="450" y="318" font-size="10" fill="#5b6472">outputs: CFO-corrected L=2 beats (m_axis) · lock · m_start · frac_phase ε̂ — all verified bit-exact to the integer golden models</text>
+            <text x="40" y="322" font-size="10" fill="#5b6472">outputs: CFO-corrected L=2 beats (m_axis) · lock · m_start · frac_phase ε̂ — bit-exact to the integer golden models</text>
+            <text x="40" y="340" font-size="9" fill="#5b6472">links: AXI-Stream subset — s_axis/m_axis with tready = 1 (free-running radio stream, no backpressure) · control: d_sel[1:0] plain port, no AXI-Lite CSR</text>
+            <path d="M820,248 V296" fill="none" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#srarrow)" />
+            <rect x="672" y="300" width="208" height="42" rx="6" fill="none" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" />
+            <text x="776" y="317" text-anchor="middle" font-size="10" font-weight="600" fill="#2c3e63">future — block design (§5)</text>
+            <text x="776" y="332" text-anchor="middle" font-size="9" fill="#5b6472">AXI-Lite CSR · AXIS-DMA → PS</text>
           </g>
         </svg>
       </div>
