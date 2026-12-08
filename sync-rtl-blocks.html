@@ -14,6 +14,10 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
 </head>
 
 <body>
@@ -40,6 +44,8 @@
         ternary taps come from a compile-time header, so synthesis prunes every zero-coefficient tap out of
         the registered adder tree — the whole filter costs zero DSPs.
       </p>
+      $$ y[k] \;=\; \sum_{n=0}^{63} r[k+n]\; c[n], \qquad c[n] \in \{-1,0,+1\} + j\{-1,0,+1\} \tag{1} $$
+      $$ m[k] \;=\; \mathrm{hi} + (\mathrm{lo}\!\gg\!2) + (\mathrm{lo}\!\gg\!3), \qquad \mathrm{hi} = \max(|y_I|,|y_Q|),\;\; \mathrm{lo} = \min(|y_I|,|y_Q|) \tag{2} $$
       <div class="diagram-card">
         <svg viewBox="0 0 900 210" role="img" aria-label="preamble_corr_tern internals: input shift register feeding two parallel lanes of ternary sign-select, registered adder tree and alpha-max-beta-min magnitude, then the valid-gated metric emit">
           <defs><marker id="sb1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a"/></marker></defs>
@@ -83,6 +89,8 @@
         feedback loop executed twice per clock — the §4 design call: pipelining it would change the
         arithmetic sequence and break bit-exactness, so its timing was closed with directives instead.
       </p>
+      $$ f \;\leftarrow\; f + \big\lfloor (m[k] - f)\, 2^{-9} \big\rfloor \qquad \text{(per sample — the twice-per-clock loop)} \tag{3} $$
+      $$ m_{\mathrm{pk}} = \max_{k\,\in\,\mathrm{period}} m[k]; \qquad m_{\mathrm{pk}} \ge 4f \;\Rightarrow\; \hat{m}_{\mathrm{start}} = (k_{\mathrm{pk}} - 41) \bmod P \tag{4} $$
       <div class="diagram-card">
         <svg viewBox="0 0 900 230" role="img" aria-label="peak_detect_l2 internals: stage 1 lane select, stage 2 periodic max-hold and the unpipelined leaky-floor feedback loop, stage 3 commit with modulo subtract and threshold gate">
           <defs><marker id="sb2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a"/></marker></defs>
@@ -124,6 +132,7 @@
         Deliberately tiny: it watches the lock flag's rising edge, latches so it fires exactly once, and
         schedules the CFO measurement at the <em>next</em> frame start.
       </p>
+      $$ f_{\mathrm{start}} \;=\; \hat{m}_{\mathrm{start}} + P, \qquad P = 74{,}304 \tag{5} $$
       <div class="diagram-card">
         <svg viewBox="0 0 900 150" role="img" aria-label="scheduler internals: lock edge detect, arm-once latch, fstart register adding one period to m_start">
           <defs><marker id="sb3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a"/></marker></defs>
@@ -157,6 +166,8 @@
         combined only once, at emit. That emit combine is where the −0.994 ns violation lived — the fix was
         the registered S3a pairwise-sum stage, feedforward only, with every MACC loop untouched.
       </p>
+      $$ R \;=\; \sum_{j=0}^{3} \sum_{i=0}^{31} r^{*}[\,b_j + i\,]\; r[\,b_j + i + 256\,], \qquad b_j = f_{\mathrm{start}} + 288\,j \tag{6} $$
+      $$ R_I = \textstyle\sum \big( x_I x'_I + x_Q x'_Q \big), \qquad R_Q = \textstyle\sum \big( x_I x'_Q - x_Q x'_I \big) \qquad \text{(the 8 MACC partials, combined once at emit)} \tag{7} $$
       <div class="diagram-card">
         <svg viewBox="0 0 900 260" role="img" aria-label="cfo_cp_autocorr_l2 internals: NSC delay line and conjugate multipliers gated by the four CP windows, eight MACC accumulators, then the registered S3a pairwise sums and S3b final combine emitting R">
           <defs><marker id="sb4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a"/></marker></defs>
@@ -204,6 +215,7 @@
         Fully pipelined vectoring CORDIC: an octant pre-fold, then 14 micro-rotation stages of pure integer
         shifts and adds — one per clock — assembling the angle to under 1 LSB of error at Q1.15.
       </p>
+      $$ x_{i+1} = x_i + d_i\, y_i 2^{-i}, \quad y_{i+1} = y_i - d_i\, x_i 2^{-i}, \quad z_{i+1} = z_i + d_i \arctan 2^{-i}, \quad d_i = \mathrm{sign}(y_i) \;\;\Rightarrow\;\; \hat{\varepsilon} = \frac{z_{14}}{2\pi} = \frac{\arg R}{2\pi} \tag{8} $$
       <div class="diagram-card">
         <svg viewBox="0 0 900 150" role="img" aria-label="cordic_atan2 internals: octant pre-fold, fourteen pipelined micro-rotation stages, angle assembly to Q1.15">
           <defs><marker id="sb5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a"/></marker></defs>
@@ -238,6 +250,7 @@
         accumulator advances two NCO steps per beat, with an even/odd start parity so the frame origin can
         land on either lane.
       </p>
+      $$ y[n] \;=\; \mathrm{sat}_{16}\!\big(\, r[n - D] \cdot (\cos\theta_n - j\sin\theta_n) \,\big), \qquad \theta_{n+1} = \theta_n + 2\pi\,\hat{\varepsilon}/256 \;\; \text{(256-entry ROM)} \tag{9} $$
       <div class="diagram-card">
         <svg viewBox="0 0 900 250" role="img" aria-label="cfo_corrector_l2 internals: BRAM delay line, phase accumulator with start parity, cosine and sine NCO ROM, two-lane saturating rotator">
           <defs><marker id="sb6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a"/></marker></defs>
