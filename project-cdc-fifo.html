@@ -305,24 +305,12 @@
 
     <section class="detail-section">
       <h2><span class="step-num">5</span>Limitations — stated, not hidden</h2>
-      <div class="results-grid">
-        <div class="result-stat caveat">
-          <span class="value">Not on a board</span>
-          <span class="label">The two-clock closure is an out-of-context top with real clock and CDC constraints but no pinout; the FIFO has not been loaded on hardware.</span>
-        </div>
-        <div class="result-stat caveat">
-          <span class="value">I/O timing unverified</span>
-          <span class="label">With no pinout there are no input/output delay constraints; I/O timing is explicitly out of scope of these results.</span>
-        </div>
-        <div class="result-stat caveat">
-          <span class="value">Metastability is an estimate</span>
-          <span class="label">RTL simulation cannot exercise metastability; the synchronizers are covered by a 2FF-vs-3FF MTBF calculation, the gray one-bit-change assertions, and the implementation constraints — an argument, not a measurement.</span>
-        </div>
-        <div class="result-stat caveat">
-          <span class="value">Radio clock mode assumed</span>
-          <span class="label">Both candidate radio clocks (122.88 MHz 2R2T, 61.44 MHz 1R1T) are designed for and closed; which one the eventual board build uses is not yet pinned down.</span>
-        </div>
-      </div>
+      <ul>
+        <li><strong>Not on a board</strong></li>
+        <li><strong>I/O timing unverified</strong></li>
+        <li><strong>Metastability is an estimate</strong></li>
+        <li><strong>Radio clock mode assumed</strong></li>
+      </ul>
     </section>
 
     <section class="detail-section">
