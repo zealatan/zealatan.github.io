@@ -330,24 +330,12 @@
 
     <section class="detail-section">
       <h2><span class="step-num">5</span>Limitations — stated, not hidden</h2>
-      <div class="results-grid">
-        <div class="result-stat caveat">
-          <span class="value">Loopback figures are claims</span>
-          <span class="label">BER/EVM/SNR from the loopback session lack preserved decode logs; only the captures and bring-up are log-backed.</span>
-        </div>
-        <div class="result-stat caveat">
-          <span class="value">RTL has not run on the board</span>
-          <span class="label">It is simulation- and OOC-P&amp;R-proven; the board itself ran the stock ADI reference bitstream, and block-design integration is future work.</span>
-        </div>
-        <div class="result-stat caveat">
-          <span class="value">No I/O timing</span>
-          <span class="label">The OOC closures carry real clock and CDC constraints but no pinout.</span>
-        </div>
-        <div class="result-stat caveat">
-          <span class="value">Throughput never measured</span>
-          <span class="label">The committed bench log records a failed run, and the host link (UART) is a deliberate bring-up bottleneck, not a datapath result.</span>
-        </div>
-      </div>
+      <ul>
+        <li><strong>Loopback figures are claims</strong> — BER/EVM/SNR from the loopback session lack preserved decode logs; only the captures and bring-up are log-backed.</li>
+        <li><strong>RTL has not run on the board</strong> — it is simulation- and OOC-P&amp;R-proven; the board itself ran the stock ADI reference bitstream, and block-design integration is future work.</li>
+        <li><strong>No I/O timing</strong> — the OOC closures carry real clock and CDC constraints but no pinout.</li>
+        <li><strong>Throughput never measured</strong> — the committed bench log records a failed run, and the host link (UART) is a deliberate bring-up bottleneck, not a datapath result.</li>
+      </ul>
     </section>
 
     <section class="detail-section">
