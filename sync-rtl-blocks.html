@@ -79,6 +79,16 @@
         </svg>
       </div>
       <p class="diagram-caption">The compile-time ternary taps make the correlator pure fabric: sign-select muxes and a registered adder tree, with the α-max-β-min magnitude (hi + lo≫2 + lo≫3) closing each lane.</p>
+      <table class="port-table">
+        <thead><tr><th>dir</th><th>port</th><th>width</th><th>meaning</th></tr></thead>
+        <tbody>
+          <tr><td>in</td><td><code>clk / rst_n</code></td><td>1 / 1</td><td>123 MHz sync clock · active-low reset</td></tr>
+          <tr><td>in</td><td><code>s_axis_tdata</code></td><td>64</td><td>{sample1, sample0}, each {Q, I} int16 — lane 0 is the earlier sample</td></tr>
+          <tr><td>in</td><td><code>s_axis_tvalid</code></td><td>1</td><td>beat valid (free-running stream; <code>s_axis_tready</code> is the handshake return)</td></tr>
+          <tr><td>out</td><td><code>m_metric</code></td><td>2 × 25</td><td>per-lane correlation metric m[k], eq. (2) — lane 0 = earlier window</td></tr>
+          <tr><td>out</td><td><code>m_valid</code></td><td>2</td><td>per-lane metric valid, gated through the 64-sample warm-up</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section class="detail-section" id="peak">
@@ -124,6 +134,16 @@
         </svg>
       </div>
       <p class="diagram-caption">The dashed loop is the twice-per-clock serial floor update — the deliberately unpipelined path from §4. The L=16 generalization of this block (prefix/suffix-max scans, one compare per clock) is the current work on the <code>sync-l16</code> branch.</p>
+      <table class="port-table">
+        <thead><tr><th>dir</th><th>port</th><th>width</th><th>meaning</th></tr></thead>
+        <tbody>
+          <tr><td>in</td><td><code>clk / rst_n</code></td><td>1 / 1</td><td>123 MHz · active-low reset</td></tr>
+          <tr><td>in</td><td><code>m_metric</code></td><td>2 × 25</td><td>metrics from <code>preamble_corr_tern</code>, lane 0 low = earlier</td></tr>
+          <tr><td>in</td><td><code>m_valid</code></td><td>2</td><td>per-lane valid</td></tr>
+          <tr><td>out</td><td><code>m_start</code></td><td>17</td><td>frame-origin estimate (pk_idx − 41) mod P, updated at each period commit</td></tr>
+          <tr><td>out</td><td><code>lock</code></td><td>1</td><td>detection flag from the 4×floor threshold — sticky in the chain</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section class="detail-section" id="sched">
@@ -156,6 +176,16 @@
         </svg>
       </div>
       <p class="diagram-caption">Scheduling the measurement one full period ahead means the CFO windows always start at a clean frame origin, whatever beat the lock landed on.</p>
+      <table class="port-table">
+        <thead><tr><th>dir</th><th>port</th><th>width</th><th>meaning</th></tr></thead>
+        <tbody>
+          <tr><td>in</td><td><code>lock / m_start</code></td><td>1 / 17</td><td>from <code>peak_detect_l2</code></td></tr>
+          <tr><td>state</td><td><code>lock_d · armed_once</code></td><td>1 · 1</td><td>edge-detect register and the fire-once latch</td></tr>
+          <tr><td>out</td><td><code>arm_r</code></td><td>1</td><td>one-shot arm pulse to the autocorrelator</td></tr>
+          <tr><td>out</td><td><code>fstart_r</code></td><td>32</td><td>scheduled frame origin, eq. (5)</td></tr>
+        </tbody>
+      </table>
+      <p class="diagram-caption">Not a standalone module — these are internal registers of <code>sync_top_l2</code>; the diagram names its three functions.</p>
     </section>
 
     <section class="detail-section" id="autocorr">
@@ -207,6 +237,17 @@
         </svg>
       </div>
       <p class="diagram-caption">The dashed S3a stage is the §4 timing fix in context: splitting the single-cycle emit combine into registered pairwise sums — feedforward only, so the eight MACC accumulate loops and the result stay bit-identical.</p>
+      <table class="port-table">
+        <thead><tr><th>dir</th><th>port</th><th>width</th><th>meaning</th></tr></thead>
+        <tbody>
+          <tr><td>in</td><td><code>clk / rst_n</code></td><td>1 / 1</td><td>123 MHz · active-low reset</td></tr>
+          <tr><td>in</td><td><code>s_axis_tdata / tvalid</code></td><td>64 / 1</td><td>L=2 beats, {sample1, sample0} each {Q, I} int16 (<code>s_axis_tready</code> returned)</td></tr>
+          <tr><td>in</td><td><code>arm</code></td><td>1</td><td>one-shot from the scheduler</td></tr>
+          <tr><td>in</td><td><code>fstart</code></td><td>32</td><td>sample index of the scheduled frame origin</td></tr>
+          <tr><td>out</td><td><code>r_i / r_q</code></td><td>41 / 41 (signed)</td><td>exact accumulated R over M·CP = 128 products, eq. (6)–(7)</td></tr>
+          <tr><td>out</td><td><code>r_valid</code></td><td>1</td><td>pulses once when R is complete</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section class="detail-section" id="cordic">
@@ -239,6 +280,16 @@
         </svg>
       </div>
       <p class="diagram-caption">No multipliers, no divide, no lookup bigger than the per-stage arctan constants — the angle arrives 15 clocks after R, matching the golden integer model exactly.</p>
+      <table class="port-table">
+        <thead><tr><th>dir</th><th>port</th><th>width</th><th>meaning</th></tr></thead>
+        <tbody>
+          <tr><td>in</td><td><code>aclk / aresetn</code></td><td>1 / 1</td><td>123 MHz · active-low reset</td></tr>
+          <tr><td>in</td><td><code>s_axis_cartesian_tdata</code></td><td>2 × 32</td><td>{Q, I} — the top-32-bit slice of R</td></tr>
+          <tr><td>in</td><td><code>s_axis_cartesian_tvalid</code></td><td>1</td><td>starts one conversion (<code>tready</code> returned)</td></tr>
+          <tr><td>out</td><td><code>m_axis_dout_tdata</code></td><td>16</td><td>frac_phase: ε̂ in Q1.15 turns (value / 2¹⁶ subcarrier spacings)</td></tr>
+          <tr><td>out</td><td><code>m_axis_dout_tvalid</code></td><td>1</td><td>asserted 15 clocks after the input</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section class="detail-section" id="corrector">
@@ -284,6 +335,18 @@
         </svg>
       </div>
       <p class="diagram-caption">The BRAM absorbs exactly the estimation latency, so correction is applied from the frame origin onward; both rotator lanes saturate independently back to the int16 sample format.</p>
+      <table class="port-table">
+        <thead><tr><th>dir</th><th>port</th><th>width</th><th>meaning</th></tr></thead>
+        <tbody>
+          <tr><td>in</td><td><code>clk / rst_n</code></td><td>1 / 1</td><td>123 MHz · active-low reset</td></tr>
+          <tr><td>in</td><td><code>s_axis_tdata / tvalid</code></td><td>64 / 1</td><td>L=2 beats to delay and rotate (<code>s_axis_tready</code> returned)</td></tr>
+          <tr><td>in</td><td><code>step_word</code></td><td>32 (signed)</td><td>NCO phase step derived from ε̂</td></tr>
+          <tr><td>in</td><td><code>est_valid</code></td><td>1</td><td>latches the estimate — rotation starts applying</td></tr>
+          <tr><td>in</td><td><code>fstart</code></td><td>32</td><td>rotation origin; its parity picks the even/odd lane start</td></tr>
+          <tr><td>out</td><td><code>m_axis_tdata</code></td><td>64</td><td>CFO-corrected beat, each sample saturated to int16, eq. (9)</td></tr>
+          <tr><td>out</td><td><code>m_axis_tvalid</code></td><td>1</td><td>corrected-beat valid, DEPTH = 1,024 beats behind the input</td></tr>
+        </tbody>
+      </table>
       <div class="detail-links">
         <a href="project-zedboard-ofdm.html">Back to the project →</a>
         <a href="ofdm-algorithm.html">The math these blocks implement →</a>
