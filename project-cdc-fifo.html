@@ -13,7 +13,7 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="assets/css/style.css?v=20261208c" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261208d" />
 </head>
 
 <body>
@@ -123,18 +123,38 @@
 
     <section class="detail-section">
       <h2><span class="step-num">2</span>Architecture</h2>
-      <p>
-        The core follows the classic two-clock structure: binary+gray write/read pointers with one extra MSB,
-        each gray pointer 2FF-synchronized into the opposite domain, and full/empty computed in their own
-        domains from the synchronized opposite pointer — so a stale pointer is always pessimistic, never
-        optimistic. The write side is drop-capable for an ADC source that cannot be stalled (tail-drop with an
-        exact saturating drop counter); write-domain status crosses to the AXI-Lite domain through its own
-        disciplined crossings (2FF for the sticky flag, a toggle handshake for software clear, a request/ack
-        snapshot for the multi-bit counter — never a raw multi-bit bus). A selectable
-        <code>RAM_STYLE</code> parameter chooses between a distributed-RAM FWFT read and a block-RAM variant
-        that keeps first-word-fall-through semantics through a 2-slot prefetch stage with an
-        (occupancy, in-flight) state machine and a head-bypass for the simultaneous pop-and-arrive corner.
-      </p>
+      <p>The core follows the classic two-clock structure:</p>
+      <ul>
+        <li><strong>Pointer core</strong> — binary+gray write/read pointers with one extra MSB
+          <ul>
+            <li>each gray pointer 2FF-synchronized into the opposite domain</li>
+            <li>full/empty computed in their own domains from the synchronized opposite pointer — a stale pointer is always <em>pessimistic, never optimistic</em></li>
+          </ul>
+        </li>
+        <li><strong>Drop-capable write side</strong> — an ADC source cannot be stalled
+          <ul>
+            <li>tail-drop with an exact saturating drop counter</li>
+          </ul>
+        </li>
+        <li><strong>Status crossings to the AXI-Lite domain</strong> — never a raw multi-bit bus
+          <ul>
+            <li>2FF synchronizer for the sticky overflow flag</li>
+            <li>toggle handshake for the software clear</li>
+            <li>request/ack snapshot for the multi-bit drop counter</li>
+          </ul>
+        </li>
+        <li><strong>Selectable <code>RAM_STYLE</code></strong> — one parameter, two read paths
+          <ul>
+            <li>distributed-RAM FWFT read</li>
+            <li>block-RAM variant — first-word-fall-through kept through a 2-slot prefetch stage
+              <ul>
+                <li>(occupancy, in-flight) state machine</li>
+                <li>head-bypass for the simultaneous pop-and-arrive corner</li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
       <div class="diagram-card">
         <svg viewBox="0 0 900 300" role="img" aria-labelledby="cdc-page-diagram-title">
           <title id="cdc-page-diagram-title">Dual-clock async FIFO: write domain, gray-pointer 2FF crossings, read domain with prefetch, status crossing</title>

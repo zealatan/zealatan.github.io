@@ -1226,3 +1226,9 @@ code {
   font-size: 15px;
   line-height: 1.7;
 }
+
+/* nested lists: disc -> circle -> square, tighter spacing */
+.detail-section ul { list-style: disc; }
+.detail-section ul ul { list-style: circle; padding-left: 22px; margin: 2px 0 6px; font-size: 14.5px; }
+.detail-section ul ul ul { list-style: square; font-size: 14px; }
+.detail-section > ul > li { margin-bottom: 8px; }
