@@ -66,10 +66,10 @@
         \( k = 0 \dots N-1 \) (plain IDFT bin order, no fftshift). The time-domain symbol is the
         inverse DFT, and the cyclic prefix is the last \( N_{\mathrm{cp}} \) samples copied in front:
       </p>
-      $$ x_\ell[n] \;=\; \frac{1}{N}\sum_{k=0}^{N-1} X_\ell[k]\; e^{\,j 2\pi k n / N}, \qquad N = 256 $$
-      $$ s_\ell[n] \;=\; x_\ell\big[(n - N_{\mathrm{cp}}) \bmod N\big], \qquad n = 0,\dots,287,\;\; N_{\mathrm{cp}} = 32 $$
+      $$ x_\ell[n] \;=\; \frac{1}{N}\sum_{k=0}^{N-1} X_\ell[k]\; e^{\,j 2\pi k n / N}, \qquad N = 256 \tag{1} $$
+      $$ s_\ell[n] \;=\; x_\ell\big[(n - N_{\mathrm{cp}}) \bmod N\big], \qquad n = 0,\dots,287,\;\; N_{\mathrm{cp}} = 32 \tag{2} $$
       <p>The frame concatenates \( M = 258 \) symbols and repeats with period \( P \):</p>
-      $$ s[n] \;=\; \sum_{\ell=0}^{M-1} s_\ell[\,n - 288\,\ell\,], \qquad P = 288 \cdot M = 74{,}304 $$
+      $$ s[n] \;=\; \sum_{\ell=0}^{M-1} s_\ell[\,n - 288\,\ell\,], \qquad P = 288 \cdot M = 74{,}304 \tag{3} $$
       <p>
         <strong>Data symbols</strong> (\( \ell = 2 \dots 257 \)): Gray-mapped 16-QAM on the active set
         \( \mathcal{A} = \{1..126\} \cup \{129..255\} \), \( |\mathcal{A}| = 253 \);
@@ -80,7 +80,7 @@
         contiguous bins \( k = 55 \dots 181 \), zero elsewhere, energy-normalized to the data symbols:
       </p>
       $$ X_0[55+i] \;=\; \sqrt{\tfrac{N}{127}}\,\big(1 - 2\,c^{(\mathrm{m})}_i\big), \qquad
-         X_1[55+i] \;=\; \sqrt{\tfrac{N}{127}}\,\big(1 - 2\,c^{(\mathrm{gold})}_i\big), \qquad i = 0 \dots 126 $$
+         X_1[55+i] \;=\; \sqrt{\tfrac{N}{127}}\,\big(1 - 2\,c^{(\mathrm{gold})}_i\big), \qquad i = 0 \dots 126 \tag{4} $$
       <p>
         where \( c^{(\mathrm{m})} \) is a length-127 m-sequence selected by \( N_{\mathrm{ID},2} = 2 \) and
         \( c^{(\mathrm{gold})} \) a length-127 Gold sequence selected by \( (N_{\mathrm{ID},1}, N_{\mathrm{ID},2}) = (170, 2) \)
@@ -178,23 +178,23 @@
         \( c[n] \in \{-1, 0, +1\} + j\{-1, 0, +1\} \) (0 DSPs — sign-select adds only):
       </p>
       $$ y[k] \;=\; \sum_{n=0}^{63} r[k+n]\; c[n], \qquad
-         m[k] \;=\; \max(|y_I|, |y_Q|) \;+\; \tfrac{3}{8}\min(|y_I|, |y_Q|) $$
+         m[k] \;=\; \max(|y_I|, |y_Q|) \;+\; \tfrac{3}{8}\min(|y_I|, |y_Q|) \tag{5} $$
       <p>
         (\( \tfrac38 = 2^{-2} + 2^{-3} \), the alpha-max-beta-min magnitude). A leaky noise floor
         tracks the metric with a truncating integer EMA, and a periodic max-hold over the frame
         period commits once per frame:
       </p>
       $$ f \;\leftarrow\; f + \big\lfloor (m[k] - f)\, 2^{-9} \big\rfloor, \qquad
-         m_{\mathrm{pk}} \ge 4 f \;\Rightarrow\; \hat{m}_{\mathrm{start}} = (k_{\mathrm{pk}} - 41) \bmod P $$
+         m_{\mathrm{pk}} \ge 4 f \;\Rightarrow\; \hat{m}_{\mathrm{start}} = (k_{\mathrm{pk}} - 41) \bmod P \tag{6} $$
       <p>
         where 41 is the tap-window offset into the preamble. <strong>Fractional CFO.</strong> The cyclic
         prefix of \( M_{\mathrm{cfo}} = 4 \) consecutive symbols correlates against the symbol tail it was
         copied from; a frequency offset rotates that product by a fixed angle:
       </p>
       $$ R \;=\; \sum_{j=0}^{3} \sum_{i=0}^{31} r^{*}[\,b_j + i\,]\; r[\,b_j + i + 256\,],
-         \qquad b_j = \hat{m}_{\mathrm{start}} + 288\,j $$
+         \qquad b_j = \hat{m}_{\mathrm{start}} + 288\,j \tag{7} $$
       $$ \hat{\varepsilon} \;=\; \frac{\arg R}{2\pi} \;\;\text{[subcarrier spacings]}, \qquad
-         y[n] \;=\; r[n]\; e^{-j 2\pi \hat{\varepsilon}\, n / 256} $$
+         y[n] \;=\; r[n]\; e^{-j 2\pi \hat{\varepsilon}\, n / 256} \tag{8} $$
       <p>
         In fixed point: \( R \) accumulates exactly in 40-bit integers, the angle comes from an integer
         CORDIC atan2 into a Q1.15 phase, and the de-rotation is a 16-bit NCO ROM — the Verilog chain is
@@ -215,7 +215,7 @@
       </p>
       $$ H_\ell[k] \;=\; \frac{Y_\ell[k]\; X_\ell^{*}[k]}{\;|X_\ell[k]|^{2} + \epsilon\;},
          \qquad \epsilon = 10^{-3} \cdot \overline{|X[k]|^{2}}\Big|_{k \in \mathcal{A}},
-         \qquad H_\ell[k] = 0 \;\; \forall k \notin \mathcal{A} $$
+         \qquad H_\ell[k] = 0 \;\; \forall k \notin \mathcal{A} \tag{9} $$
       <p>
         A moving-target-indication step subtracts a static reference \( \bar{H}[k] \) averaged over 4
         empty-scene captures, so static clutter and direct TX→RX leakage cancel before mapping:
@@ -223,7 +223,7 @@
         two time axes kept strictly separate:
       </p>
       $$ \chi[r, d] \;=\; \sum_{\ell} \Big( \sum_{k} \tilde{H}_\ell[k]\, e^{\,j 2\pi k r / N} \Big)\,
-         e^{-j 2\pi \ell d / M_{\mathrm{d}}} $$
+         e^{-j 2\pi \ell d / M_{\mathrm{d}}} \tag{10} $$
       <p>
         <strong>Range</strong> comes from the inner IFFT across subcarriers on the per-<em>sample</em> delay
         grid — one range bin is one sample of delay, \( \Delta R = c / (2 f_s) \approx 4.88\,\mathrm{m} \),
