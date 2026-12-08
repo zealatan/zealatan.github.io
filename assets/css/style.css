@@ -1195,3 +1195,25 @@ code {
   color: #2c3e63;
   white-space: nowrap;
 }
+
+/* in-content links: distinct accent for visibility */
+.detail-hero .tagline a,
+.detail-section p a,
+.detail-section ul a,
+.diagram-caption a,
+.port-table a {
+  color: #1f5fa8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 500;
+}
+.detail-hero .tagline a:hover,
+.detail-section p a:hover,
+.detail-section ul a:hover,
+.diagram-caption a:hover,
+.port-table a:hover {
+  color: #15437c;
+}
+.detail-links a {
+  color: #1f5fa8;
+}
