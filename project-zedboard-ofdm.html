@@ -61,6 +61,65 @@
         UART. A live constellation / spectrum / BER GUI monitors the link. The bring-up steps are log-backed:
         TAP identification, boot-mode registers, PL DONE status, and the IIOD capture sessions.
       </p>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 300" role="img" aria-labelledby="bringup-diagram-title">
+          <title id="bringup-diagram-title">JTAG-only bring-up: OpenOCD, openFPGALoader and libiio/tinyIIOD on the host drive the Zynq PS, PL and the AD9361 over JTAG and UART, with an SMA RF loopback</title>
+          <defs>
+            <marker id="bparrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <rect x="14" y="34" width="286" height="232" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
+            <text x="157" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472">Host PC — no Vivado · no SD card</text>
+            <rect x="30" y="62" width="250" height="38" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="155" y="78" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">OpenOCD</text>
+            <text x="155" y="92" text-anchor="middle" font-size="10" fill="#5b6472">boot-mode readout · DDR probe · app load</text>
+            <rect x="30" y="108" width="250" height="38" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="155" y="124" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">openFPGALoader</text>
+            <text x="155" y="138" text-anchor="middle" font-size="10" fill="#5b6472">PL bitstream</text>
+            <rect x="30" y="154" width="250" height="38" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="155" y="170" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">libiio v0.25 serial + tinyIIOD</text>
+            <text x="155" y="184" text-anchor="middle" font-size="10" fill="#5b6472">from-scratch, stdlib-only IIOD client</text>
+            <rect x="30" y="206" width="250" height="38" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" />
+            <text x="155" y="222" text-anchor="middle" font-size="12" font-weight="600" fill="#2c3e63">live GUI</text>
+            <text x="155" y="236" text-anchor="middle" font-size="10" fill="#5b6472">constellation · spectrum · BER</text>
+            <path d="M30,225 H22 V173 H27" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#bparrow)" />
+
+            <rect x="400" y="34" width="240" height="232" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
+            <text x="520" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472">ZedBoard — Zynq-7000 SoC</text>
+            <rect x="420" y="66" width="200" height="58" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="520" y="88" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">PS — ARM Cortex-A9</text>
+            <text x="520" y="104" text-anchor="middle" font-size="10" fill="#5b6472">bare-metal app · no-OS IIOD server</text>
+            <rect x="420" y="152" width="200" height="64" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="520" y="174" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">PL — OFDM RTL</text>
+            <text x="520" y="190" text-anchor="middle" font-size="10" fill="#5b6472">sync chain · CDC FIFO</text>
+            <text x="520" y="204" text-anchor="middle" font-size="10" fill="#5b6472">DONE status log-backed</text>
+            <line x1="520" y1="124" x2="520" y2="152" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#bparrow)" marker-end="url(#bparrow)" />
+            <text x="528" y="142" font-size="9" fill="#5b6472">AXI</text>
+
+            <rect x="700" y="34" width="186" height="232" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
+            <text x="793" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472">FMCOMMS3 (FMC)</text>
+            <rect x="716" y="90" width="154" height="64" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="793" y="114" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">AD9361</text>
+            <text x="793" y="130" text-anchor="middle" font-size="10" fill="#5b6472">RF transceiver</text>
+            <path d="M740,154 V200 H846 V158" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#bparrow)" />
+            <text x="793" y="216" text-anchor="middle" font-size="10" fill="#5b6472">TX1A → SMA cable → RX1A</text>
+
+            <line x1="280" y1="81" x2="417" y2="92" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#bparrow)" />
+            <text x="348" y="76" text-anchor="middle" font-size="10" fill="#5b6472">JTAG</text>
+            <line x1="280" y1="127" x2="417" y2="178" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#bparrow)" />
+            <text x="318" y="124" text-anchor="middle" font-size="10" fill="#5b6472">JTAG</text>
+            <line x1="280" y1="173" x2="417" y2="118" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#bparrow)" marker-end="url(#bparrow)" />
+            <text x="330" y="188" text-anchor="middle" font-size="10" fill="#5b6472">UART · no-OS IIOD</text>
+            <line x1="620" y1="184" x2="713" y2="134" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#bparrow)" marker-end="url(#bparrow)" />
+            <text x="668" y="172" text-anchor="middle" font-size="10" fill="#5b6472">IQ samples</text>
+            <line x1="620" y1="95" x2="713" y2="108" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#bparrow)" />
+            <text x="664" y="90" text-anchor="middle" font-size="10" fill="#5b6472">SPI ctrl</text>
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">Bring-up block diagram. Every link is log-backed: TAP identification and boot-mode registers over JTAG, PL DONE status, and the IIOD capture sessions over UART.</p>
     </section>
 
     <section class="detail-section">
