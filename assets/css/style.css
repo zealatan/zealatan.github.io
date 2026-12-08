@@ -1183,3 +1183,15 @@ footer {
 .port-table th { color: #5b6472; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
 .port-table td:first-child { color: #5b6472; font-size: 0.78rem; white-space: nowrap; }
 .port-table td code { white-space: nowrap; }
+
+/* inline code chips — module names, signals, file paths */
+code {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: rgba(28, 43, 74, 0.07);
+  border: 1px solid rgba(28, 43, 74, 0.12);
+  border-radius: 4px;
+  padding: 0.08em 0.38em;
+  color: #2c3e63;
+  white-space: nowrap;
+}

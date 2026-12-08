@@ -38,7 +38,7 @@
     </section>
 
     <section class="detail-section" id="corr">
-      <h2><span class="step-num">1</span>preamble_corr_tern — ternary matched filter</h2>
+      <h2><span class="step-num">1</span><code>preamble_corr_tern</code> — ternary matched filter</h2>
       <p>
         Two correlator lanes run in parallel on each L=2 beat over a shared sample shift register. The
         ternary taps come from a compile-time header, so synthesis prunes every zero-coefficient tap out of
@@ -92,7 +92,7 @@
     </section>
 
     <section class="detail-section" id="peak">
-      <h2><span class="step-num">2</span>peak_detect_l2 — periodic max-hold + leaky floor</h2>
+      <h2><span class="step-num">2</span><code>peak_detect_l2</code> — periodic max-hold + leaky floor</h2>
       <p>
         Three stages: pick the beat's larger metric (earliest-win on ties), run the periodic max-hold and the
         leaky noise floor over the frame period, and commit once per period. The floor update is a true
@@ -189,7 +189,7 @@
     </section>
 
     <section class="detail-section" id="autocorr">
-      <h2><span class="step-num">4</span>cfo_cp_autocorr_l2 — CP autocorrelation R</h2>
+      <h2><span class="step-num">4</span><code>cfo_cp_autocorr_l2</code> — CP autocorrelation R</h2>
       <p>
         The CP of M=4 consecutive symbols is correlated against the symbol tail it was copied from:
         a 256-sample delay line, a conjugate multiplier per lane, and eight DSP48 MACC accumulators that are
@@ -251,7 +251,7 @@
     </section>
 
     <section class="detail-section" id="cordic">
-      <h2><span class="step-num">5</span>cordic_atan2 — angle of R, shift-add only</h2>
+      <h2><span class="step-num">5</span><code>cordic_atan2</code> — angle of R, shift-add only</h2>
       <p>
         Fully pipelined vectoring CORDIC: an octant pre-fold, then 14 micro-rotation stages of pure integer
         shifts and adds — one per clock — assembling the angle to under 1 LSB of error at Q1.15.
@@ -293,7 +293,7 @@
     </section>
 
     <section class="detail-section" id="corrector">
-      <h2><span class="step-num">6</span>cfo_corrector_l2 — BRAM delay + NCO rotation</h2>
+      <h2><span class="step-num">6</span><code>cfo_corrector_l2</code> — BRAM delay + NCO rotation</h2>
       <p>
         Samples wait in a BRAM delay line while the estimate is formed; then each lane is rotated by a
         256-entry block-ROM NCO and saturated back to int16. The six-stage pipe is
