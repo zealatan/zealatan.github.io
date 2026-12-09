@@ -62,7 +62,7 @@ function renderCard(card, { feature = false } = {}) {
   return `
     <article class="${classes.join(" ")}">
       <div class="portfolio-card-body">
-        ${card.badge ? `<span class="badge">${card.badge}</span>` : ""}${card.status ? `<span class="status-pill">${card.status}</span>` : ""}
+        ${card.badge ? `<span class="badge">${card.badge}${card.status ? `<span class="status-pill">${card.status}</span>` : ""}</span>` : ""}
         <h3>${card.title}</h3>
         ${card.result ? `<p class="card-result">${card.result}</p>` : ""}
         ${renderMetrics(card.metrics)}
