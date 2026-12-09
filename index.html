@@ -70,6 +70,21 @@
       <div class="portfolio-grid">
     <article class="card portfolio-card card-with-image">
       <div class="portfolio-card-body">
+        <span class="badge">ZedBoard + AD9361 · RF → ISAC → RTL</span><span class="status-pill">ongoing</span>
+        <h3>ZedBoard + AD9361 — OFDM Radio, ISAC Sensing, Sync RTL</h3>
+        <p class="card-result">One OFDM waveform taken from algorithm to a real AD9361 radio, reused as a radar for human-motion sensing, and hardened into a timing-closed L=2 receive front-end — bit-exact to a golden model.</p>
+        <div class="metric-row"><span class="metric">ISAC: walking human +15.9 dB (measured)</span><span class="metric">L=2 front-end: two-clock 122.88/123 MHz MET (block +0.049)</span><span class="metric">report_cdc 0 Critical, no waiver · E2E bit-exact D=1/2/4/8</span></div>
+        <p class="card-diff">The design call behind those numbers: a −0.994 ns miss was closed by pipelining only the feedforward path — the feedback loops that define the arithmetic were deliberately left untouched.</p>
+        
+        
+        <div class="card-link-row"><a class="card-link" href="project-zedboard-ofdm.html">Project details →</a></div>
+      </div>
+      <img class="portfolio-card-image" src="assets/isac-walking-detection.png" alt="Measured Range-Doppler map: live walking human detected at +15.9 dB over a static control" />
+    </article>
+  
+
+    <article class="card portfolio-card card-with-image">
+      <div class="portfolio-card-body">
         <span class="badge">RFSoC Silicon · RTL</span>
         <h3>Real-Time FPGA OFDM PHY — ZCU216 RFSoC</h3>
         <p class="card-result">Mode-selectable OFDM transceiver, bit-exact to a C/NumPy golden model and running at full sample rate on ZCU216 silicon with zero bit errors.</p>
@@ -83,21 +98,6 @@
       </div>
       <img class="portfolio-card-image" src="assets/project-fpga.jpg" alt="ZCU216 RFSoC evaluation board with RF front-end on the bench" />
     </article>
-  
-
-    <article class="card portfolio-card card-with-image">
-      <div class="portfolio-card-body">
-        <span class="badge">ZedBoard + AD9361 · RF → ISAC → RTL</span>
-        <h3>ZedBoard + AD9361 — OFDM Radio, ISAC Sensing, Sync RTL</h3>
-        <p class="card-result">One OFDM waveform taken from algorithm to a real AD9361 radio, reused as a radar for human-motion sensing — its receive path hardened into a timing-closed L=2 front-end, bit-exact to a golden model.</p>
-        <div class="metric-row"><span class="metric">ISAC: walking human +15.9 dB (measured)</span><span class="metric">L=2 front-end: two-clock 122.88/123 MHz MET (block +0.049)</span><span class="metric">report_cdc 0 Critical, no waiver · E2E bit-exact D=1/2/4/8</span></div>
-        <p class="card-diff">The design call behind those numbers: a −0.994 ns miss was closed by pipelining only the feedforward path — the feedback loops that define the arithmetic were deliberately left untouched.</p>
-        
-        
-        <div class="card-link-row"><a class="card-link" href="project-zedboard-ofdm.html">Project details →</a></div>
-      </div>
-      <img class="portfolio-card-image" src="assets/isac-walking-detection.png" alt="Measured Range-Doppler map: live walking human detected at +15.9 dB over a static control" />
-    </article>
   </div>
     </div>
   
@@ -106,6 +106,21 @@
       <h2 class="section-title">Research</h2>
       <p class="section-intro">Over-the-air SDR and mmWave research, a standards-faithful NTN acquisition baseline, and live PHY simulators that run entirely in the browser.</p>
       <div class="portfolio-grid">
+    <article class="card portfolio-card">
+      <div class="portfolio-card-body">
+        <span class="badge">NR-NTN · Standards Baseline</span><span class="status-pill">ongoing</span>
+        <h3>GNSS-Free NR Initial Access over LEO — Baseline Simulation</h3>
+        <p class="card-result">A specification-faithful NR initial-access stack — PSS/SSS/PBCH per TS 38.211/38.212 — run through LEO geometry and NTN channels, validated by reproducing published results.</p>
+        <div class="metric-row"><span class="metric">LEO geometry matches TR 38.742 references</span><span class="metric">published LEO blind-access result reproduced</span><span class="metric">TS 38.211/212-faithful PSS/SSS/PBCH stack</span></div>
+        
+        
+        <p class="card-note">Simulation study; source in a private repository.</p>
+        
+      </div>
+      
+    </article>
+  
+
     <article class="card portfolio-card card-with-image">
       <div class="portfolio-card-body">
         <span class="badge">mmWave MU-MIMO · WCNC 2025</span>
@@ -136,21 +151,6 @@
 <a class="card-link" href="demos.html">Demo →</a></div>
       </div>
       <img class="portfolio-card-image" src="assets/project-ber.jpg" alt="Measured BER-vs-SNR comparison from the AI synchronizer" />
-    </article>
-  
-
-    <article class="card portfolio-card">
-      <div class="portfolio-card-body">
-        <span class="badge">NR-NTN · Standards Baseline</span>
-        <h3>GNSS-Free NR Initial Access over LEO — Baseline Simulation</h3>
-        <p class="card-result">A specification-faithful NR initial-access stack — PSS/SSS/PBCH per TS 38.211/38.212 — run through LEO geometry and NTN channels, validated by reproducing published results.</p>
-        <div class="metric-row"><span class="metric">LEO geometry matches TR 38.742 references</span><span class="metric">published LEO blind-access result reproduced</span><span class="metric">TS 38.211/212-faithful PSS/SSS/PBCH stack</span></div>
-        
-        
-        <p class="card-note">Simulation study; source in a private repository.</p>
-        
-      </div>
-      
     </article>
   
 
