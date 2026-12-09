@@ -27,21 +27,8 @@ export const sections = [
     layout: "grid",
     cards: [
       {
-        badge: "RFSoC Silicon · RTL",
-        title: "Real-Time FPGA OFDM PHY — ZCU216 RFSoC",
-        result:
-          "Mode-selectable OFDM transceiver, bit-exact to a C/NumPy golden model and running at full sample rate on ZCU216 silicon with zero bit errors.",
-        metrics: ["187.5 MHz silicon, BER 0 (16-QAM)", "post-route Fmax 232 MHz", "LUT 7.5% · DSP 7.8% · 1.27 W"],
-        image: "assets/project-fpga.jpg",
-        imageAlt: "ZCU216 RFSoC evaluation board with RF front-end on the bench",
-        links: [
-          { label: "Project details →", href: "project-ofdm-phy.html" },
-          { label: "RTL Explorer →", href: "rtl-explorer/index.html" },
-          { label: "GitHub →", href: "https://github.com/zealatan/realtime-Gbps-OFDM-for-Wideband" },
-        ],
-      },
-      {
         badge: "ZedBoard + AD9361 · RF → ISAC → RTL",
+        status: "ongoing",
         title: "ZedBoard + AD9361 — OFDM Radio, ISAC Sensing, Sync RTL",
         result:
           "One OFDM waveform taken from algorithm to a real AD9361 radio, reused as a radar for human-motion sensing, and hardened into a timing-closed L=2 receive front-end — bit-exact to a golden model.",
@@ -59,6 +46,20 @@ export const sections = [
           { label: "Project details →", href: "project-zedboard-ofdm.html" },
         ],
       },
+      {
+        badge: "RFSoC Silicon · RTL",
+        title: "Real-Time FPGA OFDM PHY — ZCU216 RFSoC",
+        result:
+          "Mode-selectable OFDM transceiver, bit-exact to a C/NumPy golden model and running at full sample rate on ZCU216 silicon with zero bit errors.",
+        metrics: ["187.5 MHz silicon, BER 0 (16-QAM)", "post-route Fmax 232 MHz", "LUT 7.5% · DSP 7.8% · 1.27 W"],
+        image: "assets/project-fpga.jpg",
+        imageAlt: "ZCU216 RFSoC evaluation board with RF front-end on the bench",
+        links: [
+          { label: "Project details →", href: "project-ofdm-phy.html" },
+          { label: "RTL Explorer →", href: "rtl-explorer/index.html" },
+          { label: "GitHub →", href: "https://github.com/zealatan/realtime-Gbps-OFDM-for-Wideband" },
+        ],
+      },
     ],
   },
   {
@@ -68,6 +69,20 @@ export const sections = [
       "Over-the-air SDR and mmWave research, a standards-faithful NTN acquisition baseline, and live PHY simulators that run entirely in the browser.",
     layout: "grid",
     cards: [
+      {
+        badge: "NR-NTN · Standards Baseline",
+        status: "ongoing",
+        title: "GNSS-Free NR Initial Access over LEO — Baseline Simulation",
+        result:
+          "A specification-faithful NR initial-access stack — PSS/SSS/PBCH per TS 38.211/38.212 — run through LEO geometry and NTN channels, validated by reproducing published results.",
+        metrics: [
+          "LEO geometry matches TR 38.742 references",
+          "published LEO blind-access result reproduced",
+          "TS 38.211/212-faithful PSS/SSS/PBCH stack",
+        ],
+        note: "Simulation study; source in a private repository.",
+        links: [],
+      },
       {
         badge: "mmWave MU-MIMO · WCNC 2025",
         title: "28 GHz mmWave MU-MIMO Testbed",
@@ -94,19 +109,6 @@ export const sections = [
           { label: "Project details →", href: "project-ai-phy-sync.html" },
           { label: "Demo →", href: "demos.html" },
         ],
-      },
-      {
-        badge: "NR-NTN · Standards Baseline",
-        title: "GNSS-Free NR Initial Access over LEO — Baseline Simulation",
-        result:
-          "A specification-faithful NR initial-access stack — PSS/SSS/PBCH per TS 38.211/38.212 — run through LEO geometry and NTN channels, validated by reproducing published results.",
-        metrics: [
-          "LEO geometry matches TR 38.742 references",
-          "published LEO blind-access result reproduced",
-          "TS 38.211/212-faithful PSS/SSS/PBCH stack",
-        ],
-        note: "Simulation study; source in a private repository.",
-        links: [],
       },
       {
         badge: "Browser E2E Transceiver",
