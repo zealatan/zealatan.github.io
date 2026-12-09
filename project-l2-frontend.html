@@ -14,6 +14,10 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="assets/css/style.css?v=20261209" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
 </head>
 
 <body>
@@ -42,51 +46,147 @@
         chain. The only clock boundary in the system is the asynchronous FIFO at the front.
       </p>
       <div class="diagram-card">
-        <svg viewBox="0 0 900 250" role="img" aria-labelledby="l2fe-diagram-title">
-          <title id="l2fe-diagram-title">L=2 front-end: write domain feeds an async FIFO; the processing domain runs rate adapter and sync chain at 123 MHz</title>
+        <svg viewBox="0 0 900 270" role="img" aria-labelledby="l2fe-diagram-title">
+          <title id="l2fe-diagram-title">rate_adapter top level: registered D-select with one-cycle flush, three cascaded hb2_l2 halfband stages with per-mode enables, a D=1 bypass lane, and a registered output mux</title>
           <defs>
             <marker id="l2fearrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
             </marker>
           </defs>
           <g font-family="IBM Plex Sans, sans-serif">
-            <line x1="285" y1="8" x2="285" y2="196" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="6 4" />
-            <text x="275" y="22" text-anchor="end" font-size="11" font-weight="600" fill="#5b6472">write domain · 122.88 MHz</text>
-            <text x="295" y="22" font-size="11" font-weight="600" fill="#5b6472">processing domain · 123 MHz</text>
+            <text x="10" y="52" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">d_sel[1:0]</text>
+            <line x1="10" y1="60" x2="88" y2="60" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+            <rect x="90" y="36" width="160" height="48" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="170" y="56" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">D-select / flush</text>
+            <text x="170" y="72" text-anchor="middle" font-size="9" fill="#5b6472">d_q ← d_sel (registered)</text>
+            <line x1="250" y1="60" x2="300" y2="60" stroke="#2c3e63" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#l2fearrow)" />
+            <text x="308" y="64" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">flush = (d_q ≠ d_sel) — 1-cycle clear: history · pipes · pairing · output reg</text>
 
-            <rect x="14" y="60" width="120" height="64" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="74" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">capture source</text>
-            <text x="74" y="102" text-anchor="middle" font-size="10" fill="#5b6472">2 samples / clock</text>
+            <circle cx="118" cy="165" r="2.5" fill="#1c2b4a" />
+            <path d="M118,165 V108 H740 V128" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+            <text x="420" y="102" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">D=1 bypass</text>
 
-            <rect x="170" y="52" width="230" height="80" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.4" />
-            <text x="285" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">axis_async_fifo · 65-bit</text>
-            <text x="285" y="92" text-anchor="middle" font-size="10" fill="#5b6472">gray pointers · 2FF sync · FWFT</text>
-            <text x="285" y="106" text-anchor="middle" font-size="10" fill="#5b6472">overflow → drop + exact count</text>
-            <text x="285" y="120" text-anchor="middle" font-size="10" fill="#5b6472">512 deep = 1×RAMB36 (block)</text>
-            <line x1="134" y1="92" x2="168" y2="92" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+            <text x="10" y="140" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tdata[63:0]</text>
+            <text x="10" y="152" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">{q1,i1,q0,i0} · tvalid</text>
+            <line x1="10" y1="165" x2="128" y2="165" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+            <text x="10" y="180" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">tready = 1</text>
 
-            <rect x="436" y="52" width="200" height="80" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.4" />
-            <text x="536" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">rate_adapter</text>
-            <text x="536" y="92" text-anchor="middle" font-size="10" fill="#5b6472">halfband ÷2 cascade · D = 1/2/4/8</text>
-            <text x="536" y="106" text-anchor="middle" font-size="10" fill="#5b6472">2 samples/clock in and out</text>
-            <text x="536" y="120" text-anchor="middle" font-size="10" fill="#5b6472">output beats at duty 1/D</text>
-            <line x1="400" y1="92" x2="434" y2="92" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+            <rect x="130" y="130" width="120" height="70" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="190" y="158" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">halfband ÷2</text>
+            <text x="190" y="176" text-anchor="middle" font-size="9" fill="#5b6472">u_s1 · 9 DSP48</text>
+            <rect x="310" y="130" width="120" height="70" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="370" y="158" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">halfband ÷2</text>
+            <text x="370" y="176" text-anchor="middle" font-size="9" fill="#5b6472">u_s2 · 9 DSP48</text>
+            <rect x="490" y="130" width="120" height="70" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="550" y="158" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">halfband ÷2</text>
+            <text x="550" y="176" text-anchor="middle" font-size="9" fill="#5b6472">u_s3 · 9 DSP48</text>
 
-            <rect x="672" y="52" width="214" height="80" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.4" />
-            <text x="779" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">sync_top_l2</text>
-            <text x="779" y="92" text-anchor="middle" font-size="10" fill="#5b6472">preamble timing · CFO estimate</text>
-            <text x="779" y="106" text-anchor="middle" font-size="10" fill="#5b6472">and correction · 2 samples/clock</text>
-            <text x="779" y="120" text-anchor="middle" font-size="10" fill="#5b6472">gap-tolerant (proven bit-exact)</text>
-            <line x1="636" y1="92" x2="670" y2="92" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+            <text x="190" y="215" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">en: tvalid ∧ d_q≠00</text>
+            <text x="370" y="215" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">en: s1_v ∧ d_q[1]</text>
+            <text x="550" y="215" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">en: s2_v ∧ d_q=11</text>
 
-            <rect x="14" y="160" width="872" height="56" rx="6" fill="#ffffff" stroke="#9aa3b2" stroke-width="1" />
-            <text x="30" y="182" font-size="11" font-weight="600" fill="#1c2b4a">one beat format everywhere: {sample1, sample0}, each {Q,I} S16 — 64-bit payload</text>
-            <text x="30" y="200" font-size="10" fill="#5b6472">rate changes appear only as gapped tvalid (beat duty 1/D) · the FIFO is the single clock boundary · reader clock ≥ writer clock by design, so steady-state occupancy stays at the bottom</text>
-            <text x="30" y="236" font-size="10" fill="#5b6472"></text>
+            <line x1="250" y1="165" x2="308" y2="165" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+            <text x="279" y="157" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s1_d · s1_v</text>
+            <line x1="430" y1="165" x2="488" y2="165" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+            <text x="459" y="157" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s2_d · s2_v</text>
+            <line x1="610" y1="165" x2="688" y2="165" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+            <text x="649" y="157" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s3_d · s3_v</text>
+
+            <circle cx="270" cy="165" r="2.5" fill="#1c2b4a" />
+            <path d="M270,165 V236 H740 V202" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+            <text x="330" y="230" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s1_d (D=2)</text>
+            <circle cx="450" cy="165" r="2.5" fill="#1c2b4a" />
+            <path d="M450,165 V252 H790 V202" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+            <text x="510" y="246" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s2_d (D=4)</text>
+
+            <rect x="690" y="130" width="180" height="70" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="780" y="152" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">output select</text>
+            <text x="780" y="168" text-anchor="middle" font-size="9" fill="#5b6472">case (d_q) — registered</text>
+            <text x="780" y="184" text-anchor="middle" font-size="9" fill="#5b6472">00 bypass · 01 s1 · 10 s2 · 11 s3</text>
+            <line x1="870" y1="165" x2="894" y2="165" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fearrow)" />
+            <text x="892" y="215" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_axis_tdata[63:0]</text>
+            <text x="892" y="227" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_axis_tvalid →</text>
           </g>
         </svg>
-        <p class="diagram-caption">The integrated top <code>l2_top</code>. At D=1 the path sustains 2 samples × 123 MHz = 246 MSPS — a simulation and out-of-context P&amp;R figure, not a board measurement (the AD9361 itself tops out at 61.44 MSPS).</p>
+        <p class="diagram-caption"><code>rate_adapter</code> as committed: a registered D-select whose change raises a one-cycle flush, three identical <code>hb2_l2</code> halfband stages enabled per mode (deeper stages are fed by the previous stage's already-gapped valid), and a registered output mux with a D=1 bypass lane. At D=1 the path sustains 2 samples × 123 MHz = 246 MSPS — a simulation and out-of-context P&amp;R figure, not a board measurement (the AD9361 itself tops out at 61.44 MSPS).</p>
       </div>
+
+      <p style="margin-top: 22px;">
+        Each stage is the same N=35 Q15 halfband, folded exactly onto the L=2 beat: the even-phase taps
+        reduce to 9 symmetric pre-add/multiply pairs on the lane-0 history, and the odd phase collapses to
+        a single ×16384 (= ×0.5) center tap on a delayed lane-1 sample — one output sample per accepted
+        beat, pure feedforward:
+      </p>
+      $$ y[m] \;=\; \sum_{j=0}^{8} h_{2j}\,\big(d_0[j]+d_0[17-j]\big) \;+\; 16384\; d_1[9], \qquad y \;\leftarrow\; \mathrm{sat_{16}}\!\big((s_4 + 2^{14}) \ggg 15\big) \tag{1} $$
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 244" role="img" aria-label="Inside one hb2_l2 stage: delay lines, nine symmetric pre-adds, nine DSP products, partial sums with signs, full sum with shifted center tap, then round-saturate and beat pairing, with a five-deep valid pipe">
+          <defs>
+            <marker id="hbarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <text x="10" y="70" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_tdata {q1,i1,q0,i0}</text>
+            <text x="10" y="82" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_tvalid</text>
+            <line x1="10" y1="132" x2="38" y2="132" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#hbarrow)" />
+
+            <rect x="40" y="90" width="118" height="84" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="99" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">t0 · delay lines</text>
+            <text x="99" y="132" text-anchor="middle" font-size="8.5" fill="#5b6472" font-family="ui-monospace, Menlo, Consolas, monospace">d0[0:17] · d1[0:9]</text>
+            <text x="99" y="148" text-anchor="middle" font-size="8.5" fill="#5b6472">FF · sync clear</text>
+            <line x1="158" y1="132" x2="174" y2="132" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#hbarrow)" />
+
+            <rect x="176" y="90" width="118" height="84" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="235" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">t1 · pre-adds ×9</text>
+            <text x="235" y="132" text-anchor="middle" font-size="8.5" fill="#5b6472" font-family="ui-monospace, Menlo, Consolas, monospace">ps[j]=d0[j]+d0[17−j]</text>
+            <text x="235" y="148" text-anchor="middle" font-size="8.5" fill="#5b6472" font-family="ui-monospace, Menlo, Consolas, monospace">c1 ← d1[9]</text>
+            <line x1="294" y1="132" x2="310" y2="132" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#hbarrow)" />
+
+            <rect x="312" y="90" width="118" height="84" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="371" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">t2 · products ×9</text>
+            <text x="371" y="132" text-anchor="middle" font-size="8.5" fill="#5b6472" font-family="ui-monospace, Menlo, Consolas, monospace">pr[j]=ps[j]·HE[j]</text>
+            <text x="371" y="148" text-anchor="middle" font-size="8.5" fill="#5b6472">positive taps · DSP48</text>
+            <line x1="430" y1="132" x2="446" y2="132" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#hbarrow)" />
+
+            <rect x="448" y="90" width="118" height="84" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="507" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">t3 · sums 9→3</text>
+            <text x="507" y="132" text-anchor="middle" font-size="8.5" fill="#5b6472" font-family="ui-monospace, Menlo, Consolas, monospace">t3i0=pr0−pr1+pr2 …</text>
+            <text x="507" y="148" text-anchor="middle" font-size="8.5" fill="#5b6472">tap signs applied here</text>
+            <line x1="566" y1="132" x2="582" y2="132" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#hbarrow)" />
+
+            <rect x="584" y="90" width="118" height="84" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="643" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">t4 · full sum</text>
+            <text x="643" y="132" text-anchor="middle" font-size="8.5" fill="#5b6472" font-family="ui-monospace, Menlo, Consolas, monospace">s4=Σt3+(c3≪14)</text>
+            <text x="643" y="148" text-anchor="middle" font-size="8.5" fill="#5b6472">center tap = ×16384</text>
+            <line x1="702" y1="132" x2="718" y2="132" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#hbarrow)" />
+
+            <rect x="720" y="90" width="118" height="84" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="779" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">t5 · round · pair</text>
+            <text x="779" y="132" text-anchor="middle" font-size="8.5" fill="#5b6472" font-family="ui-monospace, Menlo, Consolas, monospace">(s4+2¹⁴)≫15 → sat16</text>
+            <text x="779" y="148" text-anchor="middle" font-size="8.5" fill="#5b6472" font-family="ui-monospace, Menlo, Consolas, monospace">phase: pend → beat</text>
+            <line x1="838" y1="132" x2="892" y2="132" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#hbarrow)" />
+            <text x="892" y="204" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_tdata {y1,y0} →</text>
+            <text x="892" y="216" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_tvalid · duty ½</text>
+
+            <rect x="176" y="192" width="584" height="40" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1" stroke-dasharray="4 3" />
+            <text x="468" y="208" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">valid pipe vpipe[4:0] — s_tvalid delayed 5 stages · y latch gated by vpipe[4]</text>
+            <text x="468" y="222" text-anchor="middle" font-size="8.5" fill="#5b6472">gapped input: stale t1–t4 results simply never latch — II = 1, no enable gating</text>
+          </g>
+        </svg>
+        <p class="diagram-caption">Inside one <code>hb2_l2</code> stage. Reset or a D-switch zeroes the FF delay lines and pipeline, reproducing the golden model's \(x[n\!&lt;\!0]=0\) history exactly — the basis of the bit-exact contract, with no multi-cycle tvalid-low transient needed after a mode switch.</p>
+      </div>
+
+      <table class="port-table">
+        <thead><tr><th>dir</th><th>port</th><th>width</th><th>meaning</th></tr></thead>
+        <tbody>
+          <tr><td>in</td><td><code>clk / rst_n</code></td><td>1 / 1</td><td>processing clock 123 MHz · active-low reset</td></tr>
+          <tr><td>in</td><td><code>d_sel[1:0]</code></td><td>2</td><td>decimation mode 00:D=1 · 01:D=2 · 10:D=4 · 11:D=8 — plain port; any change raises the one-cycle flush</td></tr>
+          <tr><td>in</td><td><code>s_axis_tdata / tvalid</code></td><td>64 / 1</td><td>L=2 input beat {q1,i1,q0,i0}, each {Q,I} S16</td></tr>
+          <tr><td>out</td><td><code>s_axis_tready</code></td><td>1</td><td>tied 1 — free-running radio stream, no backpressure</td></tr>
+          <tr><td>out</td><td><code>m_axis_tdata</code></td><td>64</td><td>decimated beat, same {q1,i1,q0,i0} format at every D</td></tr>
+          <tr><td>out</td><td><code>m_axis_tvalid</code></td><td>1</td><td>gapped valid — beat duty 1/D; the beat format never changes</td></tr>
+        </tbody>
+      </table>
 
       <h3 style="margin-top:24px;">Decimation modes (processing clock 123 MHz, input saturated at 1 beat/clock)</h3>
       <table class="detail-table">

@@ -26,6 +26,13 @@
       <span class="badge">ZedBoard + AD9361 · RF → ISAC → RTL</span>
       <h1>One OFDM Waveform, End to End on One Board</h1>
       <p class="tagline">
+        <strong>The end goal is an FR3 receiver covering 200 / 400 MHz of instantaneous bandwidth.</strong>
+        The hardware on hand — an AD9361 — caps this demonstrator at a far smaller bandwidth, so the
+        design is written to scale rather than to the part: parameterized sample-parallelism (L=2 today,
+        wider by parameter), one beat convention across every block, and an explicitly bounded clock
+        crossing. The bandwidth is small; the architecture is the one intended for FR3 rates.
+      </p>
+      <p class="tagline">
         A ZedBoard + AD9361 (FMCOMMS3) project built around one OFDM waveform: transmitted over
         the real RF chain, reused unchanged as a radar for human-motion sensing — and its receive path
         hardened into timing-closed, golden-verified synchronization RTL behind a custom clock-domain-crossing FIFO.
