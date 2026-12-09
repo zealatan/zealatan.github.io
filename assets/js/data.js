@@ -37,8 +37,6 @@ export const sections = [
           "L=2 front-end: two-clock 122.88/123 MHz MET (block +0.049)",
           "report_cdc 0 Critical, no waiver · E2E bit-exact D=1/2/4/8",
         ],
-        diff:
-          "The design call behind those numbers: a −0.994 ns miss was closed by pipelining only the feedforward path — the feedback loops that define the arithmetic were deliberately left untouched.",
         image: "assets/isac-walking-detection.png",
         imageAlt:
           "Measured Range-Doppler map: live walking human detected at +15.9 dB over a static control",
