@@ -106,19 +106,26 @@
             <text x="480" y="88" text-anchor="middle" font-size="10.5" fill="#5b6472">symbols → 4032 slot</text>
 
             <line x1="180" y1="65" x2="208" y2="65" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#arrow)" />
+            <text x="194" y="114" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">spec_tdata[31:0]</text>
             <line x1="370" y1="65" x2="398" y2="65" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#arrow)" />
+            <text x="384" y="114" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">dsym_tdata[31:0]</text>
+            <line x1="100" y1="132" x2="100" y2="100" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#arrow)" />
+            <text x="100" y="148" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">data_bits_flat</text>
+            <text x="100" y="160" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">tx_pilot_tdata[31:0]</text>
           </g>
 
           <!-- down to channel -->
           <line x1="480" y1="98" x2="480" y2="150" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#arrow)" />
+          <text x="488" y="128" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="8" fill="#2c3e63">tx_out_tdata[31:0] · tvalid · tlast</text>
 
           <!-- channel box -->
           <rect x="330" y="150" width="300" height="56" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" />
           <text x="480" y="173" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#2c3e63">Channel / Loopback /</text>
           <text x="480" y="190" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#2c3e63">RF DAC ↔ ADC</text>
 
-          <!-- down to RX -->
-          <line x1="480" y1="206" x2="480" y2="256" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#arrow)" />
+          <!-- down to RX: into the synchronizer -->
+          <path d="M480,206 V230 H95 V254" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#arrow)" />
+          <text x="300" y="224" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="8" fill="#2c3e63">s_axis_tdata[31:0] · tvalid · tlast (ext ADC / loopback mux)</text>
 
           <!-- RX chain label -->
           <text x="20" y="246" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#5b6472" letter-spacing="0.04em">RX CHAIN</text>
@@ -148,23 +155,48 @@
             <text x="805" y="309" text-anchor="middle" font-size="10" fill="#5b6472">slicer + on-chip BER</text>
 
             <line x1="170" y1="289" x2="193" y2="289" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#arrow)" />
+            <text x="182" y="338" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">sync_m_tdata[31:0]</text>
             <line x1="345" y1="289" x2="368" y2="289" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#arrow)" />
+            <text x="356" y="338" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">fx_tdata[31:0]</text>
             <line x1="520" y1="289" x2="543" y2="289" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#arrow)" />
+            <text x="532" y="338" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">h_tdata · rxbuf_rdata[31:0]</text>
             <line x1="695" y1="289" x2="718" y2="289" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#arrow)" />
+            <text x="707" y="338" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">eq_m_tdata[31:0] · tuser[15:0]</text>
+            <line x1="890" y1="289" x2="912" y2="289" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#arrow)" />
+            <text x="912" y="338" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_bits_tdata[7:0] · tlast</text>
           </g>
 
-          <text x="20" y="360" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#5b6472">
+          <text x="20" y="372" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#5b6472">
             ofdm_transceiver_top — mode[1:0]: TX / RX / LOOPBACK &#8226; mod_sel[1:0]: QPSK / 16-QAM / 64-QAM / 256-QAM
           </text>
-          <text x="20" y="380" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#5b6472">
-            Interfaces — AXI-Stream (32-bit IQ datapath) &#8226; AXI-Lite / GPIO (mode, mod_sel, start, BER readback)
+          <text x="20" y="392" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#5b6472">
+            Interfaces — AXI-Stream 32-bit IQ (tx_out_* &#8226; ext_s_axis_* &#8226; m_bits_*) &#8226; AXI-Lite s_axi_* / GPIO (mode, mod_sel, start, ber_ctrl / ber_status)
           </text>
         </svg>
       </div>
       <p class="diagram-caption">
-        Block diagram reconstructed from the project's own architecture documentation (README and block-design
-        docs in the repository).
+        Block diagram of <code>ofdm_transceiver_top</code>; the wire labels are the design's own net names.
+        Explore every module and connection interactively in the <a href="rtl-explorer/index.html">RTL Explorer</a>.
       </p>
+
+      <table class="port-table">
+        <thead><tr><th>dir</th><th>port</th><th>width</th><th>meaning</th></tr></thead>
+        <tbody>
+          <tr><td>in</td><td><code>aclk / aresetn</code></td><td>1 / 1</td><td>187.5 MHz datapath clock · active-low synchronous reset</td></tr>
+          <tr><td>in</td><td><code>mode[1:0]</code></td><td>2</td><td>runtime mode select — TX / RX / digital LOOPBACK</td></tr>
+          <tr><td>in</td><td><code>mod_sel[1:0]</code></td><td>2</td><td>modulation order — QPSK / 16-QAM / 64-QAM / 256-QAM</td></tr>
+          <tr><td>in</td><td><code>start / lb_cont</code></td><td>1 / 1</td><td>slot start trigger · continuous-loopback enable</td></tr>
+          <tr><td>in</td><td><code>data_bits_flat</code></td><td>21216</td><td>payload bits for the 12 data symbols (NUM_DATA × NDATA_SC × BPC_MAX)</td></tr>
+          <tr><td>in/out</td><td><code>tx_pilot_tdata / tx_pilot_addr</code></td><td>32 / 9</td><td>TX pilot-constellation ROM interface</td></tr>
+          <tr><td>out</td><td><code>tx_out_tdata / tvalid / tlast</code></td><td>32 / 1 / 1</td><td>TX IQ stream {Q,I} int16 → DAC (AXI-Stream)</td></tr>
+          <tr><td>in</td><td><code>ext_s_axis_tdata / tvalid / tlast</code></td><td>32 / 1 / 1</td><td>RX IQ stream from the ADC; in loopback the TX stream is muxed in instead</td></tr>
+          <tr><td>in</td><td><code>rx_pilot_tdata</code></td><td>32</td><td>RX pilot reference for the LS channel estimator</td></tr>
+          <tr><td>out</td><td><code>m_bits_tdata / tvalid / tlast / tuser</code></td><td>8 / 1 / 1 / 1</td><td>decoded bit stream (BPC_MAX bits per subcarrier)</td></tr>
+          <tr><td>in/out</td><td><code>ber_ctrl / ber_status</code></td><td>32 / 32</td><td>on-chip BER checker control and live readback</td></tr>
+          <tr><td>out</td><td><code>tx_busy · rx_frame_locked</code></td><td>1 / 1</td><td>status — TX slot in flight · RX frame sync acquired</td></tr>
+          <tr><td>in/out</td><td><code>s_axi_*</code></td><td>7-bit addr</td><td>AXI-Lite control plane (mode, mod_sel, start, BER readback registers)</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section class="detail-section">

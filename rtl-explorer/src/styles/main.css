@@ -10,10 +10,10 @@
   --warn-bg: #3a2d12; --sel: #ffd166;
 }
 :root[data-theme="light"] {
-  --bg: #f5f7fa; --bg2: #ffffff; --bg3: #e9edf2; --fg: #1d2630;
-  --muted: #5c6878; --border: #cbd4df; --accent: #146fd7;
-  --c-data: #146fd7; --c-ctrl: #5f6b79; --c-clk: #7b4fd8;
-  --c-axis: #0d9488; --c-axil: #b7791f; --warn-bg: #fdf3d7; --sel: #c77d00;
+  --bg: #f3f1ec; --bg2: #fbfaf7; --bg3: #eae7df; --fg: #1c2b4a;
+  --muted: #5b6472; --border: #d8d3c8; --accent: #1f5fa8;
+  --c-data: #1f5fa8; --c-ctrl: #5b6472; --c-clk: #7b4fd8;
+  --c-axis: #0d9488; --c-axil: #b7791f; --warn-bg: #f5ecd4; --sel: #b7791f;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
