@@ -54,8 +54,6 @@ export const sections = [
         imageAlt: "ZCU216 RFSoC evaluation board with RF front-end on the bench",
         links: [
           { label: "Project details →", href: "project-ofdm-phy.html" },
-          { label: "RTL Explorer →", href: "rtl-explorer/index.html" },
-          { label: "GitHub →", href: "https://github.com/zealatan/realtime-Gbps-OFDM-for-Wideband" },
         ],
       },
     ],
