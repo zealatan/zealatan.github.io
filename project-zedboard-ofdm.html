@@ -339,6 +339,8 @@
             <text x="528" y="284" text-anchor="middle" font-size="9" fill="#5b6472">beats → corrector delay line</text>
 
             <line x1="860" y1="218" x2="894" y2="218" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#srarrow)" />
+            <text x="894" y="210" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, monospace">m_axis</text>
+            <text x="164" y="206" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, monospace">beat {q1,i1,q0,i0}</text>
             <text x="40" y="322" font-size="10" fill="#5b6472">outputs: CFO-corrected L=2 beats (m_axis) · lock · m_start · frac_phase ε̂ — bit-exact to the integer golden models</text>
             <text x="40" y="340" font-size="9" fill="#5b6472">links: AXI-Stream subset — s_axis/m_axis with tready = 1 (free-running radio stream, no backpressure) · control: d_sel[1:0] plain port, no AXI-Lite CSR</text>
             <path d="M820,248 V296" fill="none" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#srarrow)" />
@@ -349,6 +351,21 @@
         </svg>
       </div>
       <p class="diagram-caption">The synchronizer RTL as closed at 122.88 / 123 MHz: timing path (correlator → peak detector → scheduler) on top, CFO path (CP autocorrelator → CORDIC → NCO corrector) below, fed through the CDC FIFO and rate adapter. Every block is clickable — each opens its own sub-block diagram. The two dashed callouts are the §4 timing-closure calls: the registered pairwise-sum fix in the autocorrelator, and the deliberately unpipelined floor-feedback loop in the peak detector.</p>
+
+      <table class="port-table">
+        <thead><tr><th>dir</th><th>port</th><th>width</th><th>meaning</th></tr></thead>
+        <tbody>
+          <tr><td>in</td><td><code>l_clk / clk / arst_n</code></td><td>1 / 1 / 1</td><td>122.88 MHz radio write clock · 123 MHz sync processing clock · single async reset released into both domains</td></tr>
+          <tr><td>in</td><td><code>s_axis_tdata / tvalid / tlast</code></td><td>64 / 1 / 1</td><td>radio samples on <code>l_clk</code> — L=2 beat {sample1, sample0}, each {Q, I} int16, with frame-tail mark; written into the async FIFO</td></tr>
+          <tr><td>out</td><td><code>s_axis_tready</code></td><td>1</td><td>free-running ADC stream — the write side tail-drops on full instead of backpressuring the radio</td></tr>
+          <tr><td>in</td><td><code>d_sel[1:0]</code></td><td>2</td><td>decimation select D=1/2/4/8 — plain port, no AXI-Lite CSR; any change flushes the rate adapter</td></tr>
+          <tr><td>out</td><td><code>m_axis_tdata / tvalid</code></td><td>64 / 1</td><td>CFO-corrected L=2 beat on <code>clk</code>, same {q1,i1,q0,i0} format — bit-exact to the integer golden model</td></tr>
+          <tr><td>out</td><td><code>lock</code></td><td>1</td><td>preamble detection flag from the 4×floor threshold — sticky in the chain</td></tr>
+          <tr><td>out</td><td><code>m_start</code></td><td>17</td><td>frame-origin estimate (pk_idx − 41) mod P from the peak detector</td></tr>
+          <tr><td>out</td><td><code>frac_phase</code></td><td>16</td><td>fractional-CFO estimate ε̂ = arg R / 2π in Q1.15 from the CORDIC</td></tr>
+          <tr><td>out</td><td><code>overflow_sticky · wr_count / rd_count</code></td><td>1 · 10 / 10</td><td>CDC FIFO status (drop flag, occupancy) — full set on the <a href="project-cdc-fifo.html">CDC FIFO page</a></td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section class="detail-section">
