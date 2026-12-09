@@ -26,11 +26,16 @@
       <span class="badge">ZedBoard + AD9361 · RF → ISAC → RTL</span>
       <h1>One OFDM Waveform, End to End on One Board</h1>
       <p class="tagline">
-        <strong>The end goal is an FR3 receiver covering 200 / 400 MHz of instantaneous bandwidth.</strong>
-        The hardware on hand — an AD9361 — caps this demonstrator at a far smaller bandwidth, so the
-        design is written to scale rather than to the part: parameterized sample-parallelism (L=2 today,
-        wider by parameter), one beat convention across every block, and an explicitly bounded clock
-        crossing. The bandwidth is small; the architecture is the one intended for FR3 rates.
+        <strong>The end goal is an FR3 receiver covering 200 / 400 MHz of instantaneous bandwidth —
+        245.76 / 491.52 MSPS of complex samples.</strong> The AD9361 on hand caps this demonstrator at
+        61.44 MSPS, so the design is written to scale rather than to the part: throughput comes from
+        sample-parallelism, not clock speed. The committed L=2 front-end already sustains
+        2 samples × 123 MHz = <strong>246 MSPS</strong> (simulation + out-of-context P&amp;R) on a 28 nm
+        Zynq-7020 — the exact sample rate of a 200 MHz FR3 carrier. 400 MHz is the same architecture at
+        L=4 (4 × 123 MHz = 492 MSPS): a parameter change inside one unchanged beat convention, not a
+        redesign — and the CDC proof is clock-ratio-independent by construction (verified over 7 ratios),
+        so faster converter clocks change the ratio, not the argument. The bandwidth on the bench is
+        small; the architecture is the one intended for FR3 rates.
       </p>
       <p class="tagline">
         A ZedBoard + AD9361 (FMCOMMS3) project built around one OFDM waveform: transmitted over
