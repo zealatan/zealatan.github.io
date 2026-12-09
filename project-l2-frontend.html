@@ -253,41 +253,33 @@
 
     <section class="detail-section">
       <h2><span class="step-num">4</span>Timing-closure history — kept, not hidden</h2>
-      <p>
-        The L=2 sync chain first missed 123 MHz at WNS −0.994 (a single-cycle carry chain in the
-        autocorrelator's emit combine); one pipeline split later it closed at +0.109. The integrated top then
-        missed twice at −0.013 — the limiting path is the peak detector's floor-update feedback loop, which
-        advances twice per clock at L=2 and cannot be pipelined without changing its arithmetic — plain
-        phys_opt recovered nothing, and an implementation-directive recipe closed it at +0.103 (distributed) /
-        +0.049 (block). Closure of the integrated top is therefore <strong>directive-dependent with
-        tens-of-picoseconds margin</strong>, and is documented as such.
-      </p>
+      <ul>
+        <li><strong>Sync chain, first pass</strong> — missed 123 MHz at WNS −0.994 ns
+          <ul>
+            <li>critical path: a single-cycle carry chain in the autocorrelator's emit combine</li>
+            <li>fix: one registered pipeline split (feedforward only) → closed at +0.109</li>
+          </ul>
+        </li>
+        <li><strong>Integrated top</strong> — missed twice at −0.013 ns
+          <ul>
+            <li>limiting path: the peak detector's floor-update feedback loop — advances twice per clock at L=2, cannot be pipelined without changing its arithmetic</li>
+            <li>plain <code>phys_opt</code> recovered nothing</li>
+            <li>an implementation-directive recipe closed it: +0.103 (distributed) / +0.049 (block)</li>
+          </ul>
+        </li>
+        <li><strong>Conclusion, stated as such</strong> — closure of the integrated top is <em>directive-dependent with tens-of-picoseconds margin</em>, and documented that way</li>
+      </ul>
     </section>
 
     <section class="detail-section">
       <h2><span class="step-num">5</span>Limitations — stated, not hidden</h2>
-      <div class="results-grid">
-        <div class="result-stat caveat">
-          <span class="value">Not on a board</span>
-          <span class="label">The front-end is simulation- and OOC-P&amp;R-proven; it has not been loaded on hardware.</span>
-        </div>
-        <div class="result-stat caveat">
-          <span class="value">246 MSPS is a sim + OOC figure</span>
-          <span class="label">The AD9361 itself tops out at 61.44 MSPS — the headroom demonstrates the architecture, not a radio operating point.</span>
-        </div>
-        <div class="result-stat caveat">
-          <span class="value">No I/O timing</span>
-          <span class="label">The closures carry real clock and CDC constraints but no pinout.</span>
-        </div>
-        <div class="result-stat caveat">
-          <span class="value">Metastability is an estimate</span>
-          <span class="label">MTBF is calculated, not measured — physical metastability cannot be demonstrated in simulation.</span>
-        </div>
-        <div class="result-stat caveat">
-          <span class="value">Known timing ceiling</span>
-          <span class="label">The peak detector's twice-per-clock floor-update loop is the integrated top's critical path; unrolling it would require redefining the golden model.</span>
-        </div>
-      </div>
+      <ul>
+        <li><strong>Not on a board</strong></li>
+        <li><strong>246 MSPS is a sim + OOC figure</strong></li>
+        <li><strong>No I/O timing</strong></li>
+        <li><strong>Metastability is an estimate</strong></li>
+        <li><strong>Known timing ceiling</strong></li>
+      </ul>
     </section>
 
     <section class="detail-section">
