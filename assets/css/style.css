@@ -1232,3 +1232,12 @@ code {
 .detail-section ul ul { list-style: circle; padding-left: 22px; margin: 2px 0 6px; font-size: 14.5px; }
 .detail-section ul ul ul { list-style: square; font-size: 14px; }
 .detail-section > ul > li { margin-bottom: 8px; }
+
+/* sub-headings inside detail sections (verification deep-dive etc.) */
+.detail-section h3 {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+  margin: 26px 0 10px;
+}

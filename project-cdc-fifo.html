@@ -13,7 +13,7 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="assets/css/style.css?v=20261208d" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261209" />
 </head>
 
 <body>
@@ -49,7 +49,7 @@
           <span class="label">No waiver needed in the block-RAM configuration.</span>
         </div>
         <div class="result-stat">
-          <span class="value">20 SVA · 1M soak · 17 mutants</span>
+          <span class="value">20 SVA · 1M soak · 18 mutants</span>
           <span class="label">Simulation and P&amp;R verification layers, each catching what the other cannot.</span>
         </div>
       </div>
@@ -67,7 +67,7 @@
         ignored.
       </p>
       <div class="diagram-card">
-        <svg viewBox="0 0 900 336" role="img" aria-label="The CDC problem: two unrelated clock domains with drifting edges meet at the async FIFO; the hazard splits into functional and implementation proofs plus a bounded metastability residue">
+        <svg viewBox="0 0 900 350" role="img" aria-label="The CDC problem: two unrelated clock domains with drifting edges meet at the async FIFO; the hazard splits into functional and implementation proofs plus a bounded metastability residue — each proof box links to its section of the verification deep-dive page">
           <defs><marker id="cdc1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker><marker id="cdc1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa3b2" /></marker></defs>
           <g font-family="IBM Plex Sans, sans-serif">
             <text x="450" y="26" text-anchor="middle" font-size="10" font-weight="600" fill="#5b6472">unrelated clocks — no common phase, edges drift</text>
@@ -99,27 +99,39 @@
             <line x1="450" y1="198" x2="450" y2="224" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cdc1g)" />
             <line x1="470" y1="198" x2="724" y2="224" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cdc1g)" />
 
-            <rect x="40" y="228" width="260" height="92" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="170" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">layer 1 — functional</text>
-            <text x="170" y="265" text-anchor="middle" font-size="9" fill="#5b6472">20 bound SVA properties · 10⁶-word soak</text>
-            <text x="170" y="279" text-anchor="middle" font-size="9" fill="#5b6472">proves: no loss · no duplication · order kept</text>
-            <text x="170" y="296" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">blind to: real silicon timing</text>
+            <a href="cdc-verification.html#functional" style="cursor:pointer">
+              <rect x="40" y="228" width="260" height="106" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+              <text x="170" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">layer 1 — functional</text>
+              <text x="170" y="265" text-anchor="middle" font-size="9" fill="#5b6472">20 bound SVA properties · 10⁶-word soak</text>
+              <text x="170" y="279" text-anchor="middle" font-size="9" fill="#5b6472">proves: no loss · no duplication · order kept</text>
+              <text x="170" y="296" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">blind to: real silicon timing</text>
+              <rect x="137" y="306" width="66" height="15" rx="7.5" fill="#2c3e63" />
+              <text x="170" y="317" text-anchor="middle" font-size="8.5" font-weight="600" fill="#ffffff">deep-dive ↗</text>
+            </a>
 
-            <rect x="320" y="228" width="260" height="92" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="450" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">layer 2 — implementation</text>
-            <text x="450" y="265" text-anchor="middle" font-size="9" fill="#5b6472">report_cdc 0 Critical · explicit CDC constraints</text>
-            <text x="450" y="279" text-anchor="middle" font-size="9" fill="#5b6472">proves: every crossing physically safe</text>
-            <text x="450" y="296" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">blind to: protocol correctness</text>
+            <a href="cdc-verification.html#implementation" style="cursor:pointer">
+              <rect x="320" y="228" width="260" height="106" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+              <text x="450" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">layer 2 — implementation</text>
+              <text x="450" y="265" text-anchor="middle" font-size="9" fill="#5b6472">report_cdc 0 Critical · explicit CDC constraints</text>
+              <text x="450" y="279" text-anchor="middle" font-size="9" fill="#5b6472">proves: every crossing physically safe</text>
+              <text x="450" y="296" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">blind to: protocol correctness</text>
+              <rect x="417" y="306" width="66" height="15" rx="7.5" fill="#2c3e63" />
+              <text x="450" y="317" text-anchor="middle" font-size="8.5" font-weight="600" fill="#ffffff">deep-dive ↗</text>
+            </a>
 
-            <rect x="600" y="228" width="260" height="92" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="730" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">residue — metastability</text>
-            <text x="730" y="265" text-anchor="middle" font-size="9" fill="#5b6472">unprovable in either layer</text>
-            <polyline points="640,301 668,301 674,278 680,294 686,281 692,290 698,284 706,286 716,286 822,286" fill="none" stroke="#2c3e63" stroke-width="1.2" />
-            <text x="730" y="314" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">bounded by 2FF MTBF — stated, not ignored</text>
+            <a href="cdc-verification.html#metastability" style="cursor:pointer">
+              <rect x="600" y="228" width="260" height="106" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+              <text x="730" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">residue — metastability</text>
+              <text x="730" y="263" text-anchor="middle" font-size="9" fill="#5b6472">unprovable in either layer</text>
+              <polyline points="640,295 668,295 674,272 680,288 686,275 692,284 698,278 706,280 716,280 822,280" fill="none" stroke="#2c3e63" stroke-width="1.2" />
+              <text x="730" y="306" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">bounded by 2FF MTBF — stated, not ignored</text>
+              <rect x="697" y="313" width="66" height="15" rx="7.5" fill="#2c3e63" />
+              <text x="730" y="324" text-anchor="middle" font-size="8.5" font-weight="600" fill="#ffffff">deep-dive ↗</text>
+            </a>
           </g>
         </svg>
       </div>
-      <p class="diagram-caption">The crossing in one picture: two free-running clocks whose edges never agree, the FIFO straddling the boundary, and the three-way split of the proof — functional (SVA/soak) and implementation (report_cdc/constraints) each cover what the other cannot see, while the metastability that neither can prove is bounded by the 2FF synchronizers and stated as such.</p>
+      <p class="diagram-caption">The crossing in one picture: two free-running clocks whose edges never agree, the FIFO straddling the boundary, and the three-way split of the proof — functional (SVA/soak) and implementation (report_cdc/constraints) each cover what the other cannot see, while the metastability that neither can prove is bounded by the 2FF synchronizers and stated as such. Each proof box opens the matching section of the <a href="cdc-verification.html">verification deep-dive page</a>.</p>
     </section>
 
     <section class="detail-section">
@@ -253,8 +265,8 @@
         that never fires fails the gate — no vacuous passes. On top of that: a functional suite of 10 test
         classes across 7 clock-ratio cases (126/126 passing over both RAM variants), a 1,000,000-word soak per
         ratio × 3 seeds × both variants, a cross-domain address-collision margin check (measured ≥ 16.3 ns
-        against a 2-read-period theoretical bound), and 17-mutant fault injection in which all 16 real bugs
-        are caught and the one safe-direction mutant is correctly not flagged.
+        against a 2-read-period theoretical bound), and 18-mutant fault injection in which all 17 genuine
+        defects are caught and the one safe-direction mutant is correctly not flagged.
       </p>
       <p>
         <strong>Implementation layer:</strong> the FIFO is closed inside a two-clock out-of-context top
@@ -272,6 +284,13 @@
         suite catch it. Conversely, a missing or single-flop synchronizer can slip through functional
         simulation windows but is flagged Critical by report_cdc. Shipping both layers, with the misses of
         each honestly recorded, is the point of this block.
+      </p>
+      <p>
+        Every technique above is unpacked on the
+        <a href="cdc-verification.html">verification deep-dive page</a> — the full property set with its
+        anti-vacuity covers, the 18-row mutation table, the four negative-control builds, and the MTBF
+        arithmetic behind the metastability bound. The three proof boxes in the §1 diagram link straight to
+        the matching sections.
       </p>
     </section>
 
