@@ -31,11 +31,12 @@
         61.44 MSPS, so the design is written to scale rather than to the part: throughput comes from
         sample-parallelism, not clock speed. The committed L=2 front-end already sustains
         2 samples × 123 MHz = <strong>246 MSPS</strong> (simulation + out-of-context P&amp;R) on a 28 nm
-        Zynq-7020 — the exact sample rate of a 200 MHz FR3 carrier. 400 MHz is the same architecture at
-        L=4 (4 × 123 MHz = 492 MSPS): a parameter change inside one unchanged beat convention, not a
-        redesign — and the CDC proof is clock-ratio-independent by construction (verified over 7 ratios),
-        so faster converter clocks change the ratio, not the argument. The bandwidth on the bench is
-        small; the architecture is the one intended for FR3 rates.
+        Zynq-7020 — the exact sample rate of a 200 MHz FR3 carrier. The intended path to 400 MHz is
+        widening the same beat convention to L=4 (4 × 123 MHz = 492 MSPS) — the datapath is written
+        per-lane for exactly that, though only L=2 is implemented and verified today — and the CDC proof
+        is clock-ratio-independent by construction (verified over 7 ratios), so faster converter clocks
+        change the ratio, not the argument. The bandwidth on the bench is small; the architecture is the
+        one intended for FR3 rates.
       </p>
       <p class="tagline">
         A ZedBoard + AD9361 (FMCOMMS3) project built around one OFDM waveform: transmitted over
