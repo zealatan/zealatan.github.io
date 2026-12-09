@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>CDC Layer 2 — Implementation Verification | Bumhee Lee</title>
+  <meta name="description" content="The implementation verification layer of the dual-clock async FIFO: the explicit CDC constraint set and its rationale, report_cdc/report_bus_skew results, two-clock timing closure, and four negative-control builds proving the flow detects broken crossings." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261209" />
+</head>
+
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <a class="detail-back" href="project-cdc-fifo.html">← Back to the CDC FIFO project (§1)</a>
+
+    <section class="hero detail-hero">
+      <span class="badge">CDC FIFO · proof box 2 of 3</span>
+      <h1>Layer 2 — Implementation: Constraints &amp; report_cdc</h1>
+      <p class="tagline">
+        The second proof box of the challenge diagram: <strong>is every physical crossing structurally
+        safe on silicon?</strong> The design is synthesized and placed-and-routed as a two-clock
+        out-of-context top (122.88 ↔ 100 MHz and 61.44 ↔ 100 MHz), and the netlist — not the source — is
+        interrogated. Its blind spot, protocol correctness, is covered by
+        <a href="cdc-functional.html">layer 1</a>; what neither can prove is
+        <a href="cdc-metastability.html">bounded on the residue page</a>.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">1</span>The constraint set, and why each line exists</h2>
+      <p>
+        CDC constraints are not boilerplate — each line of <code>cdc_top.xdc</code> declares the intent of
+        one crossing, and the wrong "standard" line would silently disable the checks this layer depends on:
+      </p>
+      <table class="port-table">
+        <thead><tr><th>constraint</th><th>applied to</th><th>value</th><th>why</th></tr></thead>
+        <tbody>
+          <tr><td><code>create_clock</code> × 2</td><td><code>l_clk</code>, <code>aclk</code></td><td>8.138 / 10.000 ns</td><td>two independent clocks — deliberately <em>not</em> <code>set_clock_groups -asynchronous</code>, which would false-path every crossing and silently disable the very skew/delay checks wanted here</td></tr>
+          <tr><td><code>set_max_delay -datapath_only</code></td><td>every crossing: gray buses, status bits, snapshot bus, reset syncs</td><td>1 destination period</td><td>exempts the async crossing from meaningless setup/hold while capping datapath delay, so a launched value reaches the capture flop within one destination cycle</td></tr>
+          <tr><td><code>set_bus_skew</code></td><td><code>rd_gray→rd_gray_wr1</code>, <code>wr_gray→wr_gray_rd1</code>, snapshot bus</td><td>1 destination period</td><td>bounds inter-bit skew so the <a href="cdc-functional.html">gray one-bit-change guarantee</a> still holds at the capture flop — measured skew 1.04 / 1.12 ns against 8.138 / 10.0 ns budgets</td></tr>
+          <tr><td><code>ASYNC_REG TRUE</code></td><td>all 2FF pairs (also set in RTL)</td><td>—</td><td>keeps each synchronizer pair packed in one slice (maximum resolution time) and declares the intent to <code>report_cdc</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">2</span>What the reports say</h2>
+      <p>
+        <code>report_cdc</code> on the baseline: the five 1-bit crossings (sticky, clear toggle, req, ack,
+        gray MSB) classify as CDC-3 Info — correct 2FF + ASYNC_REG; the two gray pointer buses classify as
+        CDC-6 Warning, the tool's standing caveat that multi-bit synchronization is unsafe <em>in
+        general</em> — safe here only because layer 1 proves the gray one-bit-change property. Zero
+        Critical. In the block-RAM configuration the data crossing lives inside the dual-clock BRAM
+        primitive and the CDC-13 class is absent entirely — no waiver. (The distributed-FWFT configuration
+        needed a 104-endpoint CDC-13 waiver for the asynchronous-read memory path, recorded with written
+        justification in the report — and the first waiver attempt silently failed behind a
+        <code>-quiet</code> flag, which is kept in the history as an honest note.) Both clock pairs close
+        timing: WNS +1.705 ns (122.88↔100) and +1.687 ns (61.44↔100) in the block configuration.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">3</span>Negative controls — proving the flow can catch broken CDC</h2>
+      <p>
+        A clean report only means something if the same flow turns red when the design is actually broken.
+        Four deliberately-damaged builds ran through the identical flow:
+      </p>
+      <table class="port-table">
+        <thead><tr><th>control</th><th>injected defect</th><th>timing</th><th>report_cdc</th><th>caught?</th></tr></thead>
+        <tbody>
+          <tr><td><code>C1</code></td><td>no CDC constraints, ASYNC_REG stripped</td><td>WNS −3.957, TNS −497.8</td><td>CDC-2/5 "missing ASYNC_REG" ×7 + methodology Criticals</td><td><strong>yes</strong> — three independent flags</td></tr>
+          <tr><td><code>C2</code></td><td>gray omitted — binary bus crosses</td><td>MET +1.014</td><td><strong>identical classes to the clean baseline</strong></td><td><strong>no — honestly reported.</strong> The tool sees "multi-bit, 2FF, ASYNC_REG" and cannot know the coding is wrong; only layer 1 (<code>gray_onehot</code> + mutant M4) catches this</td></tr>
+          <tr><td><code>C3</code></td><td>synchronizer removed — raw crossing</td><td>WNS −1.227</td><td>CDC-4 Critical ×2</td><td><strong>yes</strong></td></tr>
+          <tr><td><code>C3b</code></td><td>1-FF synchronizer, constraints kept</td><td><strong>MET +0.721</strong></td><td>CDC-1 Critical ×1 + CDC-4 Critical ×2</td><td><strong>yes</strong> — and note timing passed: report_cdc, not timing closure, is the detector</td></tr>
+        </tbody>
+      </table>
+      <p>
+        <code>C2</code> and <code>C3b</code> are the two lines that justify the whole two-layer structure:
+        <code>C2</code> is a bug only simulation can see, <code>C3b</code> is a bug only the netlist
+        analysis can see — each layer's blind spot is the other's detection, and both misses are reported,
+        not hidden.
+      </p>
+      <p>
+        <strong>Blind spot of this whole layer:</strong> structure, not meaning. It verifies that every
+        crossing is built and bounded correctly, and knows nothing about whether full/empty arithmetic,
+        drop accounting or the FWFT contract are <em>right</em> — that is the
+        <a href="cdc-functional.html">functional layer's</a> job.
+      </p>
+      <div class="detail-links">
+        <a href="project-cdc-fifo.html">Back to the CDC FIFO project →</a>
+        <a href="cdc-functional.html">Layer 1 — SVA, scoreboard, mutation →</a>
+        <a href="cdc-metastability.html">Residue — the metastability bound →</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script type="module">
+    import { profile, nav, footerText } from "./assets/js/data.js";
+    import { renderNav, renderFooter } from "./assets/js/render.js";
+    renderNav(document.getElementById("nav"), { siteTitle: profile.name, items: nav });
+    renderFooter(document.getElementById("footer"), footerText);
+  </script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>CDC Layer 1 — Functional Verification | Bumhee Lee</title>
+  <meta name="description" content="The functional verification layer of the dual-clock async FIFO: bound SVA with anti-vacuity covers, the ratio-independent CDC invariant, a scoreboarded 10-test suite over 7 clock ratios, a million-word soak, and 18-mutant fault injection." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261209" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+</head>
+
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <a class="detail-back" href="project-cdc-fifo.html">← Back to the CDC FIFO project (§1)</a>
+
+    <section class="hero detail-hero">
+      <span class="badge">CDC FIFO · proof box 1 of 3</span>
+      <h1>Layer 1 — Functional: SVA, Scoreboard, Mutation</h1>
+      <p class="tagline">
+        The first proof box of the challenge diagram: <strong>is the logic right?</strong> The FIFO
+        protocol — no loss, no duplication, order kept, flags and counters truthful — is pinned down three
+        independent ways: declarative assertions bound into the RTL, an end-to-end scoreboard over a
+        directed test suite, and fault injection that measures whether the first two would actually notice
+        a bug. Its blind spot, real silicon timing, is covered by
+        <a href="cdc-implementation.html">layer 2</a>; what neither can prove is
+        <a href="cdc-metastability.html">bounded on the residue page</a>.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">1</span>The CDC invariant and the bound property set</h2>
+      <p>
+        The assertion core is the <em>ratio-independent CDC invariant</em>. A pointer synchronized into the
+        opposite domain is allowed to be <em>stale</em> — behind the true pointer — but must never be a
+        <em>future</em> value. With \(b\) the true binary pointer, \(b_{\mathrm{sync}}\) its synced copy and
+        \(D\) the depth, both directions assert
+      </p>
+      $$ \big(b - b_{\mathrm{sync}}\big) \bmod 2D \;\le\; D \tag{1} $$
+      <p>
+        (<code>no_overtake_wr/rd</code>, with <code>ptr_mono_wr/rd</code> adding that the synced copy never
+        steps backward). Staleness only ever makes <code>full</code>/<code>empty</code> pessimistic — the
+        safe direction. The precondition that makes a 2FF synchronizer legal at all is that only one bit of
+        the pointer is ever in flight, asserted on every increment in its own domain:
+      </p>
+      $$ \operatorname{countones}\!\big(g_{k} \oplus g_{k-1}\big) = 1 \tag{2} $$
+      <table class="port-table">
+        <thead><tr><th>family</th><th>properties</th><th>what it pins down</th></tr></thead>
+        <tbody>
+          <tr><td>CDC invariant</td><td><code>no_overtake_wr/rd · ptr_mono_wr/rd</code></td><td>eq. (1): a synced pointer is stale, monotonic, never future — the ratio-independent core</td></tr>
+          <tr><td>gray coding</td><td><code>gray_onehot_wr/rd</code></td><td>eq. (2): exactly one bit changes per increment — the precondition for 2FF safety</td></tr>
+          <tr><td>occupancy</td><td><code>occ_bound_wr/rd</code></td><td>computed occupancy never exceeds DEPTH in either domain's view</td></tr>
+          <tr><td>flag discipline</td><td><code>no_write_when_full · no_read_when_empty</code></td><td>the RAM is never written past full or read past empty</td></tr>
+          <tr><td>interface contract</td><td><code>fwft_hold · axis_tvalid_hold</code></td><td>FWFT word held stable inside the core; at the wrapper, tvalid stays high and tdata/tlast stable under backpressure</td></tr>
+          <tr><td>status CDC</td><td><code>sticky_hold · snapshot_update · clear_single_pulse · drop_accounting</code></td><td>sticky latches until cleared; <code>drop_count_rd</code> changes only on a completed handshake; each clear toggle makes exactly one wr-domain pulse; every overflow increments the counter</td></tr>
+          <tr><td>reset</td><td><code>reset_ptr_wr/rd</code></td><td>pointers are zero while a domain's reset is asserted</td></tr>
+          <tr><td>block-RAM prefetch</td><td><code>pf_occ_bound · pf_no_issue_when_ram_empty · pf_inflight_follows_issue · pf_ext_count_bound · pf_ext_empty</code></td><td>the 2-entry FWFT prefetch of the block variant: buffer+inflight never exceeds 2, no issue from an empty RAM, exported count/empty exactly consistent</td></tr>
+        </tbody>
+      </table>
+      <p>
+        <strong>Anti-vacuity:</strong> an assertion that never sees its antecedent "passes" by saying
+        nothing. Here every property carries a cover counter printed at end of simulation; the gate
+        aggregates them across all runs and <em>fails the whole suite if any property never fired</em>. A
+        pass is only a pass if the dangerous situation was provably reached and survived.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">2</span>Scoreboard suite and soak</h2>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 288" role="img" aria-label="Functional verification architecture: stimulus drives the DUT with bound SVA modules, a scoreboard checks exact sequence and drop accounting, and a mutation harness re-runs the whole suite against injected bugs">
+          <defs><marker id="cv1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker><marker id="cv1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa3b2" /></marker></defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <rect x="40" y="40" width="190" height="78" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="135" y="64" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">stimulus</text>
+            <text x="135" y="81" text-anchor="middle" font-size="9" fill="#5b6472">T1–T10 · 7 clock ratios · 3 seeds</text>
+            <text x="135" y="95" text-anchor="middle" font-size="9" fill="#5b6472">duty always-on → 1/8 + bursts</text>
+
+            <rect x="310" y="32" width="280" height="96" rx="6" fill="#c3d0ea" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="450" y="56" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">DUT — axis_async_fifo</text>
+            <text x="450" y="73" text-anchor="middle" font-size="9" fill="#5b6472">async_fifo + status_cdc, both RAM variants</text>
+            <rect x="330" y="84" width="240" height="32" rx="4" fill="#ffffff" stroke="#2c3e63" stroke-width="1" stroke-dasharray="4 3" />
+            <text x="450" y="98" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">bound SVA — async_fifo_sva.sv</text>
+            <text x="450" y="110" text-anchor="middle" font-size="8" fill="#5b6472" font-family="ui-monospace, Menlo, monospace">assert + antecedent cover per property</text>
+
+            <rect x="670" y="40" width="190" height="78" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="765" y="64" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">scoreboard</text>
+            <text x="765" y="81" text-anchor="middle" font-size="9" fill="#5b6472">exact sequence: loss · dup · order</text>
+            <text x="765" y="95" text-anchor="middle" font-size="9" fill="#5b6472">exact drop count (R1a: 3,357 = 3,357)</text>
+
+            <line x1="230" y1="79" x2="308" y2="79" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cv1)" />
+            <text x="269" y="71" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, monospace">s_axis / wr</text>
+            <line x1="590" y1="79" x2="668" y2="79" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cv1)" />
+            <text x="629" y="71" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, monospace">m_axis / rd</text>
+
+            <line x1="450" y1="130" x2="450" y2="158" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cv1g)" />
+            <text x="462" y="148" font-size="8" fill="#5b6472" font-family="ui-monospace, Menlo, monospace">SVA_VIOLATION · SVA_COVER counts</text>
+
+            <rect x="310" y="162" width="280" height="44" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="450" y="180" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1c2b4a">python gate — anti-vacuity</text>
+            <text x="450" y="196" text-anchor="middle" font-size="9" fill="#5b6472">any violation → FAIL · any property that never fired → FAIL</text>
+
+            <rect x="40" y="228" width="820" height="44" rx="6" fill="#f3f1ec" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="5 4" />
+            <text x="450" y="246" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1c2b4a">mutation loop — does the suite actually detect bugs?</text>
+            <text x="450" y="262" text-anchor="middle" font-size="9" fill="#5b6472">mutate.py injects 18 single-fault variants → full suite re-runs → 17/18 detected · the one miss is the safe-direction mutant · a non-compiling mutant scores BUILD_FAIL, never a silent miss</text>
+            <line x1="135" y1="118" x2="135" y2="226" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cv1g)" />
+            <line x1="765" y1="118" x2="765" y2="226" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cv1g)" />
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">The functional layer as committed: every run drives the DUT with its SVA modules bound in, the scoreboard demands exact data accounting, and the Python gate refuses both violations and vacuous passes. The dashed loop is the meta-layer — mutation testing (§3) grades the suite itself.</p>
+      <p>
+        Ten directed tests — smoke, overflow pressure, underflow, almost-flags, reset-release skew between
+        the two domains, <code>tlast</code> ride-through, latency against the two-read-period theoretical
+        bound, streaming tail-drop, and the status-CDC protocol — run over 7 clock-ratio cases covering
+        fast→slow, slow→fast and the near-integer 122.88:100 pair, on both RAM variants:
+        <strong>126/126 PASS</strong>. On top, a 10⁶-word random soak per ratio × 3 seeds (21 runs, 0
+        errors, 0 violations). The scoreboard is exact, not statistical: every word in must be accounted
+        for as either delivered in order or counted in <code>drop_count</code> — in the R1a streaming run,
+        3,357 predicted drops matched the hardware counter exactly.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">3</span>Mutation testing — grading the suite itself</h2>
+      <p>
+        A green suite proves little if it would also stay green over broken RTL. Eighteen single-fault
+        mutants — sixteen realistic bug classes, one artificial pointer-overtake forcing built to target
+        eq. (1), and one deliberately <em>safe</em> change — were injected (golden RTL untouched) and the
+        full suite re-run against each:
+      </p>
+      <table class="port-table">
+        <thead><tr><th>mutant</th><th>injected defect</th><th>caught by</th></tr></thead>
+        <tbody>
+          <tr><td><code>M4</code></td><td>gray conversion omitted — binary pointer crosses raw</td><td>9 tests + 10 properties, incl. <code>gray_onehot</code>, <code>ptr_mono</code>, <code>no_overtake</code></td></tr>
+          <tr><td><code>M1b</code></td><td>full-wrap compare inverts only the top bit (classic broken full)</td><td>8 tests + <code>occ_bound</code>, <code>fwft_hold</code></td></tr>
+          <tr><td><code>M2</code></td><td>empty computed from the pre-sync write pointer (optimistic CDC read)</td><td>9 tests + <code>occ_bound_rd</code></td></tr>
+          <tr><td><code>M7</code></td><td>FWFT duplicates the last word near occupancy 1</td><td>9 tests + <code>gray_onehot_rd</code></td></tr>
+          <tr><td><code>M10</code></td><td><code>drop_count_rd</code> follows the write-domain counter raw, no handshake</td><td><code>snapshot_update</code></td></tr>
+          <tr><td><code>M11</code></td><td>software clear is a level, not a one-cycle pulse</td><td><code>clear_single_pulse</code> (T10 only — exactly the property built for it)</td></tr>
+          <tr><td><code>M13</code></td><td>read side advances ignoring <code>tready</code></td><td><code>axis_tvalid_hold</code></td></tr>
+          <tr><td><code>MP2</code></td><td>prefetch issue rule off by one — buffer overwrite reachable</td><td><code>pf_occ_bound</code></td></tr>
+        </tbody>
+      </table>
+      <p><strong>17 of 18 detected</strong> — and the two honest footnotes matter as much as the score:</p>
+      <ul>
+        <li><strong>The one miss is not a miss.</strong> <code>M1</code> asserts full one slot early (usable depth \(D-1\)) — the <em>safe</em> direction. No protocol property is violated, so correctly nothing flags it; its dangerous twin <code>M1b</code> is caught by 8 tests.</li>
+        <li><strong>The first pass had a false negative.</strong> <code>M7</code>'s first injection failed to compile and the harness scored it "not detected". The harness now classifies a non-compiling mutant as BUILD_FAIL — never a silent miss — and the re-injected <code>M7</code> is detected.</li>
+      </ul>
+      <p>
+        <strong>Blind spot of this whole layer:</strong> xsim is two-state and zero-delay. A flop here
+        never goes metastable, setup/hold does not exist, and a missing synchronizer can still simulate
+        perfectly. That is the <a href="cdc-implementation.html">implementation layer's</a> job — and the
+        part neither layer can prove is <a href="cdc-metastability.html">bounded on the residue page</a>.
+      </p>
+      <div class="detail-links">
+        <a href="project-cdc-fifo.html">Back to the CDC FIFO project →</a>
+        <a href="cdc-implementation.html">Layer 2 — constraints &amp; report_cdc →</a>
+        <a href="cdc-metastability.html">Residue — the metastability bound →</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script type="module">
+    import { profile, nav, footerText } from "./assets/js/data.js";
+    import { renderNav, renderFooter } from "./assets/js/render.js";
+    renderNav(document.getElementById("nav"), { siteTitle: profile.name, items: nav });
+    renderFooter(document.getElementById("footer"), footerText);
+  </script>
+</body>
+</html>

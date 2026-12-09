@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>CDC Residue — The Metastability Bound | Bumhee Lee</title>
+  <meta name="description" content="The residue of the dual-clock async FIFO's verification: why metastability is unprovable in both the functional and implementation layers, the 2FF MTBF estimate that bounds it, and the design properties that keep a metastable event benign." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261209" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+</head>
+
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <a class="detail-back" href="project-cdc-fifo.html">← Back to the CDC FIFO project (§1)</a>
+
+    <section class="hero detail-hero">
+      <span class="badge">CDC FIFO · proof box 3 of 3</span>
+      <h1>Residue — Metastability: Bounded, Not Proven</h1>
+      <p class="tagline">
+        The third box of the challenge diagram is dashed for a reason: one failure mode survives both the
+        <a href="cdc-functional.html">functional</a> and the
+        <a href="cdc-implementation.html">implementation</a> layer. It cannot be proven absent, because it
+        is not absent — it is a physical process with a rate. What a careful design can do is bound the
+        rate, keep the consequence benign, and say so.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">1</span>The event neither layer can see</h2>
+      <p>
+        When the first capture flop samples a pointer bit exactly during its transition, it can hang
+        between logic levels for an unbounded (but exponentially unlikely) time before resolving.
+        Zero-delay, two-state simulation cannot produce this event at all, and <code>report_cdc</code> can
+        only confirm the <em>structure</em> that mitigates it — a packed 2FF pair with bounded datapath
+        delay and skew. Neither layer can state the probability; that takes a physical model.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">2</span>The MTBF bound</h2>
+      <p>The standard model bounds the failure rate. With resolution time \(t_r\) available before the second flop samples:</p>
+      $$ \mathrm{MTBF} \;=\; \frac{e^{\,t_r/\tau}}{T_0 \cdot f_c \cdot f_d} \tag{1} $$
+      <p>
+        Using published 7-series ballpark constants \(\tau \approx 0.20\) ns, \(T_0 \approx 25\) ns —
+        datasheet-class values, <em>not measured on this device</em> — with destination clock
+        \(f_c = 100\) MHz, data toggle rate \(f_d \approx 30.72\) MHz and \(t_r \approx 10\) ns (one
+        destination period of settling granted by the 2FF stage), the estimate lands at the order of
+        \(10^{11}\) seconds — millennia against a mission time of minutes. A third stage
+        (<code>SYNC_STAGES</code> is a parameter) adds another period to \(t_r\) and multiplies the MTBF
+        astronomically; 2FF is adequate at these rates.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">3</span>Why a metastable event stays benign</h2>
+      <p>The bound says the event is rare; the design additionally keeps its <em>consequence</em> harmless when it does occur:</p>
+      <ul>
+        <li><strong>Only one bit is ever in flight</strong> — the gray one-bit-change property, proven as an assertion in <a href="cdc-functional.html">layer 1</a>. A resolved-late bit yields either the old or the new gray code, both legal; the pointer is stale, never garbage.</li>
+        <li><strong>Staleness is pessimistic by construction</strong> — the stale-not-future invariant of layer 1. A late pointer can only make the FIFO look more full or more empty than it is; it cannot cause overwrite or over-read.</li>
+        <li><strong>The physics is given its budget</strong> — <code>ASYNC_REG</code> packs each pair for maximum \(t_r\), and the skew/delay constraints of <a href="cdc-implementation.html">layer 2</a> keep the single-bit-change picture true at the capture flop.</li>
+      </ul>
+      <p>
+        What remains unverified is stated on the project page's limitations: the constants are not
+        device-measured, and a hardware soak on the board is backlog. The residue is a number, written
+        down — not an omission.
+      </p>
+      <div class="detail-links">
+        <a href="project-cdc-fifo.html">Back to the CDC FIFO project →</a>
+        <a href="cdc-functional.html">Layer 1 — SVA, scoreboard, mutation →</a>
+        <a href="cdc-implementation.html">Layer 2 — constraints &amp; report_cdc →</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script type="module">
+    import { profile, nav, footerText } from "./assets/js/data.js";
+    import { renderNav, renderFooter } from "./assets/js/render.js";
+    renderNav(document.getElementById("nav"), { siteTitle: profile.name, items: nav });
+    renderFooter(document.getElementById("footer"), footerText);
+  </script>
+</body>
+</html>

@@ -99,7 +99,7 @@
             <line x1="450" y1="198" x2="450" y2="224" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cdc1g)" />
             <line x1="470" y1="198" x2="724" y2="224" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cdc1g)" />
 
-            <a href="cdc-verification.html#functional" style="cursor:pointer">
+            <a href="cdc-functional.html" style="cursor:pointer">
               <rect x="40" y="228" width="260" height="106" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
               <text x="170" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">layer 1 — functional</text>
               <text x="170" y="265" text-anchor="middle" font-size="9" fill="#5b6472">20 bound SVA properties · 10⁶-word soak</text>
@@ -109,7 +109,7 @@
               <text x="170" y="317" text-anchor="middle" font-size="8.5" font-weight="600" fill="#ffffff">deep-dive ↗</text>
             </a>
 
-            <a href="cdc-verification.html#implementation" style="cursor:pointer">
+            <a href="cdc-implementation.html" style="cursor:pointer">
               <rect x="320" y="228" width="260" height="106" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
               <text x="450" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">layer 2 — implementation</text>
               <text x="450" y="265" text-anchor="middle" font-size="9" fill="#5b6472">report_cdc 0 Critical · explicit CDC constraints</text>
@@ -119,7 +119,7 @@
               <text x="450" y="317" text-anchor="middle" font-size="8.5" font-weight="600" fill="#ffffff">deep-dive ↗</text>
             </a>
 
-            <a href="cdc-verification.html#metastability" style="cursor:pointer">
+            <a href="cdc-metastability.html" style="cursor:pointer">
               <rect x="600" y="228" width="260" height="106" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
               <text x="730" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">residue — metastability</text>
               <text x="730" y="263" text-anchor="middle" font-size="9" fill="#5b6472">unprovable in either layer</text>
@@ -131,7 +131,7 @@
           </g>
         </svg>
       </div>
-      <p class="diagram-caption">The crossing in one picture: two free-running clocks whose edges never agree, the FIFO straddling the boundary, and the three-way split of the proof — functional (SVA/soak) and implementation (report_cdc/constraints) each cover what the other cannot see, while the metastability that neither can prove is bounded by the 2FF synchronizers and stated as such. Each proof box opens the matching section of the <a href="cdc-verification.html">verification deep-dive page</a>.</p>
+      <p class="diagram-caption">The crossing in one picture: two free-running clocks whose edges never agree, the FIFO straddling the boundary, and the three-way split of the proof — functional (SVA/soak) and implementation (report_cdc/constraints) each cover what the other cannot see, while the metastability that neither can prove is bounded by the 2FF synchronizers and stated as such. Each proof box opens its own deep-dive page.</p>
     </section>
 
     <section class="detail-section">
@@ -169,62 +169,61 @@
         </li>
       </ul>
       <div class="diagram-card">
-        <svg viewBox="0 0 900 450" role="img" aria-labelledby="cdc-page-diagram-title">
+        <svg viewBox="0 0 900 436" role="img" aria-labelledby="cdc-page-diagram-title">
           <title id="cdc-page-diagram-title">Dual-clock async FIFO with signal names: write pointer and full/drop logic in the radio domain, gray-pointer 2FF crossings, dual-clock RAM, prefetch and FWFT output in the read domain, and the status crossing strip</title>
           <defs><marker id="cdcx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
           <g font-family="IBM Plex Sans, sans-serif">
-            <line x1="450" y1="34" x2="450" y2="330" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="6 4" />
+            <line x1="450" y1="34" x2="450" y2="300" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="6 4" />
             <text x="442" y="28" text-anchor="end" font-size="10" font-weight="600" fill="#5b6472">write domain · l_clk 122.88 MHz</text>
             <text x="458" y="28" font-size="10" font-weight="600" fill="#5b6472">read domain · aclk 100 MHz</text>
 
-            <text x="10" y="76" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tdata[63:0]·tlast</text>
-            <text x="10" y="88" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tvalid</text>
-            <text x="10" y="100" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tready →</text>
-            <line x1="10" y1="112" x2="38" y2="112" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
-            <rect x="40" y="82" width="170" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="125" y="107" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">write pointer</text>
-            <text x="125" y="123" text-anchor="middle" font-size="9" fill="#5b6472">wr_bin · wr_gray (+1 MSB)</text>
-            <rect x="40" y="180" width="170" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="125" y="205" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">full / drop logic</text>
-            <text x="125" y="221" text-anchor="middle" font-size="9" fill="#5b6472">wr_occ = wr_bin − rd_bin_wr</text>
-            <text x="125" y="256" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">overflow · overflow_sticky · drop_count[15:0]</text>
+            <text x="10" y="50" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tdata[63:0] · tvalid · tlast</text>
+            <text x="10" y="62" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tready →</text>
+            <line x1="10" y1="100" x2="38" y2="100" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
+            <rect x="40" y="70" width="150" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="115" y="95" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">write pointer</text>
+            <text x="115" y="111" text-anchor="middle" font-size="9" fill="#5b6472">wr_bin · wr_gray (+1 MSB)</text>
+            <rect x="40" y="190" width="150" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="115" y="215" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">full / drop logic</text>
+            <text x="115" y="231" text-anchor="middle" font-size="9" fill="#5b6472">wr_occ = wr_bin − rd_bin_wr</text>
+            <text x="40" y="270" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">overflow · overflow_sticky · drop_count[15:0]</text>
 
-            <rect x="360" y="64" width="180" height="64" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <rect x="370" y="64" width="160" height="64" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
             <text x="450" y="90" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">dual-clock RAM</text>
             <text x="450" y="106" text-anchor="middle" font-size="9" fill="#5b6472">1×RAMB18 (block) · registered read</text>
-            <line x1="210" y1="100" x2="358" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
-            <text x="284" y="82" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">waddr = wr_bin[8:0] · wr_en = tvalid ∧ ¬full</text>
-            <line x1="540" y1="90" x2="658" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
-            <text x="599" y="82" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">rd_data[64:0]</text>
+            <line x1="190" y1="100" x2="368" y2="100" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
+            <text x="280" y="80" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">waddr = wr_bin[8:0]</text>
+            <text x="280" y="92" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">wr_en = tvalid ∧ ¬full</text>
+            <line x1="530" y1="90" x2="708" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
+            <text x="619" y="82" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">rd_data[64:0]</text>
 
-            <rect x="375" y="196" width="150" height="56" rx="6" fill="#c3d0ea" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="450" y="219" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">2FF sync ×2</text>
-            <text x="450" y="235" text-anchor="middle" font-size="9" fill="#5b6472">ASYNC_REG · gray buses</text>
-            <path d="M125,142 V166 H330 V210 H373" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
-            <text x="258" y="160" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">wr_gray[9:0]</text>
-            <path d="M525,210 H600 V130 H658 V96" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
-            <text x="566" y="202" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">wr_gray_rd2</text>
-            <text x="604" y="140" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">→ ram_empty · ram_occ</text>
-            <path d="M658,226 H527" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
-            <text x="592" y="240" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">← rd_gray[9:0]</text>
-            <path d="M373,226 H300 V206 H212" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
-            <text x="300" y="246" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">rd_gray_wr2</text>
+            <rect x="375" y="200" width="150" height="56" rx="6" fill="#c3d0ea" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="450" y="223" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">2FF sync ×2</text>
+            <text x="450" y="239" text-anchor="middle" font-size="9" fill="#5b6472">ASYNC_REG · gray buses</text>
+            <path d="M115,130 V160 H340 V214 H373" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
+            <text x="227" y="154" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">wr_gray[9:0]</text>
+            <path d="M525,214 H620 V110 H708" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
+            <text x="572" y="206" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">wr_gray_rd2</text>
+            <text x="664" y="102" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">ram_empty · ram_occ</text>
+            <path d="M708,242 H527" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
+            <text x="617" y="256" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">← rd_gray[9:0]</text>
+            <path d="M373,242 H250 V220 H192" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
+            <text x="311" y="236" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">rd_gray_wr2</text>
 
-            <rect x="660" y="64" width="200" height="64" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="760" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">prefetch stage</text>
-            <text x="760" y="101" text-anchor="middle" font-size="9" fill="#5b6472">2-slot buffer · (occ, inflight) FSM</text>
-            <text x="760" y="114" text-anchor="middle" font-size="9" fill="#5b6472">head bypass on pop + arrive</text>
-            <rect x="660" y="196" width="200" height="56" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="760" y="228" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">FWFT AXI-Stream out</text>
-            <line x1="760" y1="128" x2="760" y2="194" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
-            <text x="766" y="164" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">head / bypass</text>
-            <line x1="860" y1="224" x2="894" y2="224" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
-            <text x="892" y="204" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_axis_tdata[63:0]·tlast</text>
-            <text x="892" y="216" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_axis_tvalid →</text>
-            <text x="892" y="240" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">← m_axis_tready</text>
+            <rect x="710" y="64" width="170" height="64" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="795" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">prefetch stage</text>
+            <text x="795" y="101" text-anchor="middle" font-size="9" fill="#5b6472">2-slot buffer · (occ, inflight) FSM</text>
+            <text x="795" y="114" text-anchor="middle" font-size="9" fill="#5b6472">head bypass on pop + arrive</text>
+            <rect x="710" y="200" width="170" height="56" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="795" y="232" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">FWFT AXI-Stream out</text>
+            <line x1="795" y1="128" x2="795" y2="198" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
+            <text x="803" y="166" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">head / bypass</text>
+            <line x1="880" y1="228" x2="894" y2="228" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdcx)" />
+            <text x="892" y="272" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_axis_tdata[63:0] · tvalid · tlast →</text>
+            <text x="892" y="284" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">← m_axis_tready</text>
 
-            <text x="40" y="290" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">wr-domain status: almost_full · wr_count[9:0]</text>
-            <text x="892" y="290" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">rd-domain status: almost_empty · rd_count[9:0]</text>
+            <text x="40" y="298" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">wr-domain status: almost_full · wr_count[9:0]</text>
+            <text x="892" y="298" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">rd-domain status: almost_empty · rd_count[9:0]</text>
 
             <rect x="40" y="310" width="820" height="106" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
             <text x="56" y="332" font-size="11" font-weight="600" fill="#1c2b4a">status crossing → aclk / AXI-Lite — never a raw multi-bit bus</text>
@@ -258,39 +257,38 @@
 
     <section class="detail-section">
       <h2><span class="step-num">3</span>Verification — two complementary layers</h2>
+      <ul>
+        <li><strong>Simulation layer</strong> — 20 SystemVerilog assertions bound into the design
+          <ul>
+            <li>properties: gray one-bit-change per increment · synced-pointer never-overtake · occupancy bounds · FWFT/AXI-Stream hold · reset and prefetch invariants · status-handshake rules</li>
+            <li>anti-vacuity: every property carries an antecedent counter — a property that never fires fails the gate</li>
+            <li>functional suite: 10 test classes × 7 clock-ratio cases — 126/126 over both RAM variants</li>
+            <li>soak: 1,000,000 words per ratio × 3 seeds × both variants</li>
+            <li>address-collision margin: measured ≥ 16.3 ns against a 2-read-period theoretical bound</li>
+            <li>mutation: 18 injected faults — all 17 genuine defects caught, the one safe-direction mutant correctly not flagged</li>
+          </ul>
+        </li>
+        <li><strong>Implementation layer</strong> — closed inside a two-clock out-of-context top (122.88↔100 and 61.44↔100 MHz)
+          <ul>
+            <li>constraints: per-crossing <code>set_max_delay -datapath_only</code> · <code>set_bus_skew</code> on the gray buses · <code>ASYNC_REG</code> on every synchronizer flop</li>
+            <li>committed evidence: <code>report_cdc</code> · <code>report_bus_skew</code> · <code>report_methodology</code></li>
+            <li>four negative-control runs — constraints removed · synchronizer removed · 1-FF synchronizer · binary pointer crossing — prove the reports actually detect broken CDC</li>
+          </ul>
+        </li>
+        <li><strong>Complementary, not redundant</strong>
+          <ul>
+            <li>a binary-pointer crossing (gray removed) passes <em>every</em> implementation report — timing MET, report_cdc sees "multi-bit, 2FF, ASYNC_REG" and cannot know the coding is wrong; only the gray-coding assertion and mutation suite catch it</li>
+            <li>a missing or single-flop synchronizer can slip through functional simulation windows — flagged Critical by report_cdc</li>
+            <li>each layer's miss is the other's detection, and both misses are recorded, not hidden</li>
+          </ul>
+        </li>
+      </ul>
       <p>
-        <strong>Simulation layer:</strong> 20 SystemVerilog assertions are bound into the design (gray
-        one-bit-change per increment, synced-pointer never-overtake, occupancy bounds, FWFT/AXI-Stream hold,
-        reset and prefetch invariants, status-handshake rules), each with an antecedent counter so a property
-        that never fires fails the gate — no vacuous passes. On top of that: a functional suite of 10 test
-        classes across 7 clock-ratio cases (126/126 passing over both RAM variants), a 1,000,000-word soak per
-        ratio × 3 seeds × both variants, a cross-domain address-collision margin check (measured ≥ 16.3 ns
-        against a 2-read-period theoretical bound), and 18-mutant fault injection in which all 17 genuine
-        defects are caught and the one safe-direction mutant is correctly not flagged.
-      </p>
-      <p>
-        <strong>Implementation layer:</strong> the FIFO is closed inside a two-clock out-of-context top
-        (122.88↔100 MHz and 61.44↔100 MHz) with per-crossing <code>set_max_delay -datapath_only</code>,
-        <code>set_bus_skew</code> on the gray buses, and <code>ASYNC_REG</code> on every synchronizer flop;
-        <code>report_cdc</code>, <code>report_bus_skew</code> and <code>report_methodology</code> are part of
-        the committed evidence, together with four negative-control runs (constraints removed, synchronizer
-        removed, 1-FF synchronizer, binary pointer crossing) that prove the reports actually detect broken CDC.
-      </p>
-      <p>
-        The two layers are complementary, not redundant. A deliberately injected
-        <em>binary-pointer crossing</em> — gray coding removed — passes <em>every</em> implementation report:
-        timing is met, report_cdc still sees "multi-bit, 2FF, ASYNC_REG" and cannot know the coding is wrong,
-        bus-skew and methodology stay clean. Only the simulation layer's gray-coding assertion and mutation
-        suite catch it. Conversely, a missing or single-flop synchronizer can slip through functional
-        simulation windows but is flagged Critical by report_cdc. Shipping both layers, with the misses of
-        each honestly recorded, is the point of this block.
-      </p>
-      <p>
-        Every technique above is unpacked on the
-        <a href="cdc-verification.html">verification deep-dive page</a> — the full property set with its
-        anti-vacuity covers, the 18-row mutation table, the four negative-control builds, and the MTBF
-        arithmetic behind the metastability bound. The three proof boxes in the §1 diagram link straight to
-        the matching sections.
+        Every technique above has its own deep-dive page, one per proof box of the §1 diagram:
+        <a href="cdc-functional.html">layer 1 — the full property set, anti-vacuity covers and the 18-row
+        mutation table</a>, <a href="cdc-implementation.html">layer 2 — the constraint rationale and the
+        four negative-control builds</a>, and <a href="cdc-metastability.html">the residue — the MTBF
+        arithmetic behind the metastability bound</a>.
       </p>
     </section>
 
