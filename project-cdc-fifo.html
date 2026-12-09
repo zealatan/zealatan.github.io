@@ -67,54 +67,55 @@
         ignored.
       </p>
       <div class="diagram-card">
-        <svg viewBox="0 0 900 390" role="img" aria-label="The CDC problem: two unrelated clock domains with drifting edges meet at the async FIFO; functional and implementation verification each prove only one layer, and the metastability residue is bounded and stated">
-          <defs><marker id="cdc1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
+        <svg viewBox="0 0 900 336" role="img" aria-label="The CDC problem: two unrelated clock domains with drifting edges meet at the async FIFO; the hazard splits into functional and implementation proofs plus a bounded metastability residue">
+          <defs><marker id="cdc1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker><marker id="cdc1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa3b2" /></marker></defs>
           <g font-family="IBM Plex Sans, sans-serif">
-            <line x1="450" y1="34" x2="450" y2="244" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="6 4" />
             <text x="450" y="26" text-anchor="middle" font-size="10" font-weight="600" fill="#5b6472">unrelated clocks — no common phase, edges drift</text>
+            <line x1="450" y1="34" x2="450" y2="60" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="6 4" />
 
-            <rect x="40" y="40" width="330" height="204" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
-            <text x="52" y="58" font-size="10" font-weight="600" fill="#5b6472">write domain — l_clk (radio interface)</text>
-            <polyline points="60,88 68,88 68,68 81,68 81,88 94,88 94,68 107,68 107,88 120,88 120,68 133,68 133,88 146,88 146,68 159,68 159,88 172,88 172,68 185,68 185,88 198,88 198,68 211,68 211,88 224,88 224,68 237,68 237,88 250,88 250,68 263,68 263,88 276,88 276,68 289,68 289,88 302,88 302,68 315,68 315,88 328,88 328,68 340,68" fill="none" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="60" y="106" font-size="9" fill="#5b6472">122.88 MHz (30.72 MSPS 2R2T) · 61.44 MHz (1R1T)</text>
+            <rect x="40" y="40" width="270" height="108" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
+            <text x="52" y="60" font-size="10" font-weight="600" fill="#5b6472">write domain — l_clk (radio interface)</text>
+            <polyline points="58,100 67,100 67,80 76,80 76,100 85,100 85,80 94,80 94,100 103,100 103,80 112,80 112,100 121,100 121,80 130,80 130,100 139,100 139,80 148,80 148,100 157,100 157,80 166,80 166,100 175,100 175,80 184,80 184,100 193,100 193,80 202,80 202,100 211,100 211,80 220,80 220,100 229,100 229,80 238,80 238,100 247,100 247,80 256,80 256,100 265,100 265,80 274,80 274,100 283,100 283,80 292,80 292,100" fill="none" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="58" y="122" font-size="9" fill="#5b6472">122.88 MHz (30.72 MSPS 2R2T) · 61.44 MHz (1R1T)</text>
 
-            <rect x="530" y="40" width="330" height="204" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
-            <text x="542" y="58" font-size="10" font-weight="600" fill="#5b6472">read domain — clk 100 MHz (sync chain)</text>
-            <polyline points="560,88 581,88 581,68 598,68 598,88 615,88 615,68 632,68 632,88 649,88 649,68 666,68 666,88 683,88 683,68 700,68 700,88 717,88 717,68 734,68 734,88 751,88 751,68 768,68 768,88 785,88 785,68 802,68 802,88 819,88 819,68 836,68 836,88 840,88" fill="none" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="560" y="106" font-size="9" fill="#5b6472">timing-closed synchronization chain</text>
+            <rect x="590" y="40" width="270" height="108" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
+            <text x="602" y="60" font-size="10" font-weight="600" fill="#5b6472">read domain — clk 100 MHz (sync chain)</text>
+            <polyline points="598,100 611,100 611,80 624,80 624,100 637,100 637,80 650,80 650,100 663,100 663,80 676,80 676,100 689,100 689,80 702,80 702,100 715,100 715,80 728,80 728,100 741,100 741,80 754,80 754,100 767,100 767,80 780,80 780,100 793,100 793,80 806,80 806,100 819,100 819,80 832,80 832,100" fill="none" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="598" y="122" font-size="9" fill="#5b6472">timing-closed synchronization chain</text>
 
-            <rect x="370" y="130" width="160" height="70" rx="6" fill="#c3d0ea" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="450" y="158" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">async FIFO</text>
-            <text x="450" y="174" text-anchor="middle" font-size="9" fill="#5b6472">gray ptrs · 2FF sync · FWFT</text>
-            <line x1="310" y1="165" x2="368" y2="165" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdc1)" />
-            <text x="338" y="157" text-anchor="middle" font-size="8.5" fill="#2c3e63" font-family="ui-monospace, Menlo, monospace">wr samples</text>
-            <line x1="530" y1="165" x2="588" y2="165" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdc1)" />
-            <text x="560" y="157" text-anchor="middle" font-size="8.5" fill="#2c3e63" font-family="ui-monospace, Menlo, monospace">rd samples</text>
+            <rect x="375" y="64" width="150" height="60" rx="6" fill="#c3d0ea" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="450" y="89" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">async FIFO</text>
+            <text x="450" y="106" text-anchor="middle" font-size="9" fill="#5b6472">gray ptrs · 2FF sync · FWFT</text>
+            <line x1="312" y1="94" x2="373" y2="94" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdc1)" />
+            <text x="342" y="86" text-anchor="middle" font-size="8.5" fill="#2c3e63" font-family="ui-monospace, Menlo, monospace">wr samples</text>
+            <line x1="527" y1="94" x2="588" y2="94" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#cdc1)" />
+            <text x="558" y="86" text-anchor="middle" font-size="8.5" fill="#2c3e63" font-family="ui-monospace, Menlo, monospace">rd samples</text>
 
-            <text x="60" y="226" font-size="9" fill="#2c3e63">the hazard: a signal launched on one clock is captured near the other clock's edge —</text>
-            <text x="60" y="238" font-size="9" fill="#2c3e63">setup/hold cannot be guaranteed by design, only managed</text>
+            <line x1="450" y1="126" x2="450" y2="158" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cdc1g)" />
+            <text x="450" y="174" text-anchor="middle" font-size="9" fill="#2c3e63">the hazard: a signal launched on one clock is captured near the other clock&#x27;s edge —</text>
+            <text x="450" y="188" text-anchor="middle" font-size="9" fill="#2c3e63">setup/hold cannot be guaranteed by design, only managed</text>
 
-            <rect x="40" y="272" width="255" height="92" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="167" y="292" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">layer 1 — functional</text>
-            <text x="167" y="309" text-anchor="middle" font-size="9" fill="#5b6472">20 bound SVA properties · 10⁶-word soak</text>
-            <text x="167" y="323" text-anchor="middle" font-size="9" fill="#5b6472">proves: no loss · no duplication · order kept</text>
-            <text x="167" y="340" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">blind to: real silicon timing</text>
+            <line x1="430" y1="198" x2="176" y2="224" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cdc1g)" />
+            <line x1="450" y1="198" x2="450" y2="224" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cdc1g)" />
+            <line x1="470" y1="198" x2="724" y2="224" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cdc1g)" />
 
-            <rect x="325" y="272" width="255" height="92" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="452" y="292" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">layer 2 — implementation</text>
-            <text x="452" y="309" text-anchor="middle" font-size="9" fill="#5b6472">report_cdc 0 Critical · explicit CDC constraints</text>
-            <text x="452" y="323" text-anchor="middle" font-size="9" fill="#5b6472">proves: every crossing physically safe</text>
-            <text x="452" y="340" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">blind to: protocol correctness</text>
+            <rect x="40" y="228" width="260" height="92" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="170" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">layer 1 — functional</text>
+            <text x="170" y="265" text-anchor="middle" font-size="9" fill="#5b6472">20 bound SVA properties · 10⁶-word soak</text>
+            <text x="170" y="279" text-anchor="middle" font-size="9" fill="#5b6472">proves: no loss · no duplication · order kept</text>
+            <text x="170" y="296" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">blind to: real silicon timing</text>
 
-            <rect x="610" y="272" width="250" height="92" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="735" y="292" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">residue — metastability</text>
-            <text x="735" y="309" text-anchor="middle" font-size="9" fill="#5b6472">unprovable in either layer</text>
-            <polyline points="640,345 668,345 674,322 680,338 686,325 692,334 698,328 706,330 716,330 830,330" fill="none" stroke="#2c3e63" stroke-width="1.2" />
-            <text x="735" y="358" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">bounded by 2FF MTBF — stated, not ignored</text>
+            <rect x="320" y="228" width="260" height="92" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="450" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">layer 2 — implementation</text>
+            <text x="450" y="265" text-anchor="middle" font-size="9" fill="#5b6472">report_cdc 0 Critical · explicit CDC constraints</text>
+            <text x="450" y="279" text-anchor="middle" font-size="9" fill="#5b6472">proves: every crossing physically safe</text>
+            <text x="450" y="296" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">blind to: protocol correctness</text>
 
-            <line x1="430" y1="200" x2="180" y2="270" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cdc1)" />
-            <line x1="450" y1="200" x2="450" y2="270" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cdc1)" />
-            <line x1="470" y1="200" x2="720" y2="270" stroke="#9aa3b2" stroke-width="1" marker-end="url(#cdc1)" />
+            <rect x="600" y="228" width="260" height="92" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="730" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">residue — metastability</text>
+            <text x="730" y="265" text-anchor="middle" font-size="9" fill="#5b6472">unprovable in either layer</text>
+            <polyline points="640,301 668,301 674,278 680,294 686,281 692,290 698,284 706,286 716,286 822,286" fill="none" stroke="#2c3e63" stroke-width="1.2" />
+            <text x="730" y="314" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">bounded by 2FF MTBF — stated, not ignored</text>
           </g>
         </svg>
       </div>
