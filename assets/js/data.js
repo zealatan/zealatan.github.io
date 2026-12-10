@@ -116,6 +116,7 @@ export const sections = [
           { label: "Open E2E Simulator →", href: "ofdm-e2e/index.html" },
           { label: "Open Live Dashboard →", href: "ofdm-sim/index.html" },
           { label: "Open NTN NR UL E2E →", href: "nr-ul-e2e/index.html" },
+          { label: "NR UL math & block diagram →", href: "nr-ul-e2e/theory.html" },
         ],
       },
     ],
