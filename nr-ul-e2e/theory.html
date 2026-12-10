@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTN NR UL E2E — Math Reference</title>
+<meta name="description" content="The equations implemented by the NTN NR uplink E2E simulator: Zadoff–Chu PRACH, NTN TDL channels, frequency-domain correlation detection, DFT-s-OFDM PUSCH — each block maps equation to source file and dashboard view.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+<style>
+  :root { --bg:#0e1117; --panel:#161b22; --fg:#e6edf3; --mut:#8b949e;
+          --acc:#2f81f7; --grid:#30363d; --warn:#f0883e; --ok:#3fb950; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:rgba(14,17,23,0.95);
+           border-bottom:1px solid var(--grid); padding:10px 18px;
+           display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; }
+  header .sub { font-size:12px; color:var(--mut); }
+  header a.btn { margin-left:auto; background:var(--acc); color:#fff; text-decoration:none;
+                 border-radius:7px; padding:5px 12px; font-size:13px; }
+  main { max-width:980px; margin:0 auto; padding:22px 18px 80px; }
+  h2 { font-size:19px; border-bottom:1px solid var(--grid); padding-bottom:6px; margin:46px 0 10px; }
+  h2 small { font-size:12px; color:var(--mut); font-weight:400; margin-left:8px; }
+  section.block { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
+                  padding:14px 18px; margin:14px 0; }
+  section.block h3 { font-size:15px; margin:0 0 6px; }
+  .eq { overflow-x:auto; padding:4px 0; }
+  .map { font-size:12.5px; color:var(--mut); border-top:1px dashed var(--grid);
+         margin-top:10px; padding-top:8px; }
+  .map b { color:var(--fg); } .map .ui { color:var(--warn); }
+  .map code, p code { background:#0b0f14; border:1px solid var(--grid); border-radius:5px;
+              padding:1px 6px; font-size:11.5px; color:#79c0ff; }
+  p { font-size:14px; }
+  table { border-collapse:collapse; font-size:13px; margin:8px 0; width:100%; }
+  th,td { border:1px solid var(--grid); padding:5px 10px; text-align:center; }
+  th { background:#0b0f14; color:var(--mut); font-weight:600; }
+  td:first-child { text-align:left; }
+  .note { font-size:12.5px; color:var(--mut); }
+  /* block diagram */
+  .bd { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .bd .b { background:#0b0f14; border:1px solid var(--grid); border-radius:8px;
+           padding:6px 10px; font-size:12px; text-align:center; }
+  .bd .b small { display:block; color:var(--mut); font-size:10.5px; }
+  .bd .a { color:var(--mut); font-size:14px; }
+  .bd .b.ch { border-color:var(--warn); }
+  .bd .b.rx { border-color:var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <h1>NTN NR UL E2E — Math Reference</h1>
+  <span class="sub">equations as IMPLEMENTED — each block names its source file and the
+    dashboard view that shows its output</span>
+  <a class="btn" href="index.html">▶ Open the simulator</a>
+</header>
+<main>
+
+<p>Every frame on the <a href="index.html" style="color:var(--acc)">dashboard</a> is one
+complete complex-IQ run of the chains below. Nothing is mocked: the PDP you see is the IFFT
+of the actual despread bins of the actual noisy samples.</p>
+
+<h2>Block diagram</h2>
+<section class="block">
+<h3>PRACH — random access (TS 38.211 §6.3.3, format 0)</h3>
+<div class="bd">
+  <span class="b">preamble #0–63<small>→ (u, v) map</small></span><span class="a">→</span>
+  <span class="b">ZC x<sub>u,v</sub><small>839 chips</small></span><span class="a">→</span>
+  <span class="b">839-DFT<small>subcarrier map</small></span><span class="a">→</span>
+  <span class="b">IFFT 2048 + CP<small>Δf 1.25 kHz</small></span><span class="a">→</span>
+  <span class="b ch">NTN channel<small>delay · CFO · TDL · AWGN</small></span><span class="a">→</span>
+  <span class="b rx">FFT window<small>839 bins</small></span><span class="a">→</span>
+  <span class="b rx">× conj S<sub>u</sub><small>per root</small></span><span class="a">→</span>
+  <span class="b rx">IFFT → PDP<small>zone search</small></span><span class="a">→</span>
+  <span class="b rx">γ test<small>preamble + TA</small></span>
+</div>
+<h3>PUSCH — data (TS 38.211 §6.3.1, DFT-s-OFDM)</h3>
+<div class="bd">
+  <span class="b">bits<small>per symbol</small></span><span class="a">→</span>
+  <span class="b">QAM<small>QPSK/16/64</small></span><span class="a">→</span>
+  <span class="b">M-DFT<small>transform precoding</small></span><span class="a">→</span>
+  <span class="b">RE map + DMRS<small>comb-2, sym 2 &amp; 11</small></span><span class="a">→</span>
+  <span class="b">IFFT 1024 + CP<small>SCS 15 kHz</small></span><span class="a">→</span>
+  <span class="b ch">NTN channel<small>residual τ · CFO · TDL</small></span><span class="a">→</span>
+  <span class="b rx">FFT<small>allocation bins</small></span><span class="a">→</span>
+  <span class="b rx">LS CE + CPE<small>DMRS</small></span><span class="a">→</span>
+  <span class="b rx">ZF/MMSE<small>per bin</small></span><span class="a">→</span>
+  <span class="b rx">M-IDFT → demap<small>BER / EVM</small></span>
+</div>
+</section>
+
+<h2>1 · Zadoff–Chu preamble <small>TS 38.211 §6.3.3.1</small></h2>
+<section class="block">
+<h3>Root sequence and cyclic shift</h3>
+<div class="eq">$$x_u(n) = e^{-j\pi u n(n+1)/L_{RA}},\qquad
+x_{u,v}(n) = x_u\big((n + C_v)\bmod L_{RA}\big),\qquad C_v = v\,N_{CS}$$</div>
+<p>\(L_{RA}=839\). ZC sequences have unit magnitude (constant envelope) and ideal cyclic
+autocorrelation: shifts of one root are orthogonal, which is what makes the zone search work.
+Preamble index 0–63 exhausts the \( \lfloor L_{RA}/N_{CS}\rfloor \) shifts of each root before
+moving to the next root.</p>
+<div class="map">implemented in <code>js/phy/prach.js</code> (<b>zcSequence, zcShifted,
+preambleMap</b>) — shown in <span class="ui">ZC sequence</span> and
+<span class="ui">FD mapping</span> tabs</div>
+</section>
+<section class="block">
+<h3>OFDM modulation at a decimated rate</h3>
+<div class="eq">$$s(t)=\sum_{k=0}^{L_{RA}-1} X_u[k]\,e^{\,j2\pi (k+k_0)\,\Delta f_{RA} t},
+\qquad \Delta f_{RA}=1.25\text{ kHz}$$</div>
+<p>The spec grid is 24576-IFFT at 30.72 Msps; the simulator runs the identical physics at
+\(f_s = 2.56\) Msps (÷12): NFFT 2048, CP 264 samples. All <em>times</em> are unchanged —
+sequence 800 µs, CP 103.1 µs, so the supported round-trip delay and the lag→µs axis are
+spec-true.</p>
+<div class="map"><code>js/phy/prach.js</code> (<b>prachModulate</b>) — <span class="ui">TX IQ /
+TX spectrum</span></div>
+</section>
+
+<h2>2 · NTN channel <small>TR 38.811 §6.9.2</small></h2>
+<section class="block">
+<h3>Tapped delay line, delay and Doppler</h3>
+<div class="eq">$$y(t)=\Big[\sum_i a_i\, x(t-\tau_p-\tau_i)\Big] e^{\,j2\pi f_{\rm cfo} t} + w(t),
+\qquad a_1 \sim \text{Rice}(K),\ a_{i>1}\sim\mathcal{CN}$$</div>
+<table>
+<tr><th>profile</th><th>normalized delays × DS</th><th>powers (dB)</th><th>fading</th></tr>
+<tr><td>NTN-TDL-A</td><td>0, 1.0716, 2.5293</td><td>0, −4.675, −6.482</td><td>NLOS (Rayleigh)</td></tr>
+<tr><td>NTN-TDL-C</td><td>0, 14.8124</td><td>−0.394, −10.618</td><td>LOS, K₁ = 10.224 dB</td></tr>
+<tr><td>NTN-TDL-D</td><td>0, 0.5596, 7.3340</td><td>−0.284, −11.991, −9.887</td><td>LOS, K₁ = 11.707 dB</td></tr>
+</table>
+<p>Fractional tap delays and the propagation delay are realized with a Hamming-windowed
+truncated-sinc FIR, so sub-sample timing is exact and the receiver's parabolic TA refinement
+has something real to estimate.</p>
+<div class="map"><code>js/channel/ntn.js</code> (<b>realizeChannel, applyChannel</b>) —
+<span class="ui">RX IQ / RX spectrum</span></div>
+</section>
+<section class="block">
+<h3>Noise and the SNR definition</h3>
+<div class="eq">$$\sigma^2 = \frac{N_{\rm FFT}}{N_{\rm act}}\,10^{-\mathrm{SNR}/10}
+\quad\Longrightarrow\quad \frac{E_s}{N_0}\Big|_{\rm subcarrier} = \mathrm{SNR}$$</div>
+<p>TX time samples are normalized to unit power; with \(N_{\rm act}\) active bins the per-bin
+SNR after the receiver FFT then equals the slider value (839 bins for PRACH, \(12\,N_{RB}\)
+for PUSCH).</p>
+<div class="map"><code>js/channel/ntn.js</code> (<b>ntnChannel</b>) — <span class="ui">SNR
+slider</span></div>
+</section>
+
+<h2>3 · gNB PRACH receiver</h2>
+<section class="block">
+<h3>Frequency-domain correlation and the PDP</h3>
+<div class="eq">$$Z[k]=Y[k]\,S_u^*[k],\qquad c[n]=\mathrm{IFFT}_{2048}\{Z\},\qquad
+\mathrm{PDP}[n]=|c[n]|^2$$</div>
+<p>A preamble with shift \(C_v\) and delay \(\tau\) peaks at lag</p>
+<div class="eq">$$n_0=\Big(N_{\rm FFT}-C_v\tfrac{N_{\rm FFT}}{L_{RA}}\Big)+\tau f_s
+\pmod{N_{\rm FFT}}$$</div>
+<p>(the TX shift is a cyclic <em>advance</em>, hence the minus sign — getting this origin wrong
+mislabels every zone, which is exactly the bug the node test caught). Zones of width
+\(N_{CS}\,N_{\rm FFT}/L_{RA}\) map lag → preamble \(v\); the offset inside the zone is the
+timing advance. \(N_{CS}\) therefore sets the maximum cell delay: the delay slider is clamped
+to 0.9 × zone.</p>
+<div class="map"><code>js/receiver/prach_rx.js</code> (<b>pdpForRoot, detect</b>) —
+<span class="ui">Correlator PDP</span> tab (zones dashed, truth green, detection red)</div>
+</section>
+<section class="block">
+<h3>Detection threshold</h3>
+<div class="eq">$$\text{detect iff } \max_{n\in\text{zone}} \mathrm{PDP}[n] > \gamma\cdot
+\hat\sigma^2_{\rm floor},\qquad \hat\sigma^2_{\rm floor}=1.344\cdot
+\overline{\mathrm{PDP}}_{\,\text{lower }90\%}$$</div>
+<p>The floor is estimated from the lower 90 % of the lags and corrected back to the full
+exponential mean (for Exp(1), \(\mathbb{E}[X\,|\,X&lt;q_{90}]\cdot 0.9/0.744^{-1}\) ⇒ factor
+1.344), so γ is calibrated against the true noise level even when strong peaks are present.
+Node check: 0 false alarms in 50 noise-only bursts at γ = 12 dB across an 8-root search.</p>
+<div class="map"><code>js/receiver/prach_rx.js</code> (<b>noiseFloor</b>) —
+<span class="ui">γ slider · MC miss/FA</span></div>
+</section>
+
+<h2>4 · CFO false-peak walk <small>reference reproduction</small></h2>
+<section class="block">
+<h3>Eq. (45) of Alarcón-Martín et al. (arXiv:2512.03096)</h3>
+<div class="eq">$$d=\begin{cases} d_u & 0\le d_u &lt; L_{RA}/2\\ L_{RA}-d_u & d_u \ge L_{RA}/2
+\end{cases},\qquad (u\,d_u)\bmod L_{RA}=1$$</div>
+<p>A CFO of \(\varepsilon\) subcarriers makes the correlation peak of a ZC root walk: images
+appear at lags \(n_0 + b\,d\,N_{\rm FFT}/L_{RA}\), \(b\in\mathbb{Z}\), with amplitudes
+\(\mathrm{sinc}(\varepsilon-b)\). The <span class="ui">CFO walk (ref)</span> tab reproduces
+this noise-free: with \(\varepsilon=0.3\) and \(u=129\) (\(d_u=d=13\)) the measured images sit
+at \(b=\pm1\) with −7.8 dB and −12.7 dB relative to the main peak — the theoretical
+\(20\log_{10}|\mathrm{sinc}(0.3\mp1)/\mathrm{sinc}(0.3)|\) = −7.4 dB and −12.7 dB.
+(The reference's Fig. 3 uses format C0, \(\ell=139\), \(u_0=51\); the phenomenon and the
+equation are identical — shown here on the format-0 grid.)</p>
+<div class="map"><code>js/app.js</code> (<b>drawRepro</b>) — <span class="ui">ε slider ·
+CFO walk (ref)</span> tab, markers at b = −3…3</div>
+</section>
+
+<h2>5 · PUSCH — DFT-s-OFDM <small>TS 38.211 §6.3.1</small></h2>
+<section class="block">
+<h3>Transform precoding and DMRS</h3>
+<div class="eq">$$X[k]=\frac{1}{\sqrt{M}}\sum_{n=0}^{M-1} d[n]\,e^{-j2\pi kn/M},\qquad
+M=12\,N_{RB}$$</div>
+<p>The M-point DFT before the subcarrier map gives the single-carrier PAPR behaviour of NR
+uplink (toggle it off for CP-OFDM). DMRS occupies symbols 2 and 11 with a comb-2 (type-1-like)
+known QPSK sequence on even subcarriers, boosted by \(\sqrt2\).</p>
+<div class="map"><code>js/phy/pusch.js</code> (<b>puschTransmit, dftM, dmrsSeq</b>) —
+<span class="ui">TX const / TX IQ</span></div>
+</section>
+<section class="block">
+<h3>Channel estimation, CPE tracking, equalization</h3>
+<div class="eq">$$\hat H_{LS}[2i]=\frac{Y[2i]}{P[2i]},\qquad
+\Delta\hat\phi=\frac{\arg\sum_k \hat H_{11}[k]\hat H_{2}^*[k]}{9},\qquad
+\hat d[k]=\frac{\hat H^*[k]\,Y[k]}{|\hat H[k]|^2+\sigma^2_{\rm bin}}$$</div>
+<p>LS on the comb, linear interpolation to odd bins, and the phase slope between the two DMRS
+symbols tracks residual CFO as a common phase ramp (measured 10.27°/symbol for 400 Hz; theory
+\(360^\circ f T_{\rm sym} = 10.3^\circ\)). ZF is the same expression with
+\(\sigma^2_{\rm bin}=0\). After equalization the M-point IDFT undoes the precoding and the
+hard demapper counts bit errors against the transmitted bits.</p>
+<div class="map"><code>js/receiver/pusch_rx.js</code> (<b>lsEstimate, puschReceive</b>) —
+<span class="ui">|H| estimate · RX post-EQ · BER/EVM</span></div>
+</section>
+
+<h2>6 · Monte-Carlo definitions</h2>
+<section class="block">
+<h3>What the sweep counts</h3>
+<p><b>PRACH miss</b>: a transmitted preamble (random index, random delay within the zone,
+random CFO within the slider range, fresh fading) that is not detected, detected as the wrong
+index, or detected with |TA error| &gt; 1 µs. <b>False alarm</b>: any detection in a
+noise-only burst (same γ, all roots searched). <b>PUSCH BER</b>: bit errors over fresh
+channel + noise per slot until 60 errors or 240 kbit.</p>
+<div class="map"><code>js/experiments/mc_worker.js</code> — <span class="ui">MC miss/FA ·
+MC BER</span> tabs (runs in a Web Worker, UI stays live)</div>
+</section>
+
+<h2>References</h2>
+<section class="block">
+<p class="note">
+3GPP TS 38.211 — <em>NR; Physical channels and modulation</em> (§6.3.1 PUSCH, §6.3.3 PRACH).<br>
+3GPP TR 38.811 — <em>Study on NR to support non-terrestrial networks</em> (§6.9.2 NTN-TDL profiles).<br>
+A. Alarcón-Martín, M. C. Aguayo-Torres, F. J. Martín-Vega, G. Gómez,
+<em>CFO-Robust Detection for 5G PRACH under Fading Channels</em>, arXiv:2512.03096 —
+eq. (45) and the CFO false-peak geometry reproduced in §4 above.<br>
+This page documents only published, standard material; parameters not listed here are
+implementation choices of the demo.
+</p>
+</section>
+
+</main>
+</body>
+</html>
