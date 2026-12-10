@@ -521,6 +521,135 @@
     </section>
 
     <section class="detail-section">
+      <h2>Where the 839 lives — chips vs subcarriers vs samples</h2>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 400" role="img" aria-labelledby="nrul-839-title">
+          <title id="nrul-839-title">The number 839 through the PRACH transmit chain: 839 Zadoff–Chu chips become 839 DFT coefficients, which occupy 839 of 2048 frequency bins at 1.25 kilohertz with the rest zero, and a 2048-point IFFT then produces 2048 time samples plus a 264-sample cyclic prefix — so the subcarrier count equals the sequence length, while the transmitted sample count is the IFFT size.</title>
+          <defs>
+            <marker id="c839a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+            <marker id="c839o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#c05717" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <text x="60" y="46" font-size="11.5" font-weight="700" fill="#1c2b4a">① ZC sequence x&#8341;(n) — the thing TS 38.211 defines</text>
+            <rect x="296.1" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="305.7" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">0</text>
+            <rect x="316.6" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="326.2" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">1</text>
+            <rect x="337.1" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="346.6" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">2</text>
+            <rect x="357.6" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="367.1" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">3</text>
+            <rect x="378.1" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="387.6" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">4</text>
+            <rect x="398.5" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="408.1" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">5</text>
+            <rect x="419.0" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="428.6" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">6</text>
+            <rect x="439.5" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="449.1" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">7</text>
+            <rect x="460.0" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="469.5" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">8</text>
+            <rect x="480.5" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="490.0" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">9</text>
+            <rect x="501.0" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="510.5" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">10</text>
+            <rect x="521.5" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="531.0" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">11</text>
+            <rect x="541.9" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="551.5" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">12</text>
+            <rect x="562.4" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="572.0" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">13</text>
+            <rect x="582.9" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="592.4" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">…</text>
+            <rect x="603.4" y="58" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="612.9" y="74" text-anchor="middle" font-size="8.5" fill="#1c2b4a">838</text>
+            <text x="634" y="74" font-size="10" font-weight="600" fill="#1c2b4a">839 chips</text>
+            <line x1="460.0" y1="90" x2="460.0" y2="112" stroke="#1c2b4a" stroke-width="1.3" marker-end="url(#c839a)" />
+            <text x="472.0" y="97" font-size="9.5" fill="#c05717" font-weight="600">839-point DFT — length preserved: 839 in → 839 out</text>
+            <text x="60" y="128" font-size="11.5" font-weight="700" fill="#1c2b4a">② X&#8341;[k] — frequency-domain coefficients</text>
+            <rect x="296.1" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="305.7" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a">k</text>
+            <rect x="316.6" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="326.2" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <rect x="337.1" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="346.6" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <rect x="357.6" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="367.1" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <rect x="378.1" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="387.6" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <rect x="398.5" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="408.1" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <rect x="419.0" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="428.6" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <rect x="439.5" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="449.1" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <rect x="460.0" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="469.5" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <rect x="480.5" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="490.0" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <rect x="501.0" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="510.5" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <rect x="521.5" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="531.0" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <rect x="541.9" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="551.5" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <rect x="562.4" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="572.0" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <rect x="582.9" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="592.4" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a">…</text>
+            <rect x="603.4" y="140" width="19.0" height="24" rx="2" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="0.9" />
+            <text x="612.9" y="156" text-anchor="middle" font-size="8.5" fill="#1c2b4a"></text>
+            <text x="634" y="156" font-size="10" font-weight="600" fill="#1c2b4a">839 coefficients</text>
+            <line x1="460.0" y1="172" x2="460.0" y2="194" stroke="#1c2b4a" stroke-width="1.3" marker-end="url(#c839a)" />
+            <text x="472.0" y="179" font-size="9.5" fill="#c05717" font-weight="600">map: 1 coefficient ↔ 1 subcarrier — this is where</text>
+            <text x="472.0" y="191" font-size="9.5" fill="#c05717" font-weight="600">“839 subcarriers” comes from (not a new number)</text>
+            <line x1="296.1" y1="166" x2="296.1" y2="218" stroke="#9aa3b2" stroke-width="0.8" stroke-dasharray="3 3" />
+            <line x1="623.9" y1="166" x2="623.9" y2="218" stroke="#9aa3b2" stroke-width="0.8" stroke-dasharray="3 3" />
+            <text x="60" y="214" font-size="11.5" font-weight="700" fill="#1c2b4a">③ one OFDM-symbol spectrum — the simulator&#8217;s 2048-bin grid</text>
+            <rect x="60" y="222" width="800" height="34" fill="#ffffff" stroke="#9aa3b2" stroke-width="1" />
+            <rect x="296.1" y="222" width="327.7" height="34" fill="#dfe7f5" stroke="#2c3e63" stroke-width="1.2" />
+            <text x="460" y="237" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1c2b4a">839 occupied subcarriers × Δf 1.25 kHz ≈ 1.049 MHz</text>
+            <text x="460" y="250" text-anchor="middle" font-size="8.5" fill="#5b6472">one coefficient sits in each bin</text>
+            <text x="178" y="237" text-anchor="middle" font-size="8.5" fill="#5b6472">zeros (guard)</text>
+            <text x="742" y="237" text-anchor="middle" font-size="8.5" fill="#5b6472">zeros (guard)</text>
+            <text x="178" y="250" text-anchor="middle" font-size="8.5" fill="#5b6472">1209 empty bins in total →</text>
+            <text x="60" y="270" font-size="9" fill="#5b6472">2048 bins = 839 occupied + 1209 zero · bin spacing 1.25 kHz ⇒ grid spans 2048 × 1.25 kHz = 2.56 MHz</text>
+            <line x1="460.0" y1="278" x2="460.0" y2="300" stroke="#1c2b4a" stroke-width="1.3" marker-end="url(#c839a)" />
+            <text x="472.0" y="285" font-size="9.5" fill="#c05717" font-weight="600">2048-point IFFT — sample rate = 2048 × 1.25 kHz = 2.56 Msps</text>
+            <text x="472.0" y="297" font-size="9.5" fill="#c05717" font-weight="600">(sample count = IFFT size, NOT the 839)</text>
+            <text x="60" y="308" font-size="11.5" font-weight="700" fill="#1c2b4a">④ transmitted waveform — time samples</text>
+            <rect x="60" y="314" width="91.3" height="34" fill="#e7ecf6" stroke="#2c3e63" stroke-width="1.1" stroke-dasharray="4 3" />
+            <text x="106" y="329" text-anchor="middle" font-size="8.5" fill="#2c3e63">CP</text>
+            <text x="106" y="341" text-anchor="middle" font-size="8" fill="#2c3e63">264 samples</text>
+            <rect x="151.3" y="314" width="708.7" height="34" fill="#dfe7f5" stroke="#2c3e63" stroke-width="1.2" />
+            <text x="506" y="329" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1c2b4a">2048 samples — 800 µs of waveform</text>
+            <text x="506" y="342" text-anchor="middle" font-size="8.5" fill="#5b6472">every sample carries all 839 subcarriers summed together — no 1:1 sample↔chip mapping any more</text>
+            <path d="M 830 310 Q 460.0 288 120 310" fill="none" stroke="#c05717" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#c839o)" />
+            <text x="460" y="296" text-anchor="middle" font-size="8.5" fill="#c05717">CP = copy of the last 264 samples</text>
+            <text x="60" y="368" font-size="9" fill="#5b6472">spec full rate is the same picture ×12: 24576-point IFFT @ 30.72 Msps, CP 3168 samples — the 839 never changes, only the IFFT size and sample rate do.</text>
+            <text x="60" y="382" font-size="9" font-weight="600" fill="#2c3e63">this whole strip is the blue PRACH block of the resource grid above; the occupied 1.049 MHz is what gets rounded up to 6 PRB.</text>
+          </g>
+        </svg>
+      </div>
+      <p>
+        One number, three roles. The ZC sequence has <strong>839 chips</strong>; its 839-point DFT
+        has <strong>839 coefficients</strong> (a DFT preserves length); and each coefficient is
+        placed on its own bin, so the preamble occupies <strong>839 subcarriers</strong> — the
+        subcarrier count <em>is</em> the sequence length, by construction, not a coincidence. The
+        <strong>sample count is the one number that differs</strong>: after mapping, the whole
+        2048-bin grid (839 occupied + 1209 zeros) goes through one 2048-point IFFT, so the
+        transmitted symbol has 2048 samples (800&nbsp;µs at 2.56&nbsp;Msps) plus a 264-sample CP —
+        and each of those samples is a sum over all 839 subcarriers at once, so past the IFFT
+        there is no per-chip identity left in time. At spec full rate the same chain runs ×12
+        (24576-point IFFT, 30.72&nbsp;Msps) and the 839 still never changes.
+      </p>
+    </section>
+
+    <section class="detail-section">
       <h2><span class="step-num">1</span>Zadoff–Chu preamble — TS 38.211 §6.3.3.1</h2>
       <div class="eq">$$x_u(n) = e^{-j\pi u n(n+1)/L_{RA}},\qquad
       x_{u,v}(n) = x_u\big((n + C_v)\bmod L_{RA}\big),\qquad C_v = v\,N_{CS}$$</div>
