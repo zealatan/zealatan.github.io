@@ -502,7 +502,11 @@
         at 15&nbsp;kHz — the view is cut at the zig-zag break: 16 PRB = 192 subcarriers drawn,
         where a real 5/20-MHz BWP has 300/1272), <strong>right is time</strong> (14 OFDM symbols
         per 1-ms slot). The <strong>PRACH preamble</strong> is just another tenant of this grid —
-        a 6-PRB (72-subcarrier, 1.08&nbsp;MHz) ×&nbsp;1-ms reservation. Unlike PUSCH it is
+        a 6-PRB (72-subcarrier, 1.08&nbsp;MHz) ×&nbsp;1-ms reservation — 6 PRB not because the
+        preamble uses 15-kHz subcarriers, but because its own spectrum, 839 ×
+        1.25&nbsp;kHz&nbsp;≈&nbsp;1.049&nbsp;MHz, must be rounded up to whole PRBs for the
+        scheduler (5 PRB = 0.9&nbsp;MHz is too small; the ~31&nbsp;kHz left over is guard).
+        Unlike PUSCH it is
         <em>not</em> divided into the 14 symbol columns: the bottom-right zoom shows the occasion
         to scale — one 103-µs CP (shaded inside the block) plus one undivided 800-µs ZC symbol
         (plus a guard), because Δf drops to 1.25&nbsp;kHz and one symbol lasts as long as ~12
