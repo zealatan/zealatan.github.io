@@ -4,16 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NTN NR UL E2E Live Simulator — PRACH &amp; PUSCH</title>
-<meta name="description" content="Sample-level NR uplink chain for non-terrestrial networks in the browser: PRACH preamble (Zadoff–Chu, TS 38.211 format 0) and DFT-s-OFDM PUSCH over NTN channel impairments — delay, Doppler, fading — with live correlation detection.">
+<meta name="description" content="Sample-level NR uplink chain for non-terrestrial networks in the browser: PRACH preamble (Zadoff–Chu, TS 38.211 format 0) detection over NTN channels with delay, Doppler and fading, plus a DFT-s-OFDM PUSCH data chain — with live Monte-Carlo miss/false-alarm and BER.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header>
   <h1>NTN NR UL E2E Live Simulator</h1>
-  <span class="sub">NR uplink on complex IQ samples · PRACH random access + DFT-s-OFDM PUSCH ·
+  <span class="sub">NR uplink on complex IQ samples ·
+    <a href="theory.html">📐 math &amp; block diagram</a> ·
     <a href="../ofdm-e2e/index.html">OFDM E2E sim</a> ·
     <a href="../index.html">portfolio</a></span>
   <div class="right btns">
+    <button id="modePrach" class="active">PRACH</button>
+    <button id="modePusch">PUSCH</button>
     <button id="btnLive" class="on">▶ live</button>
   </div>
 </header>
@@ -21,77 +24,111 @@
 <div class="dash">
   <!-- Row 1: three plot cells -->
   <div class="pcell">
-    <div class="ptabs btns" id="tabsConst">
-      <button data-v="zc" class="active">ZC sequence</button>
-      <button data-v="fd">FD mapping</button>
-    </div>
+    <div class="ptabs btns" id="tabsConst"></div>
     <canvas id="cvConst"></canvas>
   </div>
   <div class="pcell">
-    <div class="ptabs btns" id="tabsTime">
-      <button data-v="tx" class="active">TX IQ</button>
-      <button data-v="spec">TX spectrum</button>
-    </div>
+    <div class="ptabs btns" id="tabsTime"></div>
     <canvas id="cvTime"></canvas>
   </div>
   <div class="pcell">
-    <div class="ptabs btns" id="tabsOut">
-      <button data-v="pdp" class="active">Correlator PDP</button>
-    </div>
+    <div class="ptabs btns" id="tabsOut"></div>
     <canvas id="cvOut"></canvas>
   </div>
 
   <!-- Row 2: controls -->
-  <div class="ctl">
-    <div class="srow"><b style="font-size:12px">PRACH — format 0 (TS 38.211)</b>
-      <span class="mini">L=839 · Δf 1.25 kHz · decimated ×12 (2.56 Msps)</span></div>
-    <div class="sep"></div>
-    <div class="srow"><label>preamble</label>
-      <input type="range" id="pre" min="0" max="63" step="1" value="23">
-      <span class="val" id="prev">23</span></div>
-    <div class="srow"><label>N_CS</label>
-      <select id="ncs"></select>
-      <span class="mini" id="zoneInfo"></span></div>
-    <div class="srow"><label>seed</label>
-      <input type="number" id="seed" value="1" min="0">
+  <div class="ctl" id="ctlMode">
+    <!-- PRACH params -->
+    <div id="pcPrach">
+      <div class="srow"><b style="font-size:12px">PRACH — format 0 (TS 38.211)</b>
+        <span class="mini">L=839 · Δf 1.25 kHz · 2.56 Msps (×12 decimated)</span></div>
+      <div class="sep"></div>
+      <div class="srow"><label>preamble</label>
+        <input type="range" id="pre" min="0" max="63" step="1" value="23">
+        <span class="val" id="prev">23</span></div>
+      <div class="srow"><label>N_CS</label>
+        <select id="ncs"></select>
+        <span class="mini" id="zoneInfo"></span></div>
+      <div class="srow"><label>γ (det)</label>
+        <input type="range" id="gam" min="6" max="20" step="0.5" value="12">
+        <span class="val" id="gamv">12 dB</span></div>
+      <div class="mini" id="mapInfo"></div>
+      <div class="sep"></div>
+      <div class="srow"><label>ε (repro)</label>
+        <input type="range" id="eps" min="-2" max="2" step="0.05" value="0.3">
+        <span class="val" id="epsv">+0.30 sc</span></div>
+      <div class="mini">ε drives the “CFO false-peak walk” tab: noise-free PDP with
+        side peaks at b·d lags, d from eq. (45) of arXiv:2512.03096 (shown for format 0).</div>
     </div>
-    <div class="sep"></div>
-    <div class="mini" id="mapInfo"></div>
+    <!-- PUSCH params -->
+    <div id="pcPusch" hidden>
+      <div class="srow"><b style="font-size:12px">PUSCH — DFT-s-OFDM (TS 38.211)</b>
+        <span class="mini">SCS 15 kHz · NFFT 1024 · 14-symbol slot</span></div>
+      <div class="sep"></div>
+      <div class="srow"><label>mod</label><div class="btns" id="mods"></div></div>
+      <div class="srow"><label>RBs</label>
+        <input type="range" id="nrb" min="4" max="20" step="1" value="8">
+        <span class="val" id="nrbv">8 (96 sc)</span></div>
+      <div class="srow"><label>precode</label>
+        <button id="tPrecode" class="tb on">DFT-s-OFDM</button>
+        <span class="mini">off = CP-OFDM</span></div>
+      <div class="srow"><label>EQ</label>
+        <button id="eqZf" class="tb">ZF</button>
+        <button id="eqMmse" class="tb active">MMSE</button></div>
+      <div class="mini">DMRS: symbols 2 &amp; 11, comb-2 — LS estimate, linear interp,
+        CPE slope between the two DMRS tracks residual CFO.</div>
+    </div>
   </div>
 
   <div class="ctl">
     <div class="srow"><b style="font-size:12px">NTN channel</b>
-      <span class="mini">(step 2 — coming next)</span></div>
+      <span class="mini">TR 38.811 TDL profiles</span></div>
     <div class="sep"></div>
+    <div class="srow"><label>profile</label><select id="prof"></select></div>
+    <div class="srow"><label>DS</label>
+      <input type="range" id="ds" min="10" max="1000" step="10" value="100">
+      <span class="val" id="dsv">100 ns</span></div>
     <div class="srow"><label>delay</label>
-      <input type="range" id="delay" min="0" max="95" step="0.5" value="30" disabled>
-      <span class="val" id="delayv">30 µs</span></div>
+      <input type="range" id="delay" min="0" max="95" step="0.5" value="30">
+      <span class="val" id="delayv">30.0 µs</span></div>
     <div class="srow"><label>CFO</label>
-      <input type="range" id="cfo" min="-2500" max="2500" step="50" value="0" disabled>
-      <span class="val" id="cfov">0 Hz</span></div>
+      <input type="range" id="cfo" min="-2500" max="2500" step="25" value="400">
+      <span class="val" id="cfov">+400 Hz</span></div>
     <div class="srow"><label>SNR</label>
-      <input type="range" id="snr" min="-30" max="10" step="0.5" value="-6" disabled>
-      <span class="val" id="snrv">-6 dB</span></div>
-    <div class="mini">delay · Doppler/CFO · NTN-TDL fading · AWGN, then the gNB
-      correlation receiver (step 3) and DFT-s-OFDM PUSCH (step 4).</div>
+      <input type="range" id="snr" min="-30" max="30" step="0.5" value="-6">
+      <span class="val" id="snrv">-6.0 dB</span></div>
+    <div class="srow"><label>seed</label>
+      <input type="number" id="seed" value="1" min="0"></div>
+    <div class="mini" id="chanNote">PRACH: delay = one-way differential propagation
+      delay (≤ CP 103 µs). PUSCH: delay = residual timing after TA (≤ CP 4.7 µs),
+      CFO = residual after pre-compensation. SNR is per active subcarrier (Es/N0).</div>
   </div>
 
   <div class="ctl">
-    <div class="srow"><b style="font-size:12px">Status</b></div>
+    <div class="srow"><b style="font-size:12px">Status</b><span class="mini" id="stTag"></span></div>
     <div class="sep"></div>
-    <div class="statline">root u <b id="mRoot">—</b> · shift v <b id="mShift">—</b> ·
-      C_v <b id="mCv">—</b></div>
-    <div class="statline">preamble length <b id="mLen">—</b> ·
-      CP <b id="mCp">—</b></div>
-    <div class="sep"></div>
-    <div class="mini">
-      Build-out plan (live on this page, step by step):<br>
-      ✅ 1 — PRACH TX: Zadoff–Chu, cyclic shift zones, OFDM modulation<br>
-      ⬜ 2 — NTN channel: delay, Doppler, NTN-TDL fading, AWGN<br>
-      ⬜ 3 — gNB receiver: frequency-domain correlation, PDP, detection, timing advance<br>
-      ⬜ 4 — PUSCH: DFT-s-OFDM data chain with DMRS channel estimation<br>
-      ⬜ 5 — Monte-Carlo: miss/false-alarm and BER vs SNR in a worker
+    <div id="stPrach">
+      <div class="statline">sent <b id="mSent">—</b> · detected <b id="mDet">—</b></div>
+      <div class="statline">TA <b id="mTa">—</b> (true <b id="mTaT">—</b>) ·
+        peak/floor <b id="mPk">—</b></div>
+      <div class="statline" id="mVerdict">—</div>
     </div>
+    <div id="stPusch" hidden>
+      <div class="statline">BER <b id="mBer">—</b> <span class="mini" id="mBits"></span></div>
+      <div class="statline">EVM <b id="mEvm">—</b> · CPE slope <b id="mCpe">—</b></div>
+    </div>
+    <div class="sep"></div>
+    <div class="srow"><b style="font-size:12px">Monte-Carlo sweep</b></div>
+    <div class="srow"><label>SNR</label>
+      <input type="number" id="swLo" value="-24" style="width:62px"> …
+      <input type="number" id="swHi" value="-6" style="width:62px"> step
+      <input type="number" id="swStep" value="2" style="width:52px"></div>
+    <div class="srow"><label>trials</label>
+      <input type="number" id="swTrials" value="120" style="width:70px">
+      <button id="btnSweep" class="tb">Run sweep</button>
+      <button id="btnStopSweep" class="tb" disabled>Stop</button></div>
+    <div class="statline" id="swStat">not run</div>
+    <div class="mini" id="swDetail"></div>
   </div>
 </div>
 
