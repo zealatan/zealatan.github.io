@@ -48,6 +48,94 @@
     </section>
 
     <section class="detail-section">
+      <h2>Scenario</h2>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 380" role="img" aria-labelledby="nrul-scn-title">
+          <title id="nrul-scn-title">NTN uplink scenario: a LEO satellite gNB over the Earth with two UEs in the same beam — different service-link delays and Doppler shifts, both answered in one PRACH occasion</title>
+          <defs>
+            <marker id="scnarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+            <marker id="scnarrowO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#c05717" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <!-- Earth -->
+            <path d="M 10 372 Q 450 240 890 372 L 890 380 L 10 380 Z"
+                  fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.4" />
+            <text x="846" y="352" font-size="11" fill="#5b6472">Earth</text>
+
+            <!-- beam footprint -->
+            <ellipse cx="480" cy="310" rx="250" ry="26" fill="none"
+                     stroke="#2c3e63" stroke-width="1.1" stroke-dasharray="4 4" />
+            <text x="480" y="352" text-anchor="middle" font-size="10.5" fill="#2c3e63">one beam — one PRACH occasion, UEs separated by preamble index (root u, shift v)</text>
+
+            <!-- satellite -->
+            <g>
+              <rect x="430" y="52" width="40" height="24" rx="4" fill="#e7ecf6" stroke="#1c2b4a" stroke-width="1.3" />
+              <rect x="388" y="58" width="38" height="12" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.1" />
+              <rect x="474" y="58" width="38" height="12" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.1" />
+              <line x1="426" y1="64" x2="430" y2="64" stroke="#1c2b4a" stroke-width="1.1" />
+              <line x1="470" y1="64" x2="474" y2="64" stroke="#1c2b4a" stroke-width="1.1" />
+              <text x="450" y="44" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">LEO satellite (gNB)</text>
+              <text x="450" y="30" text-anchor="middle" font-size="10" fill="#5b6472">~600 km altitude</text>
+            </g>
+            <!-- velocity + Doppler note -->
+            <line x1="520" y1="64" x2="586" y2="64" stroke="#c05717" stroke-width="1.4" marker-end="url(#scnarrowO)" />
+            <text x="594" y="68" font-size="10.5" fill="#c05717">v ≈ 7.6 km/s</text>
+            <text x="620" y="94" font-size="10" fill="#5b6472">Doppler up to tens of kHz at FR1 —</text>
+            <text x="620" y="107" font-size="10" fill="#5b6472">mostly pre-compensated per beam;</text>
+            <text x="620" y="120" font-size="10" fill="#5b6472">what the RX sees is the residual CFO</text>
+
+            <!-- UE 1 -->
+            <g>
+              <rect x="306" y="276" width="16" height="26" rx="3" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
+              <line x1="314" y1="276" x2="314" y2="266" stroke="#1c2b4a" stroke-width="1.2" />
+              <circle cx="314" cy="264" r="1.8" fill="#1c2b4a" />
+              <text x="314" y="320" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">UE₁</text>
+              <text x="314" y="333" text-anchor="middle" font-size="9.5" fill="#5b6472">near beam centre</text>
+            </g>
+            <!-- UE 2 -->
+            <g>
+              <rect x="676" y="290" width="16" height="26" rx="3" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
+              <line x1="684" y1="290" x2="684" y2="280" stroke="#1c2b4a" stroke-width="1.2" />
+              <circle cx="684" cy="278" r="1.8" fill="#1c2b4a" />
+              <text x="684" y="334" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">UE₂</text>
+              <text x="684" y="347" text-anchor="middle" font-size="9.5" fill="#5b6472">beam edge — lower elevation</text>
+            </g>
+
+            <!-- service links -->
+            <line x1="438" y1="80" x2="318" y2="262" stroke="#2c3e63" stroke-width="1.3"
+                  stroke-dasharray="6 4" marker-end="url(#scnarrow)" />
+            <text x="346" y="168" font-size="10.5" fill="#2c3e63" transform="rotate(56 346 168)">τ₁ · f_d,1</text>
+            <line x1="464" y1="80" x2="680" y2="274" stroke="#2c3e63" stroke-width="1.3"
+                  stroke-dasharray="6 4" marker-end="url(#scnarrow)" />
+            <text x="566" y="160" font-size="10.5" fill="#2c3e63" transform="rotate(42 566 160)">τ₂ · f_d,2</text>
+
+            <!-- differential delay bracket -->
+            <path d="M 314 362 L 314 370 L 684 370 L 684 362" fill="none" stroke="#c05717" stroke-width="1.2" />
+            <text x="499" y="366" text-anchor="middle" font-size="10.5" font-weight="600" fill="#c05717">Δτ = τ₂ − τ₁ — differential delay across the beam → must fit the PRACH CP and one N_CS zone</text>
+
+            <!-- elevation angle at UE2 -->
+            <path d="M 652 302 A 34 34 0 0 1 660 281" fill="none" stroke="#5b6472" stroke-width="1" />
+            <text x="636" y="288" font-size="9.5" fill="#5b6472">elev.</text>
+          </g>
+        </svg>
+      </div>
+      <p>
+        Both UEs answer the same PRACH occasion of one LEO beam. The network pre-compensates the
+        <em>common</em> part of the beam's delay and Doppler, so what reaches the detector is the
+        <strong>differential</strong> delay \(\Delta\tau\) (bounded by the beam size — this is what
+        the <span class="ui" style="color:#c05717;font-weight:600">delay</span> slider sets, and
+        why \(N_{CS}\), the zone width, must cover it) and the <strong>residual</strong> Doppler/CFO
+        (the <span class="ui" style="color:#c05717;font-weight:600">CFO</span> slider). The two UEs
+        are separated at the gNB purely by their preamble index — root \(u\) and cyclic shift
+        \(v\) — which is exactly the zone search of §3.
+      </p>
+    </section>
+
+    <section class="detail-section">
       <h2>Block diagram</h2>
       <div class="diagram-card">
         <svg viewBox="0 0 900 330" role="img" aria-labelledby="nrul-bd-title">
