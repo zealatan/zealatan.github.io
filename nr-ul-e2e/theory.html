@@ -167,8 +167,8 @@ to 0.9 × zone.</p>
 \hat\sigma^2_{\rm floor},\qquad \hat\sigma^2_{\rm floor}=1.344\cdot
 \overline{\mathrm{PDP}}_{\,\text{lower }90\%}$$</div>
 <p>The floor is estimated from the lower 90 % of the lags and corrected back to the full
-exponential mean (for Exp(1), \(\mathbb{E}[X\,|\,X&lt;q_{90}]\cdot 0.9/0.744^{-1}\) ⇒ factor
-1.344), so γ is calibrated against the true noise level even when strong peaks are present.
+exponential mean (for Exp(1) the lower-90 % mean is 0.744 of the full mean ⇒ factor 1.344),
+so γ is calibrated against the true noise level even when strong peaks are present.
 Node check: 0 false alarms in 50 noise-only bursts at γ = 12 dB across an 8-root search.</p>
 <div class="map"><code>js/receiver/prach_rx.js</code> (<b>noiseFloor</b>) —
 <span class="ui">γ slider · MC miss/FA</span></div>
@@ -205,7 +205,7 @@ known QPSK sequence on even subcarriers, boosted by \(\sqrt2\).</p>
 <section class="block">
 <h3>Channel estimation, CPE tracking, equalization</h3>
 <div class="eq">$$\hat H_{LS}[2i]=\frac{Y[2i]}{P[2i]},\qquad
-\Delta\hat\phi=\frac{\arg\sum_k \hat H_{11}[k]\hat H_{2}^*[k]}{9},\qquad
+\Delta\hat\phi=\tfrac{1}{9}\arg\textstyle\sum_k \hat H^{(11)}[k]\,\hat H^{(2)*}[k],\qquad
 \hat d[k]=\frac{\hat H^*[k]\,Y[k]}{|\hat H[k]|^2+\sigma^2_{\rm bin}}$$</div>
 <p>LS on the comb, linear interpolation to odd bins, and the phase slope between the two DMRS
 symbols tracks residual CFO as a common phase ramp (measured 10.27°/symbol for 400 Hz; theory
