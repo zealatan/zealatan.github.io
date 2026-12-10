@@ -3,7 +3,7 @@
  * out. Every plot labels its axes/units and the processing stage it shows.
  * ========================================================================= */
 
-const FG = "#e6edf3", MUT = "#8b949e", GRID = "#20262e", AXIS = "#2a3038";
+const FG = "#1c2b4a", MUT = "#5b6472", GRID = "#eceae3", AXIS = "#cfd4dc";
 
 export function clear(cv) {
   const x = cv.getContext("2d");
@@ -11,7 +11,7 @@ export function clear(cv) {
   if (cv.width !== w) cv.width = w;
   if (cv.height !== h) cv.height = h;
   x.clearRect(0, 0, cv.width, cv.height);
-  x.fillStyle = "#0b0f14"; x.fillRect(0, 0, cv.width, cv.height);
+  x.fillStyle = "#fdfdfb"; x.fillRect(0, 0, cv.width, cv.height);
   return x;
 }
 
@@ -32,7 +32,7 @@ export function scatter(cv, pts, opts = {}) {
   x.strokeStyle = AXIS; x.beginPath();
   x.moveTo(W / 2, 0); x.lineTo(W / 2, H); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke();
   const s = W / (2 * lim);
-  x.fillStyle = opts.color ?? "rgba(255,214,10,0.9)";
+  x.fillStyle = opts.color ?? "rgba(154,106,0,0.85)";
   for (let i = 0; i < pts.re.length; i++) {
     const px = W / 2 + pts.re[i] * s, py = H / 2 - pts.im[i] * s;
     x.fillRect(px - 1.6, py - 1.6, 3.2, 3.2);
@@ -55,7 +55,7 @@ export function timeSeries(cv, sig, fs, opts = {}) {
     for (let i = 0; i < n; i++) { const px = X(i), py = Y(arr[i]); i ? x.lineTo(px, py) : x.moveTo(px, py); }
     x.stroke();
   };
-  line(sig.re, "#58a6ff"); line(sig.im, "#f0883e");
+  line(sig.re, "#2563c9"); line(sig.im, "#c05717");
   if (opts.marks) for (const m of opts.marks) {
     x.strokeStyle = m.col; x.setLineDash([5, 4]); x.beginPath();
     x.moveTo(X(m.at), 18); x.lineTo(X(m.at), H - padB); x.stroke(); x.setLineDash([]);
@@ -139,11 +139,11 @@ export function stems(cv, mags, opts = {}) {
   const X = (i) => padL + (W - padL - 10) * i / Math.max(n - 1, 1);
   const Y = (v) => H - padB - (H - padB - 24) * v / (1.1 * mx);
   x.strokeStyle = AXIS; x.beginPath(); x.moveTo(padL, H - padB); x.lineTo(W - 10, H - padB); x.stroke();
-  x.strokeStyle = opts.color ?? "#58a6ff"; x.lineWidth = 2;
+  x.strokeStyle = opts.color ?? "#2563c9"; x.lineWidth = 2;
   for (let i = 0; i < n; i++) {
     x.beginPath(); x.moveTo(X(i), H - padB); x.lineTo(X(i), Y(mags[i])); x.stroke();
     x.beginPath(); x.arc(X(i), Y(mags[i]), 2.5, 0, 6.283);
-    x.fillStyle = opts.color ?? "#58a6ff"; x.fill();
+    x.fillStyle = opts.color ?? "#2563c9"; x.fill();
   }
   title(x, cv, opts.title ?? "");
   x.fillStyle = MUT; x.font = "10px sans-serif"; x.textAlign = "center";
@@ -211,7 +211,7 @@ export function spectrum(cv, sig, fs, opts = {}) {
   }
   const X = (i) => padL + (W - padL - 10) * i / (N - 1);
   const Y = (v) => 24 + (H - 24 - padB) * (mx - v) / 60;
-  x.strokeStyle = "#d29922"; x.lineWidth = 0.9; x.beginPath();
+  x.strokeStyle = "#9a6a00"; x.lineWidth = 0.9; x.beginPath();
   for (let i = 0; i < N; i++) {
     const px = X(i), py = Math.min(H - padB, Y(mags[i]));
     i ? x.lineTo(px, py) : x.moveTo(px, py);
@@ -228,7 +228,7 @@ export function syncMetric(cv, M, marks, opts = {}) {
   const X = (i) => padL + (W - padL - 10) * i / (n - 1);
   const Y = (v) => H - padB - (H - padB - 26) * Math.min(v, 1.05);
   x.strokeStyle = AXIS; x.beginPath(); x.moveTo(padL, H - padB); x.lineTo(W - 10, H - padB); x.stroke();
-  x.strokeStyle = "#d29922"; x.lineWidth = 1; x.beginPath();
+  x.strokeStyle = "#9a6a00"; x.lineWidth = 1; x.beginPath();
   for (let i = 0; i < n; i++) { const px = X(i), py = Y(M[i]); i ? x.lineTo(px, py) : x.moveTo(px, py); }
   x.stroke();
   for (const m of marks) {

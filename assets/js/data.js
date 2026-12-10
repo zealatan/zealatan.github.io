@@ -77,7 +77,10 @@ export const sections = [
           "TS 38.211/212-faithful PSS/SSS/PBCH stack",
         ],
         note: "Simulation study; source in a private repository.",
-        links: [],
+        links: [
+          { label: "NTN NR UL E2E — math & block diagram →", href: "nr-ul-e2e/theory.html" },
+          { label: "Live UL simulator →", href: "nr-ul-e2e/index.html" },
+        ],
       },
       {
         badge: "mmWave MU-MIMO · WCNC 2025",

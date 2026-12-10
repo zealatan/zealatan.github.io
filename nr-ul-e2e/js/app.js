@@ -74,28 +74,28 @@ function drawPdp() {
   const xs = Array.from({ length: n }, (_, i) => +(i / PRACH.fs * 1e6).toFixed(1));
   const thr = new Array(n).fill(S.gammaDb);
   P.lineChart(cv, xs, [
-    { ys: db, col: "#58a6ff", label: `PDP root u=${map.u} (dB over noise floor)`, width: 1.1 },
-    { ys: thr, col: "#f0883e", label: `γ = ${S.gammaDb} dB`, dash: true, width: 1.2 },
+    { ys: db, col: "#2563c9", label: `PDP root u=${map.u} (dB over noise floor)`, width: 1.1 },
+    { ys: thr, col: "#c05717", label: `γ = ${S.gammaDb} dB`, dash: true, width: 1.2 },
   ], { title: `gNB correlator PDP — zones of ${(det.zoneLen / PRACH.fs * 1e6).toFixed(1)} µs (N_CS=${S.ncs})`,
        xLabel: "lag (µs) — zone v → preamble, offset → TA" });
   // zone boundaries + truth marker (overdrawn on the same canvas)
   const x = cv.getContext("2d");
   const W = cv.width, H = cv.height, padL = 46, padR = 10;
   const X = (i) => padL + (W - padL - padR) * i / (n - 1);
-  x.strokeStyle = "#30363d";
+  x.strokeStyle = "#e2e1da";
   for (let v = 0; v * det.zoneLen < n; v++) {
     const px = X(v * det.zoneLen);
     x.setLineDash([2, 5]); x.beginPath(); x.moveTo(px, 26); x.lineTo(px, H - 28); x.stroke();
   }
   x.setLineDash([]);
   const truth = (((PRACH.nfft - map.v * det.zoneLen) % n) + S.effDelayUs * 1e-6 * PRACH.fs) % n;
-  x.strokeStyle = "#3fb950"; x.beginPath(); x.moveTo(X(truth), 26); x.lineTo(X(truth), H - 28); x.stroke();
-  x.fillStyle = "#3fb950"; x.font = "10px sans-serif"; x.textAlign = "left";
+  x.strokeStyle = "#2e7d32"; x.beginPath(); x.moveTo(X(truth), 26); x.lineTo(X(truth), H - 28); x.stroke();
+  x.fillStyle = "#2e7d32"; x.font = "10px sans-serif"; x.textAlign = "left";
   x.fillText("truth", Math.min(X(truth) + 3, W - 40), 36);
   if (det.best) {
-    x.strokeStyle = "#f85149"; x.setLineDash([5, 4]); x.beginPath();
+    x.strokeStyle = "#c62828"; x.setLineDash([5, 4]); x.beginPath();
     x.moveTo(X(det.best.lag), 26); x.lineTo(X(det.best.lag), H - 28); x.stroke(); x.setLineDash([]);
-    x.fillStyle = "#f85149"; x.fillText("detected", Math.min(X(det.best.lag) + 3, W - 55), 48);
+    x.fillStyle = "#c62828"; x.fillText("detected", Math.min(X(det.best.lag) + 3, W - 55), 48);
   }
 }
 
@@ -122,7 +122,7 @@ function drawRepro() {
   const du = modInverse(map.u, PRACH.L);
   const d = du < PRACH.L / 2 ? du : PRACH.L - du;
   P.lineChart(cv, xs, [
-    { ys: db, col: "#d29922", label: `noise-free PDP, ε=${S.epsRepro.toFixed(2)} sc`, width: 1.1 },
+    { ys: db, col: "#9a6a00", label: `noise-free PDP, ε=${S.epsRepro.toFixed(2)} sc`, width: 1.1 },
   ], { title: `CFO false-peak walk — u=${map.u}: d_u=${du}, d=${d} (eq. 45, arXiv:2512.03096; format 0)`,
        xLabel: "lag (x2048 grid) — markers at b·d·NFFT/L, b=−3…3" });
   const x = cv.getContext("2d");
@@ -130,7 +130,7 @@ function drawRepro() {
   const X = (i) => padL + (W - padL - padR) * i / (n - 1);
   for (let b = -3; b <= 3; b++) {
     const pos = ((Math.round(b * d * PRACH.nfft / PRACH.L) % n) + n) % n;
-    x.strokeStyle = b === 0 ? "#3fb950" : "#f85149";
+    x.strokeStyle = b === 0 ? "#2e7d32" : "#c62828";
     x.setLineDash(b === 0 ? [] : [3, 4]);
     x.beginPath(); x.moveTo(X(pos), 26); x.lineTo(X(pos), H - 28); x.stroke();
     x.setLineDash([]);
@@ -149,20 +149,20 @@ function drawSweep() {
   const cv = $("cvOut");
   if (!sweep.key || sweep.mode !== S.mode) {
     const x = P.clear(cv);
-    x.fillStyle = "#8b949e"; x.font = "12px sans-serif"; x.textAlign = "center";
+    x.fillStyle = "#5b6472"; x.font = "12px sans-serif"; x.textAlign = "center";
     x.fillText("no Monte-Carlo sweep for this mode yet — press “Run sweep”", cv.width / 2, 60);
     return;
   }
   if (S.mode === "prach") {
     P.lineChart(cv, sweep.xs, [
-      { ys: sweep.a, col: "#f85149", label: "miss rate", points: true },
-      { ys: sweep.b, col: "#f0883e", label: "false alarm (noise-only)", points: true, dash: true },
+      { ys: sweep.a, col: "#c62828", label: "miss rate", points: true },
+      { ys: sweep.b, col: "#c05717", label: "false alarm (noise-only)", points: true, dash: true },
     ], { logY: true, yMinFloor: 1e-4,
          title: `PRACH miss / FA vs SNR — ${S.profile}, γ=${S.gammaDb} dB, delay≤${$("swDetail").dataset.md ?? 90} µs, |CFO|≤${Math.abs(S.cfoHz)} Hz`,
          xLabel: "Es/N0 per subcarrier (dB)" });
   } else {
     P.lineChart(cv, sweep.xs, [
-      { ys: sweep.a, col: "#f85149", label: "BER (simulated)", points: true },
+      { ys: sweep.a, col: "#c62828", label: "BER (simulated)", points: true },
     ], { logY: true, yMinFloor: 1e-6,
          title: `PUSCH BER vs SNR — ${S.mod}, ${S.nRb} RB, ${S.precode ? "DFT-s-OFDM" : "CP-OFDM"}, ${S.eq.toUpperCase()}, ${S.profile}`,
          xLabel: "Es/N0 per subcarrier (dB)" });
@@ -180,17 +180,17 @@ function render() {
       P.scatter($("cvConst"), tx.seq, { lim: 1.5,
         title: `x_{u,v}(n) — ZC root u=${map.u}, shift v=${map.v} (839 chips)` });
     else
-      P.scatter($("cvConst"), tx.fd, { lim: 1.5, color: "rgba(88,166,255,0.85)",
+      P.scatter($("cvConst"), tx.fd, { lim: 1.5, color: "rgba(37,99,201,0.8)",
         title: "DFT of the preamble — 839 PRACH subcarriers" });
 
     if (S.viewTime === "tx")
       P.timeSeries($("cvTime"), tx.iq, PRACH.fs, {
         title: "PRACH TX IQ — CP + 800 µs sequence",
-        marks: [{ at: tx.cpLen, col: "#3fb950", label: "CP end" }] });
+        marks: [{ at: tx.cpLen, col: "#2e7d32", label: "CP end" }] });
     else if (S.viewTime === "rx")
       P.timeSeries($("cvTime"), ch.y, PRACH.fs, {
         title: `RX IQ — ${S.profile}, delay ${S.delayUs} µs, CFO ${S.cfoHz} Hz, SNR ${S.snrDb} dB`,
-        marks: [{ at: Math.round(S.delayUs * 1e-6 * PRACH.fs), col: "#3fb950", label: "delay" }] });
+        marks: [{ at: Math.round(S.delayUs * 1e-6 * PRACH.fs), col: "#2e7d32", label: "delay" }] });
     else
       P.spectrum($("cvTime"), ch.y, PRACH.fs, {
         offset: PRACH.cp, nfft: 1024, fft: fftRadix2,
@@ -208,7 +208,7 @@ function render() {
     const ok = det.best && det.best.preamble === S.pre && Math.abs(det.best.taUs - S.effDelayUs) <= 1.0;
     $("mVerdict").textContent = ok ? "✅ correct preamble, TA within 1 µs"
       : det.best ? "❌ wrong preamble or TA error > 1 µs" : "❌ missed (no peak above γ)";
-    $("mVerdict").style.color = ok ? "#3fb950" : "#f85149";
+    $("mVerdict").style.color = ok ? "#2e7d32" : "#c62828";
     $("mapInfo").textContent =
       `preamble ${S.pre} → root idx ${Math.floor(S.pre / map.perRoot)} (u=${map.u}), v=${map.v}; ` +
       `${map.perRoot} shifts/root, zone ${(S.ncs * 800 / 839).toFixed(1)} µs`;
@@ -219,10 +219,10 @@ function render() {
       P.scatter($("cvConst"), tx.dataSyms[0], { lim: 1.6,
         title: `TX constellation — ${S.mod}, symbol 0 (${tx.mSc} syms)` });
     else if (S.viewConst === "pre")
-      P.scatter($("cvConst"), rx.preEq, { lim: 3.2, color: "rgba(88,166,255,0.7)",
+      P.scatter($("cvConst"), rx.preEq, { lim: 3.2, color: "rgba(37,99,201,0.65)",
         title: "RX allocation bins BEFORE equalization" });
     else
-      P.scatter($("cvConst"), rx.eqSyms, { lim: 1.6, color: "rgba(63,185,80,0.9)",
+      P.scatter($("cvConst"), rx.eqSyms, { lim: 1.6, color: "rgba(46,125,50,0.85)",
         title: `RX after ${S.eq.toUpperCase()} EQ ${S.precode ? "+ IDFT (de-precoding)" : ""}` });
 
     if (S.viewTime === "tx")
@@ -237,7 +237,7 @@ function render() {
     if (S.viewOut === "H") {
       const mags = rx.H.re.map((r, k) => Math.hypot(r, rx.H.im[k]));
       P.lineChart($("cvOut"), Array.from({ length: tx.mSc }, (_, i) => i), [
-        { ys: Array.from(mags), col: "#58a6ff", label: "|H| estimate (DMRS LS + interp)", width: 1.6 },
+        { ys: Array.from(mags), col: "#2563c9", label: "|H| estimate (DMRS LS + interp)", width: 1.6 },
       ], { title: "channel estimate magnitude over the allocation", xLabel: "subcarrier" });
     } else drawSweep();
 
