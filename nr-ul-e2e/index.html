@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTN NR UL E2E Live Simulator — PRACH &amp; PUSCH</title>
+<meta name="description" content="Sample-level NR uplink chain for non-terrestrial networks in the browser: PRACH preamble (Zadoff–Chu, TS 38.211 format 0) and DFT-s-OFDM PUSCH over NTN channel impairments — delay, Doppler, fading — with live correlation detection.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>NTN NR UL E2E Live Simulator</h1>
+  <span class="sub">NR uplink on complex IQ samples · PRACH random access + DFT-s-OFDM PUSCH ·
+    <a href="../ofdm-e2e/index.html">OFDM E2E sim</a> ·
+    <a href="../index.html">portfolio</a></span>
+  <div class="right btns">
+    <button id="btnLive" class="on">▶ live</button>
+  </div>
+</header>
+
+<div class="dash">
+  <!-- Row 1: three plot cells -->
+  <div class="pcell">
+    <div class="ptabs btns" id="tabsConst">
+      <button data-v="zc" class="active">ZC sequence</button>
+      <button data-v="fd">FD mapping</button>
+    </div>
+    <canvas id="cvConst"></canvas>
+  </div>
+  <div class="pcell">
+    <div class="ptabs btns" id="tabsTime">
+      <button data-v="tx" class="active">TX IQ</button>
+      <button data-v="spec">TX spectrum</button>
+    </div>
+    <canvas id="cvTime"></canvas>
+  </div>
+  <div class="pcell">
+    <div class="ptabs btns" id="tabsOut">
+      <button data-v="pdp" class="active">Correlator PDP</button>
+    </div>
+    <canvas id="cvOut"></canvas>
+  </div>
+
+  <!-- Row 2: controls -->
+  <div class="ctl">
+    <div class="srow"><b style="font-size:12px">PRACH — format 0 (TS 38.211)</b>
+      <span class="mini">L=839 · Δf 1.25 kHz · decimated ×12 (2.56 Msps)</span></div>
+    <div class="sep"></div>
+    <div class="srow"><label>preamble</label>
+      <input type="range" id="pre" min="0" max="63" step="1" value="23">
+      <span class="val" id="prev">23</span></div>
+    <div class="srow"><label>N_CS</label>
+      <select id="ncs"></select>
+      <span class="mini" id="zoneInfo"></span></div>
+    <div class="srow"><label>seed</label>
+      <input type="number" id="seed" value="1" min="0">
+    </div>
+    <div class="sep"></div>
+    <div class="mini" id="mapInfo"></div>
+  </div>
+
+  <div class="ctl">
+    <div class="srow"><b style="font-size:12px">NTN channel</b>
+      <span class="mini">(step 2 — coming next)</span></div>
+    <div class="sep"></div>
+    <div class="srow"><label>delay</label>
+      <input type="range" id="delay" min="0" max="95" step="0.5" value="30" disabled>
+      <span class="val" id="delayv">30 µs</span></div>
+    <div class="srow"><label>CFO</label>
+      <input type="range" id="cfo" min="-2500" max="2500" step="50" value="0" disabled>
+      <span class="val" id="cfov">0 Hz</span></div>
+    <div class="srow"><label>SNR</label>
+      <input type="range" id="snr" min="-30" max="10" step="0.5" value="-6" disabled>
+      <span class="val" id="snrv">-6 dB</span></div>
+    <div class="mini">delay · Doppler/CFO · NTN-TDL fading · AWGN, then the gNB
+      correlation receiver (step 3) and DFT-s-OFDM PUSCH (step 4).</div>
+  </div>
+
+  <div class="ctl">
+    <div class="srow"><b style="font-size:12px">Status</b></div>
+    <div class="sep"></div>
+    <div class="statline">root u <b id="mRoot">—</b> · shift v <b id="mShift">—</b> ·
+      C_v <b id="mCv">—</b></div>
+    <div class="statline">preamble length <b id="mLen">—</b> ·
+      CP <b id="mCp">—</b></div>
+    <div class="sep"></div>
+    <div class="mini">
+      Build-out plan (live on this page, step by step):<br>
+      ✅ 1 — PRACH TX: Zadoff–Chu, cyclic shift zones, OFDM modulation<br>
+      ⬜ 2 — NTN channel: delay, Doppler, NTN-TDL fading, AWGN<br>
+      ⬜ 3 — gNB receiver: frequency-domain correlation, PDP, detection, timing advance<br>
+      ⬜ 4 — PUSCH: DFT-s-OFDM data chain with DMRS channel estimation<br>
+      ⬜ 5 — Monte-Carlo: miss/false-alarm and BER vs SNR in a worker
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
