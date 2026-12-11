@@ -238,6 +238,118 @@
         One substantive CDC boundary (gray pointers through the dual-clock RAM) plus the status-plane
         crossings. In the block-RAM variant the data crossing lives inside the BRAM primitive itself.
       </p>
+
+      <h3 style="margin:26px 0 10px;font-size:17px;">The prefetch FSM — FWFT over a registered BRAM read</h3>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 430" role="img" aria-labelledby="cdc-fsm-title">
+          <title id="cdc-fsm-title">State machine of the 2-slot prefetch stage in the block-RAM variant: states are occupancy and in-flight pairs — (0,0), (0,1), (1,0), (1,1), (2,0) — with transitions driven by pop, arrive and the single issue rule; the state (2,1) is unreachable and proven so by an assertion</title>
+          <defs>
+            <marker id="fsmarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <text x="20" y="28" font-size="12" font-weight="700" fill="#1c2b4a">state = (occ, inflight) · one transition per rd_clk · occ + inflight ≤ 2 by the issue rule</text>
+
+            <!-- reset arrow -->
+            <line x1="40" y1="130" x2="80" y2="166" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#fsmarrow)" />
+            <text x="26" y="122" font-size="9" fill="#5b6472">!rd_rst_n</text>
+
+            <!-- nodes -->
+            <ellipse cx="130" cy="200" rx="52" ry="30" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.4" />
+            <text x="130" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2b4a">(0, 0)</text>
+            <text x="130" y="211" text-anchor="middle" font-size="8.5" fill="#5b6472">empty · idle</text>
+
+            <ellipse cx="340" cy="100" rx="52" ry="30" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.4" />
+            <text x="340" y="97" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2b4a">(0, 1)</text>
+            <text x="340" y="111" text-anchor="middle" font-size="8.5" fill="#5b6472">read issued</text>
+
+            <ellipse cx="340" cy="300" rx="52" ry="30" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.4" />
+            <text x="340" y="297" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2b4a">(1, 0)</text>
+            <text x="340" y="311" text-anchor="middle" font-size="8.5" fill="#5b6472">1 word held</text>
+
+            <ellipse cx="600" cy="200" rx="52" ry="30" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.4" />
+            <text x="600" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2b4a">(1, 1)</text>
+            <text x="600" y="211" text-anchor="middle" font-size="8.5" fill="#5b6472">1 held + 1 arriving</text>
+
+            <ellipse cx="800" cy="110" rx="52" ry="30" fill="#e7ecf6" stroke="#2c3e63" stroke-width="1.6" />
+            <text x="800" y="107" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2b4a">(2, 0)</text>
+            <text x="800" y="121" text-anchor="middle" font-size="8.5" fill="#5b6472">buffer full · issue blocked</text>
+
+            <!-- unreachable ghost -->
+            <ellipse cx="800" cy="300" rx="52" ry="30" fill="#ffffff" stroke="#c62828" stroke-width="1.2" stroke-dasharray="5 4" />
+            <text x="800" y="297" text-anchor="middle" font-size="12" font-weight="700" fill="#c62828">(2, 1)</text>
+            <text x="800" y="311" text-anchor="middle" font-size="8.5" fill="#c62828">unreachable</text>
+            <line x1="762" y1="278" x2="838" y2="322" stroke="#c62828" stroke-width="1.1" />
+            <text x="800" y="345" text-anchor="middle" font-size="8.5" fill="#5b6472">forbidden by the issue rule — proven as an SVA, not assumed</text>
+
+            <!-- edges -->
+            <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="8.5">
+              <!-- A self: no data -->
+              <path d="M 105 173 C 85 135 135 125 148 166" fill="none" stroke="#9aa3b2" stroke-width="1.1" marker-end="url(#fsmarrow)" />
+              <text x="78" y="140" fill="#5b6472">!ram_avail</text>
+              <!-- A -> B : issue -->
+              <path d="M 172 178 L 292 115" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#fsmarrow)" />
+              <text x="192" y="134" fill="#2c3e63">i</text>
+              <!-- B -> C : a & !i -->
+              <path d="M 352 130 L 352 268" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#fsmarrow)" />
+              <text x="360" y="204" fill="#2c3e63">a·!i</text>
+              <!-- C -> B : p & i -->
+              <path d="M 322 272 C 290 220 290 180 325 131" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#fsmarrow)" />
+              <text x="252" y="204" fill="#2c3e63">p·i</text>
+              <!-- B -> D : a & i -->
+              <path d="M 388 115 L 552 183" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#fsmarrow)" />
+              <text x="448" y="138" fill="#2c3e63">a·i</text>
+              <!-- C -> D : i & !p -->
+              <path d="M 388 285 L 552 216" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#fsmarrow)" />
+              <text x="448" y="243" fill="#2c3e63">i·!p</text>
+              <!-- C self : !i & !p -->
+              <path d="M 318 328 C 300 366 360 366 362 329" fill="none" stroke="#9aa3b2" stroke-width="1.1" marker-end="url(#fsmarrow)" />
+              <text x="316" y="382" fill="#5b6472">!p·!i</text>
+              <!-- C -> A : p & !i -->
+              <path d="M 292 283 L 172 219" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#fsmarrow)" />
+              <text x="206" y="262" fill="#2c3e63">p·!i</text>
+              <!-- D -> E : !p (a; issue blocked) -->
+              <path d="M 642 182 L 752 128" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#fsmarrow)" />
+              <text x="668" y="146" fill="#2c3e63">!p</text>
+              <!-- D self : p & i -->
+              <path d="M 578 228 C 560 266 620 266 622 229" fill="none" stroke="#9aa3b2" stroke-width="1.1" marker-end="url(#fsmarrow)" />
+              <text x="584" y="282" fill="#5b6472">p·i</text>
+              <!-- D -> C : p & !i -->
+              <path d="M 548 212 C 480 240 450 260 394 286" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#fsmarrow)" />
+              <text x="478" y="268" fill="#2c3e63">p·!i</text>
+              <!-- E self : !p -->
+              <path d="M 828 86 C 862 60 880 100 850 116" fill="none" stroke="#9aa3b2" stroke-width="1.1" marker-end="url(#fsmarrow)" />
+              <text x="866" y="72" fill="#5b6472">!p</text>
+              <!-- E -> D : p & i -->
+              <path d="M 758 134 L 648 184" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#fsmarrow)" />
+              <text x="688" y="176" fill="#2c3e63">p·i</text>
+              <!-- E -> C : p & !i -->
+              <path d="M 790 142 C 740 290 520 330 396 317" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#fsmarrow)" />
+              <text x="604" y="322" fill="#2c3e63">p·!i</text>
+            </g>
+
+            <!-- legend -->
+            <rect x="20" y="352" width="252" height="66" rx="6" fill="#ffffff" stroke="#e2e1da" />
+            <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="8.5" fill="#2c3e63">
+              <text x="30" y="367">p (pop)    = rd_en &amp;&amp; occ &gt; 0</text>
+              <text x="30" y="380">a (arrive) = inflight  — RAM read lands +1 cycle</text>
+              <text x="30" y="393">i (issue)  = ram_avail &amp;&amp; (occ+inflight−pop &lt; 2)</text>
+              <text x="30" y="406">empty = (occ==0) · slot0 is the FWFT word</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">
+        The block-RAM read port is registered (data arrives one <code>rd_clk</code> later), which
+        naively breaks first-word-fall-through. The 2-slot prefetch stage restores it with exactly
+        one control decision — the <code>issue</code> rule — from which everything else follows:
+        <code>occ' = occ − pop + arrive</code>, <code>inflight' = issue</code>, the state space
+        stays within occ + inflight ≤ 2, and <code>(2,1)</code> is unreachable (checked as an SVA,
+        and the head/tail slot muxes cover the classic near-empty pop-while-arrive corner). The
+        external <code>rd_count</code> includes the stage (<code>ram_occ + occ + inflight</code>),
+        so effective capacity is DEPTH + 3 and the flags stay pessimistic-only.
+      </p>
       <table class="port-table">
         <thead><tr><th>dir</th><th>port</th><th>width</th><th>meaning</th></tr></thead>
         <tbody>
