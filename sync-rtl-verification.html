@@ -295,7 +295,65 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">F</span>Timeline — from lock to the first corrected sample</h2>
+      <h2><span class="step-num">F</span>Code coverage — measured, with the holes listed</h2>
+      <p>
+        Coverage was measured <em>after</em> the gates were written, to find what they do not reach &mdash; it was not
+        used to steer them, and it is not a sign-off number. Verilator&nbsp;5.030 with <code>--coverage</code> was run
+        over the four chain-level gates (rate adapter, CFO&nbsp;L=2, gapped-valid, integrated <code>l2_top</code>
+        end-to-end) plus the even/odd-period sweep of <code>peak_detect_l2</code>; all of them pass on this
+        Verilator as well (the gates were originally run on a different Verilator release). A point counts as covered if
+        <em>any</em> instance or parameter specialization reached it, so the figures are per source file.
+      </p>
+      <table class="port-table">
+        <thead><tr><th>source file</th><th>statements</th><th>branches</th><th>bit toggles</th></tr></thead>
+        <tbody>
+          <tr><td><code>sync_top_l2</code>, <code>cfo_estimator_l2</code>, <code>cfo_cp_autocorr_l2</code>, <code>cfo_corrector_l2</code></td><td>100%</td><td>100%</td><td>100%</td></tr>
+          <tr><td><code>peak_detect_l2</code>, <code>preamble_corr_tern</code></td><td>100%</td><td>100%</td><td>100%</td></tr>
+          <tr><td><code>rate_adapter</code></td><td>13/13</td><td>14/14</td><td>1737/1741 (99.8%)</td></tr>
+          <tr><td><code>cordic_atan2</code></td><td>21/24 (87.5%)</td><td>6/6</td><td>404/404</td></tr>
+          <tr><td><code>async_fifo</code> (CDC FIFO core)</td><td>15/18 (83.3%)</td><td>20/22 (90.9%)</td><td>346/367 (94.3%)</td></tr>
+          <tr><td><code>status_cdc</code></td><td>5/5</td><td>15/16 (93.8%)</td><td>46/71 (64.8%)</td></tr>
+          <tr><td><code>peak_detector</code> (L=1)</td><td>2/2</td><td>5/6 (83.3%)</td><td>214/297 (72.1%)</td></tr>
+          <tr><td><code>cfo_corrector</code>, <code>cfo_estimator</code>, <code>sync_top_l1</code> (L=1)</td><td>5/7 in the corrector, rest 100%</td><td>100%</td><td>76&ndash;91%</td></tr>
+          <tr><td><strong>all measured files</strong></td><td><strong>114/122 (93.4%)</strong></td><td><strong>170/174 (97.7%)</strong></td><td><strong>9359/9779 (95.7%)</strong></td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:26px;">The twelve statement/branch points that were never reached</h3>
+      <table class="port-table">
+        <thead><tr><th>where</th><th>what is not reached</th><th>reading</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>peak_detector.v:60</code></td>
+            <td>a period boundary where the peak is <em>below</em> threshold, so the detector must not update <code>m_start</code>/<code>lock</code></td>
+            <td><strong>a real test gap</strong> in the L=1 detector: no stimulus in these runs presents a period boundary without a valid peak. The L=2 detector's equivalent path is covered; the L=1 one is not exercised at RTL level.</td>
+          </tr>
+          <tr>
+            <td><code>cfo_corrector.v:74&ndash;75</code></td>
+            <td>output saturation of the L=1 rotator (both signs)</td>
+            <td><strong>a real test gap</strong> for the L=1 corrector. The L=2 corrector's saturation is reached by the CFO gate.</td>
+          </tr>
+          <tr>
+            <td><code>cordic_atan2.v:78&ndash;80</code></td>
+            <td>arctan table entries 14 and 15, and the <code>default</code> arm</td>
+            <td>not reached with the instantiated iteration count; consistent with unused table entries, not shown to be unreachable by proof</td>
+          </tr>
+          <tr>
+            <td><code>async_fifo.v:167,172,249,252,253</code>; <code>status_cdc.v:60</code></td>
+            <td>drop-counter clear and saturate, three prefetch corner cases, the clear-request edge</td>
+            <td>CDC-FIFO behaviour that the Vivado xsim suite (scoreboards, assertions, soak, mutants) targets; these gates are Verilator-only, and whether the xsim suite reaches each exact point was <strong>not measured</strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>The two real gaps are small directed tests (a below-threshold boundary; a full-scale rotator input) and are listed rather than hidden.</li>
+        <li>Toggle coverage is high where the datapath is wide and exercised (rate adapter 99.8%) and low in status/counter bits that need long or special runs; it is reported as measured, not tuned.</li>
+        <li>Statement and branch coverage show a line was <em>executed</em>, not that its result was <em>checked</em>; checking comes from the bit-exact comparisons and assertions above.</li>
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">G</span>Timeline — from lock to the first corrected sample</h2>
       <div class="diagram-card">
         <svg viewBox="0 0 900 360" role="img" aria-labelledby="sync-tl-title">
           <title id="sync-tl-title">Timeline of the sync chain: during period N the peak detector gathers max-hold statistics and locks at the period close; the scheduler fires once and sets the frame origin one full period ahead; inside period N plus one, four cyclic-prefix windows between samples 832 and 1728 after the origin feed the autocorrelation, the CORDIC returns the angle 15 clocks later, and the corrector's 2048-sample BRAM delay means the rotation is applied from exactly the frame origin</title>
@@ -364,7 +422,7 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">G</span>Number formats — every boundary, one row</h2>
+      <h2><span class="step-num">H</span>Number formats — every boundary, one row</h2>
       <table class="port-table">
         <thead><tr><th>boundary</th><th>format</th><th>why</th></tr></thead>
         <tbody>
