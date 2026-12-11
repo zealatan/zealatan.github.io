@@ -288,7 +288,7 @@
       <ul>
         <li>It is <strong>simulation plus out-of-context place-and-route</strong>; the synchronization chain has not been run on the board.</li>
         <li><strong>Equivalence is to the golden models.</strong> A bit-exact match proves the RTL implements the model, not that the model is the right algorithm — that rests on the algorithm-level validation against the software reference and the accuracy gates above.</li>
-        <li><strong>Assertions cover the CDC FIFO.</strong> The datapath blocks are proven by bit-exact equivalence instead; there are no assertions bound into them.</li>
+        <li><strong>Assertions cover the CDC FIFO.</strong> The datapath blocks are checked by bit-exact equivalence instead; there are no assertions bound into them.</li>
         <li><strong>Metastability is bounded, not proven away.</strong> Every functional mutant was caught, but zero-delay simulation cannot show a missing synchronizer's failure; that residue is covered by the 2FF synchronizers' MTBF statement and the <code>report_cdc</code> result on the project page.</li>
         <li>The soak runs 10⁶ words per run; rarer interleavings than that are bounded by the constraints, not exercised.</li>
       </ul>
@@ -376,7 +376,7 @@
           <tr><td>lock test</td><td>integer compare pk ≥ THRESHOLD·floor</td><td>one multiply, no ratio — exact and cheap</td></tr>
           <tr><td>m_start / fstart</td><td>17 b mod P = 74304 · 32 b</td><td>sample index within the period; scheduler adds P exactly</td></tr>
           <tr><td>autocorr products</td><td>S32 (S16 × S16)</td><td>conjugate product per lane, 8 DSP48 MACCs</td></tr>
-          <tr><td>autocorr accumulator</td><td>S41 (2·16 + 1 + log₂128 + 1 guard)</td><td>128 products can never clip — the guard bit is proven, not hoped</td></tr>
+          <tr><td>autocorr accumulator</td><td>S41 (2·16 + 1 + log₂128 + 1 guard)</td><td>128 products can never clip — sized by a worst-case bound, not by hope</td></tr>
           <tr><td>R into CORDIC</td><td>S32 (I, Q)</td><td><code>INPUT_WIDTH = 32</code>; CORDIC datapath adds 2 guard bits (gain K ≈ 1.6476)</td></tr>
           <tr><td>angle ε̂</td><td>Q1.15 (16 b), &lt; 1 LSB error</td><td>N_ITER = 14 micro-rotations, shift-add only</td></tr>
           <tr><td>NCO</td><td>32 b phase accumulator · step_word 32 b</td><td>advances 2·step per beat; lane1 = lane0 + step</td></tr>

@@ -242,7 +242,7 @@
       <h3 style="margin:26px 0 10px;font-size:17px;">The prefetch FSM — FWFT over a registered BRAM read</h3>
       <div class="diagram-card">
         <svg viewBox="0 0 900 430" role="img" aria-labelledby="cdc-fsm-title">
-          <title id="cdc-fsm-title">State machine of the 2-slot prefetch stage in the block-RAM variant: states are occupancy and in-flight pairs — (0,0), (0,1), (1,0), (1,1), (2,0) — with transitions driven by pop, arrive and the single issue rule; the state (2,1) is unreachable and proven so by an assertion</title>
+          <title id="cdc-fsm-title">State machine of the 2-slot prefetch stage in the block-RAM variant: states are occupancy and in-flight pairs — (0,0), (0,1), (1,0), (1,1), (2,0) — with transitions driven by pop, arrive and the single issue rule; the state (2,1) is unreachable, checked by an assertion</title>
           <defs>
             <marker id="fsmarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
@@ -281,7 +281,7 @@
             <text x="800" y="297" text-anchor="middle" font-size="12" font-weight="700" fill="#c62828">(2, 1)</text>
             <text x="800" y="311" text-anchor="middle" font-size="8.5" fill="#c62828">unreachable</text>
             <line x1="762" y1="278" x2="838" y2="322" stroke="#c62828" stroke-width="1.1" />
-            <text x="800" y="345" text-anchor="middle" font-size="8.5" fill="#5b6472">forbidden by the issue rule — proven as an SVA, not assumed</text>
+            <text x="800" y="345" text-anchor="middle" font-size="8.5" fill="#5b6472">forbidden by the issue rule — checked by an SVA in every run, not assumed</text>
 
             <!-- edges -->
             <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="8.5">
