@@ -42,6 +42,7 @@ export const sections = [
           "Measured Range-Doppler map: live walking human detected at +15.9 dB over a static control",
         links: [
           { label: "Project details →", href: "project-zedboard-ofdm.html" },
+          { label: "Source on GitHub →", href: "https://github.com/zealatan/zedboard-ad9361-ofdm-loopback" },
         ],
       },
       {
