@@ -854,6 +854,33 @@ section#demos {
   color: var(--navy);
 }
 
+.detail-topbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-bottom: 18px;
+}
+
+.detail-topbar .detail-back {
+  margin-bottom: 0;
+}
+
+.detail-repo {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--navy);
+  text-decoration: none;
+  padding: 3px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--paper-alt);
+}
+
+.detail-repo:hover {
+  border-color: var(--navy);
+}
+
 .detail-hero h1 {
   font-family: var(--font-serif);
   font-size: 32px;
