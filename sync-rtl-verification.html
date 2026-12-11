@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Synchronizer RTL — Verification, Timeline &amp; Number Formats | Bumhee Lee</title>
+  <meta name="description" content="The evidence behind the sync chain: the per-block golden models and Verilator gates, the end-to-end timeline from lock to applied CFO correction, and the fixed-point format at every block boundary." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261209c" />
+</head>
+
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <a class="detail-back" href="sync-rtl-blocks.html">← Back to the block internals</a>
+
+    <section class="hero detail-hero">
+      <span class="badge">synchronizer RTL · evidence</span>
+      <h1>Verification, Timeline &amp; Number Formats</h1>
+      <p class="tagline">
+        Three views the block pages only allude to: <strong>which gate proves what</strong> for
+        each module (the golden models and Verilator harnesses, named file by file),
+        <strong>when everything happens</strong> from the first lock to the first corrected
+        sample, and <strong>what every number is</strong> at each block boundary. Where a result
+        is not recorded in the repository, the cell says so instead of guessing.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">A</span>Verification matrix — which gate proves what</h2>
+      <p>
+        The method is the same everywhere: an integer golden model per block, committed test
+        vectors, and Verilator harnesses that compare <em>output ports only, full length</em> —
+        the RTL is never instrumented. Chain-level gates then re-prove the composition.
+      </p>
+      <table class="port-table">
+        <thead><tr><th>block</th><th>golden / vectors</th><th>gate harness</th><th>what it proves</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>preamble_corr_tern</code></td>
+            <td><code>corr_golden.py</code> · <code>gen_tern.py</code></td>
+            <td><code>tb/corr_ssr_tb.v</code> · chain gates</td>
+            <td>L=2 SSR lanes bit-exact vs the L=1 reference and the integer golden; 64-sample warm-up gating</td>
+          </tr>
+          <tr>
+            <td><code>peak_detect_l2</code></td>
+            <td><code>peak_detector</code> (L=1 reference)</td>
+            <td><code>tb/pdl2_sweep.py</code> · <code>tb/pd_vec_compare.py</code></td>
+            <td>same <code>m_start</code>/<code>lock</code> values at the same commit instants as the unpipelined reference (only latency grows); even- and odd-P boundary lanes both exercised</td>
+          </tr>
+          <tr>
+            <td>scheduler (in <code>sync_top_l2</code>)</td>
+            <td>— (two registers)</td>
+            <td><code>rtl_l2top_gates.py</code></td>
+            <td>the golden composition is evaluated at the RTL's <em>own</em> arm-time <code>fstart = m_start + P</code>; a scheduler bug would break the bit-exact match downstream</td>
+          </tr>
+          <tr>
+            <td><code>cfo_cp_autocorr_l2</code></td>
+            <td><code>cfo_golden.py</code></td>
+            <td><code>rtl_cfo_l2_gates.py</code></td>
+            <td>produces the <em>same R</em> as the L=1 <code>cfo_cp_autocorr</code> over the same windows; accumulator never clips (1 guard bit, ACC_W = 41)</td>
+          </tr>
+          <tr>
+            <td><code>cordic_atan2</code></td>
+            <td>integer golden (same iteration)</td>
+            <td><code>rtl_cfo_gates.py</code> · <code>rtl_cfo_l2_gates.py</code></td>
+            <td>angle matches the golden integer model exactly; &lt; 1 LSB vs ideal atan2 at N_ITER = 14</td>
+          </tr>
+          <tr>
+            <td><code>cfo_corrector_l2</code></td>
+            <td><code>cfo_golden.estimate/correct</code></td>
+            <td><code>rtl_l2top_gates.py</code> (A)</td>
+            <td>corrected output stream bit-exact against <code>rate_adapter_golden → cfo_golden</code> composed at the RTL's fstart; <code>frac_phase</code> equals the golden estimate exactly</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:26px;">Chain-level gates — the composition re-proven</h3>
+      <table class="port-table">
+        <thead><tr><th>gate</th><th>file</th><th>what it proves</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>full-chain equivalence</td>
+            <td><code>rtl_cfo_l2_gates.py</code></td>
+            <td>both-lane de-interleaved output equals the saturating golden over the full run (rail check included); 6 seeds give 6 distinct lock points; recovery after a mid-stream reset at sample 5000 (<code>lock</code>, <code>m_start</code>, ε re-acquired) — recorded banner: <em>CFO L=2 GATES: ALL PASS</em></td>
+          </tr>
+          <tr>
+            <td>gapped-valid robustness</td>
+            <td><code>rtl_gapped_gates.py</code></td>
+            <td>identical results when <code>tvalid</code> runs at reduced duty patterns — the chain's answers do not depend on beat timing, which is what lets the rate adapter express decimation as gapped valid</td>
+          </tr>
+          <tr>
+            <td>E2E integration (A/B)</td>
+            <td><code>rtl_l2top_gates.py</code></td>
+            <td>(A) steady stream: lock, zero drops, bit-exact corrected output — run for <em>both</em> RAM_STYLEs (distributed, block); (B) a deliberately overdriven write clock (~2.7×) inside the first frame forces real FIFO drops: exact drop accounting (driver count == <code>drop_count_rd</code>), lock on a later frame, bit-exact output vs golden on the <em>accepted</em> stream</td>
+          </tr>
+          <tr>
+            <td>timing closure</td>
+            <td>committed reports</td>
+            <td>the L=2 chain closes in the two-clock 122.88 / 123 MHz top (see the <a href="project-zedboard-ofdm.html">main project page</a> and <a href="project-l2-frontend.html">front-end page</a> for the report figures)</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="card-note">
+        File names are as committed in the repository; the gates are CI-runnable (numpy +
+        Verilator; the rate-adapter gates add scipy for coefficient design). Gates whose pass
+        banners are reproduced above print them at the end of each run.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">B</span>Timeline — from lock to the first corrected sample</h2>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 360" role="img" aria-labelledby="sync-tl-title">
+          <title id="sync-tl-title">Timeline of the sync chain: during period N the peak detector gathers max-hold statistics and locks at the period close; the scheduler fires once and sets the frame origin one full period ahead; inside period N plus one, four cyclic-prefix windows between samples 832 and 1728 after the origin feed the autocorrelation, the CORDIC returns the angle 15 clocks later, and the corrector's 2048-sample BRAM delay means the rotation is applied from exactly the frame origin</title>
+          <defs>
+            <marker id="tla" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+            <marker id="tlo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#c05717" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <!-- top strip: periods -->
+            <line x1="40" y1="80" x2="884" y2="80" stroke="#1c2b4a" stroke-width="1.3" marker-end="url(#tla)" />
+            <rect x="40" y="58" width="380" height="44" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.1" />
+            <text x="230" y="76" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">period N — SEARCH</text>
+            <text x="230" y="92" text-anchor="middle" font-size="9" fill="#5b6472">max-hold + leaky floor over P = 74304 samples</text>
+            <rect x="420" y="58" width="380" height="44" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.1" />
+            <text x="610" y="76" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">period N+1 — measurement, scheduled ahead</text>
+            <text x="610" y="92" text-anchor="middle" font-size="9" fill="#5b6472">the whole estimate happens in the first ~2.3 % of it</text>
+            <line x1="420" y1="46" x2="420" y2="114" stroke="#c05717" stroke-width="1.4" />
+            <text x="420" y="40" text-anchor="middle" font-size="9.5" font-weight="600" fill="#c05717">P close: lock=1 · m_start — scheduler fires once: fstart = m_start + P</text>
+            <line x1="800" y1="52" x2="800" y2="108" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" />
+            <text x="802" y="46" font-size="9.5" fill="#2c3e63">next P close</text>
+
+            <!-- zoom leaders -->
+            <line x1="420" y1="114" x2="60" y2="170" stroke="#9aa3b2" stroke-width="0.9" stroke-dasharray="4 3" />
+            <line x1="800" y1="114" x2="860" y2="170" stroke="#9aa3b2" stroke-width="0.9" stroke-dasharray="4 3" />
+
+            <!-- zoom strip: first 2200 samples after fstart; scale x = 60 + s*0.3636 -->
+            <text x="60" y="162" font-size="10.5" font-weight="700" fill="#1c2b4a">zoom — sample index after fstart (the 123 MHz beat clock carries 2 samples per beat)</text>
+            <line x1="60" y1="210" x2="884" y2="210" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#tla)" />
+            <!-- fstart tick -->
+            <line x1="60" y1="196" x2="60" y2="224" stroke="#c05717" stroke-width="1.4" />
+            <text x="60" y="190" text-anchor="middle" font-size="9" fill="#c05717">fstart (0)</text>
+            <!-- CP windows: ws_j = 832 + 288j, width 32 -->
+            <rect x="362.5" y="198" width="11.6" height="24" fill="#dfe7f5" stroke="#2c3e63" stroke-width="0.9" />
+            <rect x="467.2" y="198" width="11.6" height="24" fill="#dfe7f5" stroke="#2c3e63" stroke-width="0.9" />
+            <rect x="571.9" y="198" width="11.6" height="24" fill="#dfe7f5" stroke="#2c3e63" stroke-width="0.9" />
+            <rect x="676.7" y="198" width="11.6" height="24" fill="#dfe7f5" stroke="#2c3e63" stroke-width="0.9" />
+            <text x="524" y="192" text-anchor="middle" font-size="9" fill="#2c3e63">4 CP windows — ws_j = fstart + (2+j)·288 + 256, 32 samples each → 128 products</text>
+            <text x="368" y="236" text-anchor="middle" font-size="8.5" fill="#5b6472">832</text>
+            <text x="688" y="236" text-anchor="middle" font-size="8.5" fill="#5b6472">1728</text>
+            <!-- R + cordic -->
+            <line x1="688.3" y1="210" x2="688.3" y2="258" stroke="#1c2b4a" stroke-width="0.9" stroke-dasharray="3 2" />
+            <rect x="688" y="258" width="26" height="18" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1" />
+            <text x="701" y="270" text-anchor="middle" font-size="8" fill="#1c2b4a">R</text>
+            <text x="722" y="266" font-size="8.5" fill="#5b6472">+2 clk combine</text>
+            <rect x="714" y="282" width="60" height="18" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1" />
+            <text x="744" y="294" text-anchor="middle" font-size="8" fill="#1c2b4a">CORDIC 15 clk</text>
+            <text x="782" y="294" font-size="8.5" fill="#2c3e63">→ ε̂ (Q1.15) · est_valid</text>
+            <!-- delay bracket & apply -->
+            <line x1="860" y1="196" x2="860" y2="224" stroke="#2c3e63" stroke-width="1.3" />
+            <text x="858" y="190" text-anchor="end" font-size="9" fill="#2c3e63">sample 2048 exits the BRAM delay</text>
+            <path d="M 60 316 L 60 324 L 860 324 L 860 316" fill="none" stroke="#c05717" stroke-width="1.1" />
+            <text x="460" y="320" text-anchor="middle" font-size="9.5" font-weight="600" fill="#c05717">corrector delay = 1024 beats = 2048 samples ⇒ ε̂ is ready (last product at sample 1728, +2 clk combine +15 clk CORDIC ≈ sample 1762) before the fstart sample leaves the delay line — the rotation e^(−j2πε̂n/N) starts at exactly n = fstart, no stall, no settle window</text>
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">
+        Why scheduling one period ahead costs nothing: the estimate needs only the first
+        1728 samples (~2.3 %) of the scheduled period, the CORDIC answer is back 17 clocks later,
+        and the corrector's own 2048-sample delay line absorbs all of it — so the corrected
+        stream begins at a clean frame origin with a sample-exact phase reference.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">C</span>Number formats — every boundary, one row</h2>
+      <table class="port-table">
+        <thead><tr><th>boundary</th><th>format</th><th>why</th></tr></thead>
+        <tbody>
+          <tr><td>input IQ (per lane)</td><td>S16 {Q, I} · beat = 64 b {s1, s0}</td><td>AD9361 sample format; two samples per 123 MHz beat</td></tr>
+          <tr><td>correlator taps</td><td>ternary {−1, 0, +1}, L_CORR = 64</td><td>multiplier-free matched filter — adds/subtracts only</td></tr>
+          <tr><td>correlator accumulator</td><td>S24 (16 + 1 + log₂64 + 1 guard)</td><td>exact: no rounding anywhere in the metric path</td></tr>
+          <tr><td>metric |Σ|</td><td>25 b (MAG_SHIFT = 0)</td><td>magnitude of the 24-bit accumulator, kept full width</td></tr>
+          <tr><td>leaky floor</td><td>25 b, EMA shift K_FLOOR = 9</td><td>two-step (lane0, lane1) arithmetic-shift EMA — no divide</td></tr>
+          <tr><td>lock test</td><td>integer compare pk ≥ THRESHOLD·floor</td><td>one multiply, no ratio — exact and cheap</td></tr>
+          <tr><td>m_start / fstart</td><td>17 b mod P = 74304 · 32 b</td><td>sample index within the period; scheduler adds P exactly</td></tr>
+          <tr><td>autocorr products</td><td>S32 (S16 × S16)</td><td>conjugate product per lane, 8 DSP48 MACCs</td></tr>
+          <tr><td>autocorr accumulator</td><td>S41 (2·16 + 1 + log₂128 + 1 guard)</td><td>128 products can never clip — the guard bit is proven, not hoped</td></tr>
+          <tr><td>R into CORDIC</td><td>S32 (I, Q)</td><td><code>INPUT_WIDTH = 32</code>; CORDIC datapath adds 2 guard bits (gain K ≈ 1.6476)</td></tr>
+          <tr><td>angle ε̂</td><td>Q1.15 (16 b), &lt; 1 LSB error</td><td>N_ITER = 14 micro-rotations, shift-add only</td></tr>
+          <tr><td>NCO</td><td>32 b phase accumulator · step_word 32 b</td><td>advances 2·step per beat; lane1 = lane0 + step</td></tr>
+          <tr><td>rotation</td><td>COS/SIN BRAM ROM 256 × S16, products ≫ 15</td><td>Q15 rotation, block-ROM lookup — no DSP for the table</td></tr>
+          <tr><td>corrector delay</td><td>BRAM 1024 beats (2048 samples)</td><td>absorbs the whole estimate latency (section B)</td></tr>
+        </tbody>
+      </table>
+      <p class="card-note">
+        Every width above is a parameter or localparam in the committed Verilog — the guard-bit
+        arithmetic (<code>ACC_W = 2·WD + 1 + log₂(CP_LEN·M) + GUARD</code> and its correlator
+        twin) is written in the source, so the no-clip claims are checkable by reading one line.
+      </p>
+      <div class="detail-links">
+        <a href="sync-rtl-blocks.html">Back to the block internals →</a>
+        <a href="ofdm-algorithm.html">The equations these blocks implement →</a>
+        <a href="project-zedboard-ofdm.html">Main ZedBoard project →</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script type="module">
+    import { profile, nav, footerText } from "./assets/js/data.js?v=20261209c";
+    import { renderNav, renderFooter } from "./assets/js/render.js?v=20261209c";
+    renderNav(document.getElementById("nav"), { siteTitle: profile.name, items: nav });
+    renderFooter(document.getElementById("footer"), footerText);
+  </script>
+</body>
+</html>
