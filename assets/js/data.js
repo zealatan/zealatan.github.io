@@ -6,14 +6,12 @@ export const profile = {
     "I take wireless PHY from DSP algorithm to verified silicon — backed by industry experience in FPGA-based SoC validation and cellular modems.",
   email: "zealatan@gmail.com",
   linkedin: "https://www.linkedin.com/in/bumhee-lee-357417138/",
-  github: "https://github.com/zealatan",
 };
 
 export const nav = [
   { label: "FPGA", href: "index.html#fpga" },
   { label: "Research", href: "index.html#research" },
   { label: "Demos", href: "demos.html" },
-  { label: "GitHub", href: profile.github },
 ];
 
 
@@ -42,7 +40,6 @@ export const sections = [
           "Measured Range-Doppler map: live walking human detected at +15.9 dB over a static control",
         links: [
           { label: "Project details →", href: "project-zedboard-ofdm.html" },
-          { label: "Source on GitHub →", href: "https://github.com/zealatan/zedboard-ad9361-ofdm-loopback" },
         ],
       },
       {

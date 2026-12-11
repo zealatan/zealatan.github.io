@@ -29,7 +29,6 @@ export function renderHero(container, profile) {
       <a href="#projects">↓ View Projects</a>
       <a href="mailto:${profile.email}">✉ ${profile.email}</a>
       <a href="${profile.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a href="${profile.github}" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
   `;
 }
