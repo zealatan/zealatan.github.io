@@ -35,7 +35,44 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">A</span>Verification matrix — which gate proves what</h2>
+      <h2><span class="step-num">A</span>How the evidence is layered</h2>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 372" role="img" aria-labelledby="sync-ev-title">
+          <title id="sync-ev-title">Five layers of verification evidence for the synchronizer RTL, from block-level golden equivalence up through chain equivalence, stress and robustness, system integration, and property-level evidence (assertions, mutation, soak) with timing and CDC reports</title>
+          <defs>
+            <marker id="eva" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <rect x="20"  y="296" width="860" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="36" y="318" font-size="12" font-weight="700" fill="#1c2b4a">① block equivalence</text>
+            <text x="36" y="336" font-size="10" fill="#5b6472">each module vs its integer golden model, output ports only, 0 LSB — correlator, peak detector, rate adapter, CFO estimate/correct</text>
+            <rect x="20"  y="232" width="860" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="36" y="254" font-size="12" font-weight="700" fill="#1c2b4a">② chain equivalence</text>
+            <text x="36" y="272" font-size="10" fill="#5b6472">sync_top_l2 end to end vs the composed golden on 11 CFO vectors + 8 timing/AWGN vectors + a real hardware capture</text>
+            <rect x="20"  y="168" width="860" height="56" rx="6" fill="#e7ecf6" stroke="#2c3e63" stroke-width="1.2" />
+            <text x="36" y="190" font-size="12" font-weight="700" fill="#1c2b4a">③ stress &amp; robustness</text>
+            <text x="36" y="208" font-size="10" fill="#5b6472">gapped tvalid · full-scale saturation · D-switch flush · mid-stream reset · random power-up state — same answers, or the gate fails</text>
+            <rect x="20"  y="104" width="860" height="56" rx="6" fill="#e7ecf6" stroke="#2c3e63" stroke-width="1.2" />
+            <text x="36" y="126" font-size="12" font-weight="700" fill="#1c2b4a">④ system integration</text>
+            <text x="36" y="144" font-size="10" fill="#5b6472">l2_top: CDC FIFO → rate adapter → sync chain on two clocks, both RAM styles, D = 1/2/4/8, plus a deliberately overdriven write clock that forces real drops</text>
+            <rect x="20"  y="40"  width="860" height="56" rx="6" fill="#fbe8da" stroke="#c05717" stroke-width="1.2" />
+            <text x="36" y="62" font-size="12" font-weight="700" fill="#1c2b4a">⑤ properties &amp; implementation</text>
+            <text x="36" y="80" font-size="10" fill="#5b6472">CDC FIFO: 23 bound SVA properties with non-vacuity checks · 18-mutant fault injection · 1 000 000-word soak × 7 clock ratios × 3 seeds · report_cdc + timing reports</text>
+            <line x1="860" y1="294" x2="860" y2="100" stroke="#1c2b4a" stroke-width="1.3" marker-end="url(#eva)" />
+            <text x="22" y="26" font-size="11" font-weight="700" fill="#1c2b4a">each layer catches what the layer below cannot see — bottom to top: arithmetic → composition → timing of valid → integration → protocol &amp; physical</text>
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">
+        Verification here is simulation (Verilator and xsim) plus out-of-context place-and-route.
+        The sync chain itself was <em>not</em> run on the board — see the scope section below.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">B</span>Verification matrix — which gate proves what</h2>
       <p>
         The method is the same everywhere: an integer golden model per block, committed test
         vectors, and Verilator harnesses that compare <em>output ports only, full length</em> —
@@ -46,39 +83,45 @@
         <tbody>
           <tr>
             <td><code>preamble_corr_tern</code></td>
-            <td><code>corr_golden.py</code> · <code>gen_tern.py</code></td>
-            <td><code>tb/corr_ssr_tb.v</code> · chain gates</td>
-            <td>L=2 SSR lanes bit-exact vs the L=1 reference and the integer golden; 64-sample warm-up gating</td>
+            <td><code>corr_golden.py</code> · ternary taps from <code>gen_taps.py</code></td>
+            <td>xsim bring-up testbenches, then the chain gates</td>
+            <td>metric stream, <code>m_start</code> and <code>lock</code> equal the fixed-point golden bit-exact (0&nbsp;LSB) on every vector; on the real capture <code>m_start</code> = 44097, the software result, with 0-sample error</td>
           </tr>
           <tr>
             <td><code>peak_detect_l2</code></td>
-            <td><code>peak_detector</code> (L=1 reference)</td>
-            <td><code>tb/pdl2_sweep.py</code> · <code>tb/pd_vec_compare.py</code></td>
-            <td>same <code>m_start</code>/<code>lock</code> values at the same commit instants as the unpipelined reference (only latency grows); even- and odd-P boundary lanes both exercised</td>
+            <td>chained-scalar oracle (the pre-pipeline single-cycle logic)</td>
+            <td><code>tb/pdl2_sweep.py</code></td>
+            <td>the pipelined RTL is bit-exact against the oracle across even and odd period lengths (period boundary on lane 0 or lane 1) and many spike positions</td>
           </tr>
           <tr>
             <td>scheduler (in <code>sync_top_l2</code>)</td>
             <td>— (two registers)</td>
             <td><code>rtl_l2top_gates.py</code></td>
-            <td>the golden composition is evaluated at the RTL's <em>own</em> arm-time <code>fstart = m_start + P</code>; a scheduler bug would break the bit-exact match downstream</td>
+            <td>the golden composition is evaluated at the RTL's <em>own</em> arm-time <code>fstart = m_start + P</code>, so a scheduler bug breaks the bit-exact match downstream</td>
           </tr>
           <tr>
             <td><code>cfo_cp_autocorr_l2</code></td>
-            <td><code>cfo_golden.py</code></td>
+            <td><code>cfo_golden.py</code> (int64 accumulate)</td>
             <td><code>rtl_cfo_l2_gates.py</code></td>
-            <td>produces the <em>same R</em> as the L=1 <code>cfo_cp_autocorr</code> over the same windows; accumulator never clips (1 guard bit, ACC_W = 41)</td>
+            <td>RTL <code>frac_phase</code> equals the golden estimate exactly; the accumulator has a guard bit sized so 128 products cannot clip</td>
           </tr>
           <tr>
             <td><code>cordic_atan2</code></td>
-            <td>integer golden (same iteration)</td>
-            <td><code>rtl_cfo_gates.py</code> · <code>rtl_cfo_l2_gates.py</code></td>
-            <td>angle matches the golden integer model exactly; &lt; 1 LSB vs ideal atan2 at N_ITER = 14</td>
+            <td>integer CORDIC with the arctan table copied from the RTL</td>
+            <td><code>cfo_gates.py</code> · chain gates</td>
+            <td>angle matches the golden integer model; vs exact <code>atan2</code> the error is about 1&nbsp;LSB at the real operating point and 54&nbsp;LSB on the adversarial 30-case reference set (limit 64) — both recorded, see section E</td>
           </tr>
           <tr>
             <td><code>cfo_corrector_l2</code></td>
-            <td><code>cfo_golden.estimate/correct</code></td>
-            <td><code>rtl_l2top_gates.py</code> (A)</td>
-            <td>corrected output stream bit-exact against <code>rate_adapter_golden → cfo_golden</code> composed at the RTL's fstart; <code>frac_phase</code> equals the golden estimate exactly</td>
+            <td><code>cfo_golden.correct</code> (256-entry Q1.15 ROM, <code>&gt;&gt;&gt;15</code> floor, 16-bit wrap)</td>
+            <td><code>rtl_l2top_gates.py</code> · <code>rtl_cfo_l2_gates.py</code></td>
+            <td>corrected stream bit-exact against the golden composition at the RTL's fstart; rotator within 1&nbsp;LSB of the software reference's rotator CSV</td>
+          </tr>
+          <tr>
+            <td><code>rate_adapter</code></td>
+            <td><code>rate_adapter_golden.py</code></td>
+            <td><code>rate_rtl_gates.py</code></td>
+            <td>per-vector output sample-exact at its D; D = 1 bypass is an identity; gapped input gives the same output as always-valid; a D switch mid-stream flushes cleanly with the pending half-pair discarded</td>
           </tr>
         </tbody>
       </table>
@@ -90,17 +133,17 @@
           <tr>
             <td>full-chain equivalence</td>
             <td><code>rtl_cfo_l2_gates.py</code></td>
-            <td>both-lane de-interleaved output equals the saturating golden over the full run (rail check included); 6 seeds give 6 distinct lock points; recovery after a mid-stream reset at sample 5000 (<code>lock</code>, <code>m_start</code>, ε re-acquired) — recorded banner: <em>CFO L=2 GATES: ALL PASS</em></td>
+            <td>five checks, banner <em>CFO L=2 GATES: ALL PASS</em>: (1) 11 CFO vectors and (2) 8 timing/AWGN vectors plus the real capture — de-interleaved L=2 output equals the L=1 golden; (3) forced full-scale saturation on both lanes equals the saturating golden with the rails actually hit and no wrap; (4) six random power-up states give <em>one</em> distinct result; (5) a reset at sample 5000 re-locks and re-estimates (|ε̂| &lt; 0.02 on the real capture)</td>
           </tr>
           <tr>
             <td>gapped-valid robustness</td>
             <td><code>rtl_gapped_gates.py</code></td>
-            <td>identical results when <code>tvalid</code> runs at reduced duty patterns — the chain's answers do not depend on beat timing, which is what lets the rate adapter express decimation as gapped valid</td>
+            <td>tvalid driven at duty 1/2, 1/4, 1/8 and random with multi-thousand-cycle gaps over several seeds: <code>m_start</code>, <code>lock</code>, <code>frac_phase</code> and every corrected sample are identical to the always-valid run, on the real capture, the CFO vectors and odd-offset vectors — the property that lets decimation be expressed as gapped valid</td>
           </tr>
           <tr>
-            <td>E2E integration (A/B)</td>
+            <td>E2E integration</td>
             <td><code>rtl_l2top_gates.py</code></td>
-            <td>(A) steady stream: lock, zero drops, bit-exact corrected output — run for <em>both</em> RAM_STYLEs (distributed, block); (B) a deliberately overdriven write clock (~2.7×) inside the first frame forces real FIFO drops: exact drop accounting (driver count == <code>drop_count_rd</code>), lock on a later frame, bit-exact output vs golden on the <em>accepted</em> stream</td>
+            <td>two-clock (8138 / 8130 ps) simulation of FIFO → rate adapter → sync chain, both RAM styles, D = 1/2/4/8: corrected output bit-exact vs the golden composition, ε exact, <code>m_start</code> equal to the documented per-D offsets (0 / 7 / 14 / 15); an overdriven write clock inside the first frame forces real drops (755 in the recorded run), driver count equals <code>drop_count_rd</code>, lock on a later frame, post-drop stream bit-exact vs golden on the <em>accepted</em> samples</td>
           </tr>
           <tr>
             <td>timing closure</td>
@@ -110,14 +153,149 @@
         </tbody>
       </table>
       <p class="card-note">
-        File names are as committed in the repository; the gates are CI-runnable (numpy +
-        Verilator; the rate-adapter gates add scipy for coefficient design). Gates whose pass
-        banners are reproduced above print them at the end of each run.
+        File names are as committed. The gates are CI-runnable (numpy + Verilator; the rate-adapter
+        gates add scipy for coefficient design).
       </p>
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">B</span>Timeline — from lock to the first corrected sample</h2>
+      <h2><span class="step-num">C</span>Techniques — what each one catches</h2>
+      <table class="port-table">
+        <thead><tr><th>technique</th><th>failure class it exposes</th><th>how it is applied here</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>bit-exact integer golden</td>
+            <td>rounding, saturation, sign-extension and width errors</td>
+            <td>no float in any datapath model: the CFO golden accumulates in int64, runs the integer CORDIC and integer NCO ROM; float is allowed only to compute a <em>reference angle</em> for the accuracy check</td>
+          </tr>
+          <tr>
+            <td>committed vectors + checksums</td>
+            <td>silent drift of stimuli between runs and machines</td>
+            <td>fixed seeds; the CFO manifest records the injected ε, expected <code>frac_phase</code>, tolerance and SHA-256; a numpy-only subset re-runs on a laptop with no vendor tools</td>
+          </tr>
+          <tr>
+            <td>output-ports-only comparison</td>
+            <td>a testbench that grades the design by its own internals</td>
+            <td>harnesses see only the ports, full length — nothing inside the RTL is instrumented</td>
+          </tr>
+          <tr>
+            <td>oracle sweep over a boundary class</td>
+            <td>a corner reached only by some parameter values</td>
+            <td>even vs odd period length moves the period boundary between lanes; both are swept against the oracle</td>
+          </tr>
+          <tr>
+            <td>gapped-valid stress</td>
+            <td>state that advances on idle beats; behaviour that depends on beat timing</td>
+            <td>duty 1/2, 1/4, 1/8 and random with long gaps; results must be identical to always-valid</td>
+          </tr>
+          <tr>
+            <td>corner forcing</td>
+            <td>wraparound, half-pair residue, unhandled overflow</td>
+            <td>full-scale −32768 on both lanes; a D switch timed so a half-pair is pending; an overdriven write clock that makes the FIFO drop for real</td>
+          </tr>
+          <tr>
+            <td>reset and power-up</td>
+            <td>uninitialised state; failure to recover</td>
+            <td>mid-stream reset must re-lock and re-estimate; six random register initialisations (Verilator <code>--x-initial unique</code>) must all give one identical result</td>
+          </tr>
+          <tr>
+            <td>bound assertions with non-vacuity</td>
+            <td>protocol and CDC-invariant violations in cycles no test thought of</td>
+            <td>23 SVA properties bound into the CDC FIFO; each has an antecedent counter, and the gate fails if any property never fired in any run — so a pass cannot be vacuous</td>
+          </tr>
+          <tr>
+            <td>mutation testing</td>
+            <td>a test suite that would not notice a bug</td>
+            <td>18 bugs injected one at a time into a copy of the FIFO RTL (golden source untouched): 17 detected, the single miss is a safe-direction mutant (section E)</td>
+          </tr>
+          <tr>
+            <td>soak across clock ratios</td>
+            <td>rare interleavings between two unrelated clocks</td>
+            <td>1 000 000 words × 7 clock ratios × 3 seeds = 21 runs, 0 errors, 0 SVA violations</td>
+          </tr>
+          <tr>
+            <td>independent-reference accuracy gates</td>
+            <td>an estimator that is bit-exact to a wrong golden</td>
+            <td>noiseless |ε̂−ε| within about 2&nbsp;LSB; with AWGN within 3σ; residual CFO after correction ≤ 1×10⁻³; timing (<code>m_start</code>) unchanged across the whole tested ε ∈ [−0.45, +0.45]</td>
+          </tr>
+          <tr>
+            <td>real hardware capture as a vector</td>
+            <td>assumptions that only a real front-end violates</td>
+            <td>a genuine hardware capture (~3.97 frame periods): <code>m_start</code> = 44097 and a small ε̂ that is reported, not tuned away (section E)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">D</span>Bugs the gates actually caught</h2>
+      <p>
+        The point of a gate is that it fails. These are defects found by this verification, each
+        recorded before it was fixed.
+      </p>
+      <table class="port-table">
+        <thead><tr><th>found by</th><th>what was wrong</th><th>fix</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>impulse gate on the rate adapter</td>
+            <td>a concatenation is always unsigned in Verilog, so the raw <code>{{20{sign}},c}</code> form silently made the whole sum expression unsigned and zero-extended the negative partial sums — they wrapped as +2³⁵ and surfaced as saturations</td>
+            <td><code>$signed()</code> around the concatenation, with the reason left in the source comment</td>
+          </tr>
+          <tr>
+            <td>first E2E driver run</td>
+            <td>streaming began on the <code>arst_n</code> edge, so the FIFO's write-domain reset synchronizer silently dropped the first two beats — every case failed with <code>m_start</code> off by 4</td>
+            <td>an 8-write-clock warm-up; the contract "tvalid is ignored during reset" binds the source too</td>
+          </tr>
+          <tr>
+            <td>the mutation harness itself</td>
+            <td>mutant M7 referenced a signal before its declaration, failed to compile, and was scored "not detected" — a false negative that looked like a coverage gap</td>
+            <td>a non-compiling mutant is now classed <code>BUILD_FAIL</code>, never a silent miss; M7 was re-injected and is detected</td>
+          </tr>
+          <tr>
+            <td>writing the SVA under xsim</td>
+            <td>sampling a bound output port inside one property returned X in the streaming block instance even though its three addends sampled 0</td>
+            <td>the bound is computed locally from the addends, plus a procedural mismatch check in the reactive region where the port samples cleanly</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">E</span>Recorded findings, and what this does not prove</h2>
+      <table class="port-table">
+        <thead><tr><th>finding</th><th>what the record says</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>one mutant is not caught — correctly</td>
+            <td>M1 compares <code>wr_gray</code> instead of <code>wr_gray_next</code>, asserting full one slot <em>early</em> (usable depth DEPTH−1): the safe direction, with no loss, duplication or reorder for any test to see. Its dangerous twin M1b — full one word late — corrupts data and is caught by eight tests and several assertions</td>
+          </tr>
+          <tr>
+            <td>two layers, not one</td>
+            <td>mutants MP1 (bypass word routed to the wrong slot) and MC1 (empty flag one read-cycle early) are caught by the scoreboard tests but trip no assertion; mutants M9, M10 and M11 each trip exactly one assertion (<code>sticky_hold</code>, <code>snapshot_update</code>, <code>clear_single_pulse</code>), the ones added to target them — which is why both the scoreboard and the SVA set exist</td>
+          </tr>
+          <tr>
+            <td>real-capture ε̂ is not zero</td>
+            <td>the four frame occurrences estimate −49, −103, −87 and −97 LSB (mean ≈ −0.0013 subcarrier spacings): a small <em>consistent</em> offset, not zero-mean noise. Its cause is <strong>not identified</strong> (candidates recorded: sub-LSB residual CFO, LO or IQ imbalance, a timing-induced phase slope across the CP window). At about 1/8 of the ~10⁻² 16-QAM demodulation tolerance it has no functional impact. The golden gate estimates at the first occurrence and the RTL necessarily at the second (<code>fstart = m_start + P</code>), hence −0.00075 vs −0.00157</td>
+          </tr>
+          <tr>
+            <td>two CORDIC numbers are not a contradiction</td>
+            <td>~1&nbsp;LSB comes from feeding real OFDM autocorrelation phasors after the top-32 slice (the operating-point accuracy); 54&nbsp;LSB comes from the adversarial 30-case set against exact <code>atan2</code>. Both are kept because they answer different questions</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:26px;">Scope — what this evidence does not show</h3>
+      <ul>
+        <li>It is <strong>simulation plus out-of-context place-and-route</strong>; the synchronization chain has not been run on the board.</li>
+        <li><strong>Equivalence is to the golden models.</strong> A bit-exact match proves the RTL implements the model, not that the model is the right algorithm — that rests on the algorithm-level validation against the software reference and the accuracy gates above.</li>
+        <li><strong>Assertions cover the CDC FIFO.</strong> The datapath blocks are proven by bit-exact equivalence instead; there are no assertions bound into them.</li>
+        <li><strong>Metastability is bounded, not proven away.</strong> Every functional mutant was caught, but zero-delay simulation cannot show a missing synchronizer's failure; that residue is covered by the 2FF synchronizers' MTBF statement and the <code>report_cdc</code> result on the project page.</li>
+        <li>The soak runs 10⁶ words per run; rarer interleavings than that are bounded by the constraints, not exercised.</li>
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">F</span>Timeline — from lock to the first corrected sample</h2>
       <div class="diagram-card">
         <svg viewBox="0 0 900 360" role="img" aria-labelledby="sync-tl-title">
           <title id="sync-tl-title">Timeline of the sync chain: during period N the peak detector gathers max-hold statistics and locks at the period close; the scheduler fires once and sets the frame origin one full period ahead; inside period N plus one, four cyclic-prefix windows between samples 832 and 1728 after the origin feed the autocorrelation, the CORDIC returns the angle 15 clocks later, and the corrector's 2048-sample BRAM delay means the rotation is applied from exactly the frame origin</title>
@@ -186,7 +364,7 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">C</span>Number formats — every boundary, one row</h2>
+      <h2><span class="step-num">G</span>Number formats — every boundary, one row</h2>
       <table class="port-table">
         <thead><tr><th>boundary</th><th>format</th><th>why</th></tr></thead>
         <tbody>
@@ -203,7 +381,7 @@
           <tr><td>angle ε̂</td><td>Q1.15 (16 b), &lt; 1 LSB error</td><td>N_ITER = 14 micro-rotations, shift-add only</td></tr>
           <tr><td>NCO</td><td>32 b phase accumulator · step_word 32 b</td><td>advances 2·step per beat; lane1 = lane0 + step</td></tr>
           <tr><td>rotation</td><td>COS/SIN BRAM ROM 256 × S16, products ≫ 15</td><td>Q15 rotation, block-ROM lookup — no DSP for the table</td></tr>
-          <tr><td>corrector delay</td><td>BRAM 1024 beats (2048 samples)</td><td>absorbs the whole estimate latency (section B)</td></tr>
+          <tr><td>corrector delay</td><td>BRAM 1024 beats (2048 samples)</td><td>absorbs the whole estimate latency (section F)</td></tr>
         </tbody>
       </table>
       <p class="card-note">
