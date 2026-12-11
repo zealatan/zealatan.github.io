@@ -201,6 +201,107 @@
           <tr><td>8</td><td>246 MSPS</td><td>30.75 MSPS</td><td>1/8</td></tr>
         </tbody>
       </table>
+
+      <h3 style="margin-top:28px;">Control — the two tiny FSMs that make the beat contract hold</h3>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 430" role="img" aria-labelledby="l2-fsm-title">
+          <title id="l2-fsm-title">Control of the rate adapter: the two-state output pairing FSM inside each halfband stage that reassembles decimated samples into L equals 2 beats, the one-cycle flush state machine raised on a decimation switch, and the enable chain plus output mux of the three-stage cascade</title>
+          <defs>
+            <marker id="l2fsma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+            <marker id="l2fsmo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#c05717" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <!-- ============ pairing FSM (left) ============ -->
+            <text x="24" y="30" font-size="12" font-weight="700" fill="#1c2b4a">① output pairing FSM — one per hb2_l2 stage (reg <tspan font-family="ui-monospace, Menlo, Consolas, monospace">phase</tspan>)</text>
+            <text x="24" y="46" font-size="9.5" fill="#5b6472">the ÷2 stage produces ONE sample per accepted beat; this FSM re-packs them two-at-a-time into L=2 beats</text>
+
+            <ellipse cx="150" cy="150" rx="62" ry="36" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.4" />
+            <text x="150" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2b4a">COLLECT</text>
+            <text x="150" y="160" text-anchor="middle" font-size="8.5" fill="#5b6472">phase = 0 · pend empty</text>
+
+            <ellipse cx="420" cy="150" rx="62" ry="36" fill="#e7ecf6" stroke="#2c3e63" stroke-width="1.4" />
+            <text x="420" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2b4a">EMIT</text>
+            <text x="420" y="160" text-anchor="middle" font-size="8.5" fill="#5b6472">phase = 1 · pend holds lane0</text>
+
+            <!-- reset arrow -->
+            <line x1="62" y1="90" x2="105" y2="122" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fsma)" />
+            <text x="30" y="84" font-size="9" fill="#5b6472">reset / flush</text>
+
+            <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="8.5">
+              <path d="M 210 132 C 270 100 350 100 362 130" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fsma)" />
+              <text x="236" y="102" fill="#2c3e63">yv: pend ← sample (future lane0)</text>
+              <path d="M 362 172 C 350 202 270 202 209 169" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fsma)" />
+              <text x="222" y="214" fill="#2c3e63">yv: beat {sample, pend} out · m_tvalid=1</text>
+              <path d="M 118 180 C 100 216 162 218 172 184" fill="none" stroke="#9aa3b2" stroke-width="1.1" marker-end="url(#l2fsma)" />
+              <text x="106" y="232" fill="#5b6472">!yv</text>
+              <path d="M 390 180 C 372 216 434 218 444 184" fill="none" stroke="#9aa3b2" stroke-width="1.1" marker-end="url(#l2fsma)" />
+              <text x="378" y="232" fill="#5b6472">!yv</text>
+            </g>
+            <text x="24" y="262" font-size="9.5" fill="#5b6472">two output samples → one beat ⇒ the rate drop appears ONLY as gapped tvalid (duty 1/D); the beat format never changes.</text>
+
+            <!-- ============ flush FSM (right) ============ -->
+            <text x="560" y="30" font-size="12" font-weight="700" fill="#1c2b4a">② D-switch flush (reg <tspan font-family="ui-monospace, Menlo, Consolas, monospace">d_q</tspan>)</text>
+            <ellipse cx="640" cy="130" rx="52" ry="32" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.4" />
+            <text x="640" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2b4a">RUN</text>
+            <text x="640" y="141" text-anchor="middle" font-size="8.5" fill="#5b6472">d_q = d_sel</text>
+            <ellipse cx="830" cy="130" rx="52" ry="32" fill="#fbe8da" stroke="#c05717" stroke-width="1.4" />
+            <text x="830" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="#c05717">FLUSH</text>
+            <text x="830" y="141" text-anchor="middle" font-size="8.5" fill="#5b6472">exactly 1 cycle</text>
+            <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="8.5">
+              <path d="M 688 114 C 720 94 750 94 782 112" fill="none" stroke="#c05717" stroke-width="1.2" marker-end="url(#l2fsmo)" />
+              <text x="700" y="92" fill="#c05717">d_sel ≠ d_q</text>
+              <path d="M 782 148 C 750 168 720 168 688 150" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fsma)" />
+              <text x="706" y="180" fill="#2c3e63">next cycle</text>
+              <path d="M 608 102 C 590 66 652 64 662 100" fill="none" stroke="#9aa3b2" stroke-width="1.1" marker-end="url(#l2fsma)" />
+              <text x="586" y="58" fill="#5b6472">d_sel = d_q</text>
+            </g>
+            <text x="560" y="206" font-size="9" fill="#5b6472">FLUSH zeroes every delay line, the t0–t5 valid pipe and the</text>
+            <text x="560" y="219" font-size="9" fill="#5b6472">pairing register (pending half-pair discarded) — so the first</text>
+            <text x="560" y="232" font-size="9" fill="#5b6472">beat after a switch starts at an even sample index on lane0,</text>
+            <text x="560" y="245" font-size="9" fill="#5b6472">bit-exact vs the golden&#8217;s zero history. No settle window needed.</text>
+
+            <!-- ============ cascade enable chain (bottom) ============ -->
+            <text x="24" y="300" font-size="12" font-weight="700" fill="#1c2b4a">③ cascade enables + output mux (structural — no further state)</text>
+            <rect x="24" y="314" width="96" height="44" rx="6" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.1" />
+            <text x="72" y="334" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1c2b4a">input beats</text>
+            <text x="72" y="348" text-anchor="middle" font-size="8.5" fill="#5b6472">246 MSPS</text>
+            <rect x="160" y="314" width="118" height="44" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="219" y="334" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1c2b4a">hb2_l2 stage 1</text>
+            <text x="219" y="348" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">en: D≥2</text>
+            <rect x="318" y="314" width="118" height="44" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="377" y="334" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1c2b4a">hb2_l2 stage 2</text>
+            <text x="377" y="348" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">en: s1_v · D≥4</text>
+            <rect x="476" y="314" width="118" height="44" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="535" y="334" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1c2b4a">hb2_l2 stage 3</text>
+            <text x="535" y="348" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">en: s2_v · D=8</text>
+            <rect x="648" y="306" width="92" height="60" rx="6" fill="#e7ecf6" stroke="#2c3e63" stroke-width="1.2" />
+            <text x="694" y="330" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1c2b4a">mux (d_q)</text>
+            <text x="694" y="344" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">00·01·10·11</text>
+            <text x="694" y="357" text-anchor="middle" font-size="8.5" fill="#5b6472">registered once</text>
+            <rect x="780" y="314" width="100" height="44" rx="6" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.1" />
+            <text x="830" y="334" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1c2b4a">output beats</text>
+            <text x="830" y="348" text-anchor="middle" font-size="8.5" fill="#5b6472">duty 1/D</text>
+            <line x1="120" y1="336" x2="158" y2="336" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fsma)" />
+            <line x1="278" y1="336" x2="316" y2="336" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fsma)" />
+            <line x1="436" y1="336" x2="474" y2="336" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fsma)" />
+            <line x1="594" y1="336" x2="646" y2="336" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fsma)" />
+            <line x1="740" y1="336" x2="778" y2="336" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#l2fsma)" />
+            <text x="24" y="392" font-size="9" fill="#5b6472">D=1 bypasses everything (beat format and order preserved); each enabled stage runs the same t0–t5 pipeline at II=1 with a 5-deep valid pipe — gapped-input staleness is discarded by the valid pipe, never by enable gating.</text>
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">
+        All the sequencing in the adapter fits in two one-bit state machines. The pairing FSM is
+        why decimation is visible <em>only</em> as gapped <code>tvalid</code> — every stage re-packs
+        its single-sample stream into the same {sample1, sample0} beat before handing it on. The
+        flush FSM is why a <code>D</code> switch needs no settling window: one clear cycle
+        reproduces the golden model&#8217;s zero history exactly, which is what lets the gates
+        compare RTL and golden bit-for-bit across mode changes.
+      </p>
     </section>
 
     <section class="detail-section">
