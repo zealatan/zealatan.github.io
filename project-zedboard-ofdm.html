@@ -493,7 +493,7 @@
         <table class="port-table">
           <thead><tr><th></th><th>LTE downlink (TS 36.211)</th><th>NR downlink (TS 38.211)</th></tr></thead>
           <tbody>
-            <tr><td>Subcarrier spacing</td><td>15 kHz</td><td>15 &#183; 2<sup>&mu;</sup> kHz, &mu; = 0&hellip;3 (which of them come first is still open)</td></tr>
+            <tr><td>Subcarrier spacing</td><td>15 kHz</td><td>15 &#183; 2<sup>&mu;</sup> kHz, &mu; = 0&hellip;3, all supported in the waveform layer</td></tr>
             <tr><td>Symbols per slot (normal CP)</td><td>7, slot = 0.5 ms</td><td>14, slot = 1 ms / 2<sup>&mu;</sup></td></tr>
             <tr><td>Cyclic prefix, normal (in units of T<sub>s</sub> = 1/(15000&#183;2048) s)</td><td>160 for the first symbol of a slot, 144 for the other six</td><td>144&#183;2<sup>&minus;&mu;</sup> for every symbol, <strong>plus 16</strong> (not scaled) for <code>l = 0</code> and <code>l = 7&#183;2<sup>&mu;</sup></code> within the subframe; at &mu;=0 identical to LTE</td></tr>
             <tr><td>Cyclic prefix, extended</td><td>512, six symbols per slot</td><td>512&#183;2<sup>&minus;&mu;</sup>, no first-symbol exception (&mu;=2 only)</td></tr>
@@ -558,6 +558,103 @@
           </svg>
         </div>
         <p class="diagram-caption">The DC rule is the easiest place to get a waveform wrong while still passing a round-trip test, which is why it is a named check in the plan.</p>
+
+        <h3>Frames, not slots</h3>
+        <div class="diagram-card">
+          <svg viewBox="0 0 980 368" role="img" aria-labelledby="mr-frame-title">
+            <title id="mr-frame-title">Frame structure: a 10 ms frame of 10 subframes, with the synchronization positions; slots per subframe for LTE and NR numerologies 0 to 3; and the LTE PBCH spread over four frames</title>
+            <g font-family="IBM Plex Sans, sans-serif" font-size="11" text-anchor="middle">
+              <text x="20" y="18" font-weight="600" fill="#5b6472" text-anchor="start">One radio frame, 10 ms</text>
+              <rect x="130.0" y="30" width="74.0" height="34" fill="#f6d9c4" stroke="#c05717" stroke-width="1"/>
+              <text x="167.0" y="52" fill="#1c2b4a">0</text>
+              <rect x="204.0" y="30" width="74.0" height="34" fill="#e8ecf3" stroke="#1c2b4a" stroke-width="1"/>
+              <text x="241.0" y="52" fill="#1c2b4a">1</text>
+              <rect x="278.0" y="30" width="74.0" height="34" fill="#e8ecf3" stroke="#1c2b4a" stroke-width="1"/>
+              <text x="315.0" y="52" fill="#1c2b4a">2</text>
+              <rect x="352.0" y="30" width="74.0" height="34" fill="#e8ecf3" stroke="#1c2b4a" stroke-width="1"/>
+              <text x="389.0" y="52" fill="#1c2b4a">3</text>
+              <rect x="426.0" y="30" width="74.0" height="34" fill="#e8ecf3" stroke="#1c2b4a" stroke-width="1"/>
+              <text x="463.0" y="52" fill="#1c2b4a">4</text>
+              <rect x="500.0" y="30" width="74.0" height="34" fill="#f6d9c4" stroke="#c05717" stroke-width="1"/>
+              <text x="537.0" y="52" fill="#1c2b4a">5</text>
+              <rect x="574.0" y="30" width="74.0" height="34" fill="#e8ecf3" stroke="#1c2b4a" stroke-width="1"/>
+              <text x="611.0" y="52" fill="#1c2b4a">6</text>
+              <rect x="648.0" y="30" width="74.0" height="34" fill="#e8ecf3" stroke="#1c2b4a" stroke-width="1"/>
+              <text x="685.0" y="52" fill="#1c2b4a">7</text>
+              <rect x="722.0" y="30" width="74.0" height="34" fill="#e8ecf3" stroke="#1c2b4a" stroke-width="1"/>
+              <text x="759.0" y="52" fill="#1c2b4a">8</text>
+              <rect x="796.0" y="30" width="74.0" height="34" fill="#e8ecf3" stroke="#1c2b4a" stroke-width="1"/>
+              <text x="833.0" y="52" fill="#1c2b4a">9</text>
+              <text x="122" y="52" text-anchor="end" fill="#5b6472">subframe</text>
+              <text x="130" y="82" text-anchor="start" fill="#c05717" font-size="10">LTE: PSS + SSS in subframes 0 and 5 (the SSS differs between them, which gives frame timing)</text>
+              <text x="130" y="96" text-anchor="start" fill="#5b6472" font-size="10">NR: the SS/PBCH blocks of a burst sit inside one 5 ms half-frame (subframes 0&#8211;4 or 5&#8211;9)</text>
+              <text x="20" y="116" font-weight="600" fill="#5b6472" text-anchor="start">Slots inside one subframe (1 ms)</text>
+              <text x="122" y="141" text-anchor="end" fill="#1c2b4a">LTE 15 kHz</text>
+              <rect x="130.0" y="124" width="370.0" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <rect x="500.0" y="124" width="370.0" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <text x="878" y="141" text-anchor="start" fill="#5b6472" font-size="10">20 slots / frame</text>
+              <text x="122" y="175" text-anchor="end" fill="#1c2b4a">NR &#956;=0, 15 kHz</text>
+              <rect x="130.0" y="158" width="740.0" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <text x="878" y="175" text-anchor="start" fill="#5b6472" font-size="10">10 slots / frame</text>
+              <text x="122" y="209" text-anchor="end" fill="#1c2b4a">NR &#956;=1, 30 kHz</text>
+              <rect x="130.0" y="192" width="370.0" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <rect x="500.0" y="192" width="370.0" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <text x="878" y="209" text-anchor="start" fill="#5b6472" font-size="10">20 slots / frame</text>
+              <text x="122" y="243" text-anchor="end" fill="#1c2b4a">NR &#956;=2, 60 kHz</text>
+              <rect x="130.0" y="226" width="185.0" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <rect x="315.0" y="226" width="185.0" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <rect x="500.0" y="226" width="185.0" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <rect x="685.0" y="226" width="185.0" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <text x="878" y="243" text-anchor="start" fill="#5b6472" font-size="10">40 slots / frame</text>
+              <text x="122" y="277" text-anchor="end" fill="#1c2b4a">NR &#956;=3, 120 kHz</text>
+              <rect x="130.0" y="260" width="92.5" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <rect x="222.5" y="260" width="92.5" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <rect x="315.0" y="260" width="92.5" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <rect x="407.5" y="260" width="92.5" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <rect x="500.0" y="260" width="92.5" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <rect x="592.5" y="260" width="92.5" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <rect x="685.0" y="260" width="92.5" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <rect x="777.5" y="260" width="92.5" height="24" fill="#ffffff" stroke="#1c2b4a" stroke-width="1"/>
+              <text x="878" y="277" text-anchor="start" fill="#5b6472" font-size="10">80 slots / frame</text>
+              <text x="20" y="308" font-weight="600" fill="#5b6472" text-anchor="start">LTE PBCH: one codeword over 4 frames (40 ms)</text>
+              <rect x="130.0" y="318" width="185.0" height="30" fill="#cfe3d3" stroke="#3d7a4a"/>
+              <text x="222.5" y="337" fill="#1c2b4a">frame 0: 1/4 of the codeword</text>
+              <rect x="315.0" y="318" width="185.0" height="30" fill="#cfe3d3" stroke="#3d7a4a"/>
+              <text x="407.5" y="337" fill="#1c2b4a">frame 1: 1/4 of the codeword</text>
+              <rect x="500.0" y="318" width="185.0" height="30" fill="#cfe3d3" stroke="#3d7a4a"/>
+              <text x="592.5" y="337" fill="#1c2b4a">frame 2: 1/4 of the codeword</text>
+              <rect x="685.0" y="318" width="185.0" height="30" fill="#cfe3d3" stroke="#3d7a4a"/>
+              <text x="777.5" y="337" fill="#1c2b4a">frame 3: 1/4 of the codeword</text>
+            </g>
+          </svg>
+        </div>
+        <p class="diagram-caption">A frame is 10 ms in both systems, which is why the model works on whole frames rather than single slots: LTE frame timing comes from the subframe-0/5 SSS difference, the LTE PBCH needs four frames, and the NR carrier-phase term accumulates from the start of the subframe.</p>
+
+        <h3>Frame sizes the waveform layer will support</h3>
+        <table class="port-table">
+          <thead><tr><th></th><th>Slot length</th><th>Slots per frame</th><th>OFDM symbols per frame (normal CP)</th></tr></thead>
+          <tbody>
+            <tr><td>LTE, 15 kHz</td><td>0.5 ms</td><td>20</td><td>140</td></tr>
+            <tr><td>NR &mu;=0, 15 kHz</td><td>1 ms</td><td>10</td><td>140</td></tr>
+            <tr><td>NR &mu;=1, 30 kHz</td><td>0.5 ms</td><td>20</td><td>280</td></tr>
+            <tr><td>NR &mu;=2, 60 kHz</td><td>0.25 ms</td><td>40</td><td>560</td></tr>
+            <tr><td>NR &mu;=3, 120 kHz</td><td>0.125 ms</td><td>80</td><td>1120</td></tr>
+          </tbody>
+        </table>
+        <p class="result-note">All of these, with normal and (where defined) extended CP, are in the waveform layer. A frame at 15 kHz and 30.72 MHz sampling is 307,200 samples. Rates above &mu;=3 are out of scope.</p>
+
+        <h3>Where the SS/PBCH blocks go in time</h3>
+        <table class="port-table">
+          <thead><tr><th>Case</th><th>SCS</th><th>First symbol of each candidate block (within the half-frame)</th><th>Order in the plan</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>15 kHz</td><td>{2, 8} + 14&middot;n, n = 0,1 (up to 3 GHz) or 0&hellip;3 (above)</td><td>first</td></tr>
+            <tr><td>B</td><td>30 kHz</td><td>{4, 8, 16, 20} + 28&middot;n, n = 0 or 0,1</td><td>first</td></tr>
+            <tr><td>C</td><td>30 kHz</td><td>{2, 8} + 14&middot;n, n = 0,1 or 0&hellip;3</td><td>first</td></tr>
+            <tr><td>D</td><td>120 kHz</td><td>{4, 8, 16, 20} + 28&middot;n, n = 0&hellip;3, 5&hellip;8, 10&hellip;13, 15&hellip;18</td><td>after A&ndash;C (the waveform already covers &mu;=3)</td></tr>
+            <tr><td>E, F, G</td><td>240&ndash;960 kHz</td><td>FR2 only</td><td>out of scope</td></tr>
+          </tbody>
+        </table>
+        <p class="result-note">From TS 38.213 &sect;4.1 (unlicensed-spectrum variants left out). The block-index bits that depend on the number of candidates are fixed when the SS/PBCH step is written.</p>
       </section>
 
       <section class="detail-section">
@@ -680,8 +777,8 @@
       <section class="detail-section">
         <h2><span class="step-num">3</span>What is in and out of the first step</h2>
         <ul>
-          <li><strong>In:</strong> the waveform layer for LTE and NR (single numerology), the signals and channels in the table, and a channel with noise, timing offset and carrier-frequency offset.</li>
-          <li><strong>Out:</strong> transmit filters, symbol windowing and sample-rate conversion (the specification does not define them, so they would make an implementation choice the reference), data and control channels, multi-numerology carriers, multi-antenna reception.</li>
+          <li><strong>In:</strong> the waveform layer for LTE and for NR numerologies 0&ndash;3, working on whole 10&nbsp;ms frames (four for the LTE PBCH), with normal and extended CP; the signals and channels in the table, with NR SS/PBCH cases A&ndash;C first and D after; and a channel with noise, timing offset and carrier-frequency offset.</li>
+          <li><strong>Out:</strong> transmit filters, symbol windowing and sample-rate conversion (the specification does not define them, so they would make an implementation choice the reference), data and control channels, multi-numerology carriers, numerologies above 120&nbsp;kHz, multi-antenna reception.</li>
           <li><strong>Method:</strong> written from the specifications; the open-source LTE/NR stacks are used only as independent references to compare outputs against, with integer quantities (cyclic-prefix lengths, sample counts, bit sequences) compared exactly and complex samples compared within a stated tolerance.</li>
         </ul>
       </section>
