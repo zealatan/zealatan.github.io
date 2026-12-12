@@ -13,7 +13,7 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="assets/css/style.css?v=20261211b" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261212a" />
 </head>
 
 <body>
@@ -112,6 +112,12 @@
       <p class="diagram-caption">The TX/RX loopback datapath as actually run: both OFDM chains in host SW, the PS serving no-OS IIOD, the PL carrying the stock ADI reference bitstream. The dashed receive front-end is the part since hardened into custom RTL — golden-verified and OOC-timing-closed, not yet on the board (§5).</p>
     </section>
 
+    <div class="tab-bar" role="tablist" aria-label="Project sections">
+      <button class="tab-btn is-active" role="tab" id="tab-loopback" aria-controls="panel-loopback" aria-selected="true" data-tab="loopback">Loopback, ISAC &amp; Sync RTL</button>
+      <button class="tab-btn" role="tab" id="tab-multirat" aria-controls="panel-multirat" aria-selected="false" data-tab="multirat" tabindex="-1">Multi RAT</button>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="panel-loopback" aria-labelledby="tab-loopback">
     <section class="detail-section">
       <h2>At a glance</h2>
       <div class="results-grid">
@@ -396,10 +402,317 @@
         <a href="index.html#fpga">Back to Projects →</a>
       </div>
     </section>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="panel-multirat" aria-labelledby="tab-multirat" hidden>
+      <section class="detail-section">
+        <h2>Multi RAT &mdash; an LTE / NR downlink golden model <span class="status-pill">planned</span></h2>
+        <p>
+          The synchronization chain on the other tab is written for this project&rsquo;s own OFDM preamble. The next
+          step is to put <strong>standard air interfaces</strong> through the same discipline: a Python golden model of the
+          LTE and 5G NR <strong>downlink</strong> transmitter and receiver that later serves as the reference for a
+          fixed-point golden and for RTL. It shares no code with the research simulators on this site, is organised as
+          <code>tx</code> / <code>chan</code> / <code>rx</code> / <code>dump</code> blocks, starts in floating point, and
+          draws its block boundaries where a fixed-point conversion will want them.
+        </p>
+        <p class="result-note">
+          <strong>Status:</strong> only the survey stage is done &mdash; which open-source stacks can serve as independent
+          cross-check references, and what the specifications require. <strong>There is no code, no result and no
+          measurement yet.</strong> This tab defines <em>what will be implemented</em>, starting with the waveform.
+          Quantities below are read from 3GPP TS 38.211 &sect;5.3&ndash;5.4 and &sect;7.4.3, and TS 36.211 &sect;6.6,
+          &sect;6.11&ndash;6.13; the exact exponent forms of the signal equations are still to be re-checked against the
+          page images.
+        </p>
+      </section>
+
+      <section class="detail-section">
+        <h2><span class="step-num">1</span>The waveform layer</h2>
+        <p>
+          LTE and NR downlink share one idea: a grid of complex symbols <code>a[k,l]</code> (subcarrier <em>k</em>, OFDM
+          symbol <em>l</em>) is turned into a time signal by an inverse FFT with a cyclic prefix in front of every symbol.
+          The waveform layer knows nothing about <em>what</em> the grid carries; synchronization signals and broadcast
+          channels only fill the grid. That is why it can be built and verified first, on its own.
+        </p>
+        <div class="diagram-card">
+          <svg viewBox="0 0 900 255" role="img" aria-labelledby="mr-wf-title">
+            <title id="mr-wf-title">Waveform layer: transmit path grid to bin mapping to inverse FFT to cyclic prefix to NR phase term to samples, and the mirrored receive path</title>
+            <defs>
+              <marker id="mrarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker>
+            </defs>
+            <g font-family="IBM Plex Sans, sans-serif" font-size="12" text-anchor="middle">
+              <text x="20" y="22" text-anchor="start" font-size="11" font-weight="600" fill="#5b6472">TRANSMIT</text>
+              <g fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3">
+                <rect x="20" y="34" width="120" height="56" rx="6" />
+                <rect x="170" y="34" width="130" height="56" rx="6" />
+                <rect x="330" y="34" width="110" height="56" rx="6" />
+                <rect x="470" y="34" width="110" height="56" rx="6" />
+                <rect x="610" y="34" width="130" height="56" rx="6" stroke="#c05717" />
+                <rect x="770" y="34" width="110" height="56" rx="6" />
+              </g>
+              <g fill="#1c2b4a">
+                <text x="80" y="58">Resource grid</text><text x="80" y="75" font-size="11" fill="#5b6472">a[k,l] complex</text>
+                <text x="235" y="58">Map to FFT bins</text><text x="235" y="75" font-size="11" fill="#5b6472">DC rule differs</text>
+                <text x="385" y="58">IFFT</text><text x="385" y="75" font-size="11" fill="#5b6472">size N_fft</text>
+                <text x="525" y="58">Add CP</text><text x="525" y="75" font-size="11" fill="#5b6472">first symbol longer</text>
+                <text x="675" y="58">Carrier phase</text><text x="675" y="75" font-size="11" fill="#5b6472">NR only, per symbol</text>
+                <text x="825" y="58">Samples</text><text x="825" y="75" font-size="11" fill="#5b6472">fs = N_fft &#183; &#916;f</text>
+              </g>
+              <g stroke="#1c2b4a" stroke-width="1.3" marker-end="url(#mrarrow)">
+                <line x1="140" y1="62" x2="168" y2="62" /><line x1="300" y1="62" x2="328" y2="62" /><line x1="440" y1="62" x2="468" y2="62" />
+                <line x1="580" y1="62" x2="608" y2="62" /><line x1="740" y1="62" x2="768" y2="62" />
+              </g>
+              <text x="20" y="130" text-anchor="start" font-size="11" font-weight="600" fill="#5b6472">RECEIVE</text>
+              <g fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3">
+                <rect x="20" y="142" width="120" height="56" rx="6" />
+                <rect x="170" y="142" width="130" height="56" rx="6" />
+                <rect x="330" y="142" width="110" height="56" rx="6" />
+                <rect x="470" y="142" width="110" height="56" rx="6" />
+                <rect x="610" y="142" width="130" height="56" rx="6" stroke="#c05717" />
+                <rect x="770" y="142" width="110" height="56" rx="6" />
+              </g>
+              <g fill="#1c2b4a">
+                <text x="80" y="166">Resource grid</text><text x="80" y="183" font-size="11" fill="#5b6472">recovered a[k,l]</text>
+                <text x="235" y="166">Unmap bins</text><text x="235" y="183" font-size="11" fill="#5b6472">drop guard bins</text>
+                <text x="385" y="166">FFT</text><text x="385" y="183" font-size="11" fill="#5b6472">size N_fft</text>
+                <text x="525" y="166">Remove CP</text><text x="525" y="183" font-size="11" fill="#5b6472">window offset d</text>
+                <text x="675" y="166">Undo phase</text><text x="675" y="183" font-size="11" fill="#5b6472">NR only</text>
+                <text x="825" y="166">Samples</text><text x="825" y="183" font-size="11" fill="#5b6472">after channel</text>
+              </g>
+              <g stroke="#1c2b4a" stroke-width="1.3" marker-end="url(#mrarrow)">
+                <line x1="768" y1="170" x2="742" y2="170" /><line x1="608" y1="170" x2="582" y2="170" /><line x1="468" y1="170" x2="442" y2="170" />
+                <line x1="328" y1="170" x2="302" y2="170" /><line x1="168" y1="170" x2="142" y2="170" />
+              </g>
+              <text x="20" y="224" text-anchor="start" fill="#5b6472" font-size="11">Orange = the blocks that differ between LTE and NR (NR adds the per-symbol phase term).</text>
+              <text x="20" y="240" text-anchor="start" fill="#5b6472" font-size="11">Window offset d moves the FFT window inside the CP and tilts the phase across subcarriers; a receiver choice, not part of the signal.</text>
+            </g>
+          </svg>
+        </div>
+        <p class="diagram-caption">The waveform layer in both directions. Everything left of the IFFT is bookkeeping on indices; everything right of it is integer sample counting. The spec defines a continuous-time signal, so FFT size and sample rate are implementation choices.</p>
+
+        <h3>LTE and NR side by side</h3>
+        <table class="port-table">
+          <thead><tr><th></th><th>LTE downlink (TS 36.211)</th><th>NR downlink (TS 38.211)</th></tr></thead>
+          <tbody>
+            <tr><td>Subcarrier spacing</td><td>15 kHz</td><td>15 &#183; 2<sup>&mu;</sup> kHz, &mu; = 0&hellip;3 (which of them come first is still open)</td></tr>
+            <tr><td>Symbols per slot (normal CP)</td><td>7, slot = 0.5 ms</td><td>14, slot = 1 ms / 2<sup>&mu;</sup></td></tr>
+            <tr><td>Cyclic prefix, normal (in units of T<sub>s</sub> = 1/(15000&#183;2048) s)</td><td>160 for the first symbol of a slot, 144 for the other six</td><td>144&#183;2<sup>&minus;&mu;</sup> for every symbol, <strong>plus 16</strong> (not scaled) for <code>l = 0</code> and <code>l = 7&#183;2<sup>&mu;</sup></code> within the subframe; at &mu;=0 identical to LTE</td></tr>
+            <tr><td>Cyclic prefix, extended</td><td>512, six symbols per slot</td><td>512&#183;2<sup>&minus;&mu;</sup>, no first-symbol exception (&mu;=2 only)</td></tr>
+            <tr><td>DC subcarrier</td><td><strong>not used</strong>: the grid skips 0&nbsp;Hz, indices run &minus;N/2&hellip;&minus;1 and +1&hellip;+N/2</td><td><strong>used</strong>: one grid subcarrier sits exactly at 0&nbsp;Hz</td></tr>
+            <tr><td>Carrier-phase term</td><td>none in baseband; up-conversion is a plain <code>e<sup>j2&pi;f<sub>c</sub>t</sup></code> (&sect;6.13)</td><td>per-symbol phase <code>e<sup>&minus;j2&pi;f<sub>0</sub>(t<sub>start,l</sub>+N<sub>CP,l</sub>T<sub>c</sub>)</sup></code>, so the phase restarts at the end of every CP (&sect;5.4)</td></tr>
+            <tr><td>Different numerologies together</td><td>no</td><td>yes (an offset term <code>k<sub>0</sub></code> aligns grids); out of scope for the first step</td></tr>
+          </tbody>
+        </table>
+        <p class="result-note">At 15 kHz the NR normal-CP timing is the LTE timing: one NR slot is two LTE slots, and the long CP falls on <code>l = 0</code> and <code>l = 7</code>.</p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 900 190" role="img" aria-labelledby="mr-cp-title">
+            <title id="mr-cp-title">One 1 ms slot at 15 kHz: 14 OFDM symbols each with cyclic prefix; symbols 0 and 7 carry the longer 160-unit prefix, the others 144; LTE sees this as two 0.5 ms slots of 7 symbols</title>
+            <g font-family="IBM Plex Sans, sans-serif" font-size="11" text-anchor="middle">
+              <text x="20" y="18" text-anchor="start" fill="#5b6472" font-weight="600">15 kHz, normal CP, 1 ms (30.72 MHz sampling: 2048-sample symbol, 160 / 144-sample CP)</text>
+                          </g>
+            <g font-family="IBM Plex Sans, sans-serif" font-size="11" text-anchor="middle">
+              <!-- 14 symbols; unit = 0.0558 px per sample. long: 160, short: 144, body 2048 -->
+              <g stroke="#1c2b4a" stroke-width="1">
+                <rect x="20"  y="40" width="9"  height="56" fill="#c05717" /><rect x="29"  y="40" width="114" height="56" fill="#ffffff" />
+                <rect x="143" y="40" width="8"  height="56" fill="#9aa3b2" /><rect x="151" y="40" width="114" height="56" fill="#ffffff" />
+                <rect x="265" y="40" width="8"  height="56" fill="#9aa3b2" /><rect x="273" y="40" width="114" height="56" fill="#ffffff" />
+                <rect x="387" y="40" width="8"  height="56" fill="#9aa3b2" /><rect x="395" y="40" width="114" height="56" fill="#ffffff" />
+                <rect x="509" y="40" width="8"  height="56" fill="#9aa3b2" /><rect x="517" y="40" width="114" height="56" fill="#ffffff" />
+                <rect x="631" y="40" width="8"  height="56" fill="#9aa3b2" /><rect x="639" y="40" width="114" height="56" fill="#ffffff" />
+                <rect x="753" y="40" width="8"  height="56" fill="#9aa3b2" /><rect x="761" y="40" width="114" height="56" fill="#ffffff" />
+              </g>
+              <text x="450" y="118" fill="#1c2b4a">LTE slot 0 (0.5 ms): symbols l = 0 &hellip; 6 &mdash; this row is the first half of the NR slot; the second half repeats it with the long CP on l = 7</text>
+              <text x="24" y="140" text-anchor="start" fill="#c05717">&#9632; long CP (160)</text>
+              <text x="150" y="140" text-anchor="start" fill="#5b6472">&#9632; short CP (144)</text>
+              <text x="276" y="140" text-anchor="start" fill="#1c2b4a">&#9633; symbol body (2048 samples)</text>
+              <text x="450" y="168" fill="#5b6472">Slot total = 7 &#215; 2048 + 160 + 6 &#215; 144 = 15360 samples per 0.5 ms. Widths are not to scale (the CP is ~7 % of the body).</text>
+            </g>
+          </svg>
+        </div>
+        <p class="diagram-caption">Cyclic-prefix structure at 15 kHz. For other FFT sizes the CP lengths scale with N_fft/2048 and the model will accept only combinations where every CP is a whole number of samples.</p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 900 170" role="img" aria-labelledby="mr-dc-title">
+            <title id="mr-dc-title">Subcarriers around 0 Hz: LTE leaves the DC subcarrier empty, NR places a grid subcarrier at DC</title>
+            <g font-family="IBM Plex Sans, sans-serif" font-size="11" text-anchor="middle">
+              <text x="225" y="20" font-weight="600" fill="#5b6472">LTE</text>
+              <text x="675" y="20" font-weight="600" fill="#5b6472">NR</text>
+              <g stroke="#1c2b4a" stroke-width="1">
+                <rect x="95"  y="40" width="30" height="40" fill="#e8ecf3" /><rect x="135" y="40" width="30" height="40" fill="#e8ecf3" /><rect x="175" y="40" width="30" height="40" fill="#e8ecf3" />
+                <rect x="215" y="40" width="30" height="40" fill="none" stroke-dasharray="3 3" stroke="#c05717" />
+                <rect x="255" y="40" width="30" height="40" fill="#e8ecf3" /><rect x="295" y="40" width="30" height="40" fill="#e8ecf3" /><rect x="335" y="40" width="30" height="40" fill="#e8ecf3" />
+                <rect x="545" y="40" width="30" height="40" fill="#e8ecf3" /><rect x="585" y="40" width="30" height="40" fill="#e8ecf3" /><rect x="625" y="40" width="30" height="40" fill="#e8ecf3" />
+                <rect x="665" y="40" width="30" height="40" fill="#f6d9c4" stroke="#c05717" />
+                <rect x="705" y="40" width="30" height="40" fill="#e8ecf3" /><rect x="745" y="40" width="30" height="40" fill="#e8ecf3" /><rect x="785" y="40" width="30" height="40" fill="#e8ecf3" />
+              </g>
+              <line x1="230" y1="34" x2="230" y2="96" stroke="#c05717" stroke-width="1.5" /><line x1="680" y1="34" x2="680" y2="96" stroke="#c05717" stroke-width="1.5" />
+              <text x="230" y="112" fill="#c05717">0 Hz</text><text x="680" y="112" fill="#c05717">0 Hz</text>
+              <text x="110" y="64" fill="#1c2b4a" font-size="10">&minus;3</text><text x="150" y="64" fill="#1c2b4a" font-size="10">&minus;2</text><text x="190" y="64" fill="#1c2b4a" font-size="10">&minus;1</text>
+              <text x="230" y="64" fill="#c05717" font-size="10">empty</text>
+              <text x="270" y="64" fill="#1c2b4a" font-size="10">+1</text><text x="310" y="64" fill="#1c2b4a" font-size="10">+2</text><text x="350" y="64" fill="#1c2b4a" font-size="10">+3</text>
+              <text x="560" y="64" fill="#1c2b4a" font-size="10">&minus;3</text><text x="600" y="64" fill="#1c2b4a" font-size="10">&minus;2</text><text x="640" y="64" fill="#1c2b4a" font-size="10">&minus;1</text>
+              <text x="680" y="64" fill="#c05717" font-size="10">used</text>
+              <text x="720" y="64" fill="#1c2b4a" font-size="10">+1</text><text x="760" y="64" fill="#1c2b4a" font-size="10">+2</text><text x="800" y="64" fill="#1c2b4a" font-size="10">+3</text>
+              <text x="450" y="146" fill="#5b6472">Subcarrier offset from 0 Hz, in units of the subcarrier spacing. LTE: grid index N_RB&#183;6 is +1; NR: grid index N_RB&#183;6 is 0.</text>
+            </g>
+          </svg>
+        </div>
+        <p class="diagram-caption">The DC rule is the easiest place to get a waveform wrong while still passing a round-trip test, which is why it is a named check in the plan.</p>
+      </section>
+
+      <section class="detail-section">
+        <h2><span class="step-num">2</span>Channels and signals that fill the grid</h2>
+        <p>
+          The cell-search path is the first target: from the samples, find the cell, then read the broadcast message.
+          Each item below has a sequence or coding defined entirely in the specification.
+        </p>
+        <table class="port-table">
+          <thead><tr><th>Signal / channel</th><th>Purpose</th><th>Definition</th><th>Where in the grid</th></tr></thead>
+          <tbody>
+            <tr><td><strong>NR PSS</strong></td><td>symbol timing, cell ID part 2 (0&hellip;2)</td><td>BPSK m-sequence, 127 symbols</td><td>SS/PBCH block symbol 0, subcarriers 56&hellip;182</td></tr>
+            <tr><td><strong>NR SSS</strong></td><td>cell ID part 1 (0&hellip;335); 3&#183;336 = 1008 cells</td><td>Gold sequence, 127 symbols</td><td>symbol 2, subcarriers 56&hellip;182</td></tr>
+            <tr><td><strong>NR PBCH</strong></td><td>master information block, timing bits</td><td>56 bits (32 payload + 24 CRC) &rarr; polar code &rarr; 864 bits, scrambled, QPSK</td><td>symbols 1, 3 (all 240 subcarriers) and 2 (outer parts)</td></tr>
+            <tr><td><strong>NR PBCH DM-RS</strong></td><td>channel estimate, SS/PBCH block index</td><td>QPSK Gold sequence seeded by cell ID and block index</td><td>every 4th subcarrier inside the PBCH region, shifted by cell ID mod 4</td></tr>
+            <tr><td><strong>LTE PSS</strong></td><td>slot timing, cell ID within group (0&hellip;2)</td><td>Zadoff&ndash;Chu, 62 symbols, roots 25 / 29 / 34</td><td>last symbol of slots 0 and 10, 62 central subcarriers</td></tr>
+            <tr><td><strong>LTE SSS</strong></td><td>frame timing, cell-ID group (0&hellip;167); 3&#183;168 = 504 cells</td><td>two interleaved length-31 m-sequences; subframe 0 and 5 differ</td><td>symbol before the PSS, same 62 subcarriers</td></tr>
+            <tr><td><strong>LTE CRS</strong></td><td>channel estimate for PBCH and everything else</td><td>Gold-sequence QPSK, up to 4 antenna ports</td><td>fixed pattern, shifted by cell ID mod 6</td></tr>
+            <tr><td><strong>LTE PBCH</strong></td><td>master information block</td><td>24 bits + 16-bit CRC (masked by antenna count) &rarr; tail-biting convolutional code, rate 1/3 &rarr; 1920 bits over 40 ms, scrambled, QPSK</td><td>slot 1 of subframe 0, 4 symbols &#215; 72 central subcarriers, skipping CRS positions</td></tr>
+          </tbody>
+        </table>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 900 300" role="img" aria-labelledby="mr-ssb-title">
+            <title id="mr-ssb-title">NR SS/PBCH block: 4 OFDM symbols by 240 subcarriers. PSS on symbol 0 subcarriers 56 to 182, SSS on symbol 2 subcarriers 56 to 182, PBCH on symbols 1 and 3 across all 240 subcarriers and on symbol 2 outside the SSS region, with gaps left empty next to the SSS</title>
+            <g font-family="IBM Plex Sans, sans-serif" font-size="11" text-anchor="middle">
+              <text x="450" y="16" font-weight="600" fill="#5b6472">NR SS/PBCH block &mdash; 4 symbols &#215; 240 subcarriers (20 resource blocks)</text>
+              <!-- columns: x = 150 + 130*l ; k axis vertical: y = 270 - k*0.9 ; height 240 sc -> 216px -->
+              <g stroke="#1c2b4a" stroke-width="1">
+                <rect x="150" y="54" width="120" height="216" fill="#ffffff" />
+                <rect x="280" y="54" width="120" height="216" fill="#dfe6f2" />
+                <rect x="410" y="54" width="120" height="216" fill="#ffffff" />
+                <rect x="540" y="54" width="120" height="216" fill="#dfe6f2" />
+                <rect x="150" y="104" width="120" height="114" fill="#f6d9c4" stroke="#c05717" />
+                <rect x="410" y="104" width="120" height="114" fill="#cfe3d3" stroke="#3d7a4a" />
+                <rect x="410" y="54" width="120" height="43" fill="#dfe6f2" /><rect x="410" y="226" width="120" height="44" fill="#dfe6f2" />
+                <rect x="410" y="97" width="120" height="7" fill="#ffffff" stroke-dasharray="2 2" /><rect x="410" y="218" width="120" height="8" fill="#ffffff" stroke-dasharray="2 2" />
+              </g>
+              <g fill="#1c2b4a">
+                <text x="210" y="165">PSS</text><text x="210" y="180" font-size="10" fill="#5b6472">127 subcarriers</text>
+                <text x="340" y="165">PBCH</text><text x="340" y="180" font-size="10" fill="#5b6472">all 240</text>
+                <text x="470" y="165">SSS</text><text x="470" y="180" font-size="10" fill="#5b6472">127 subcarriers</text>
+                <text x="470" y="78">PBCH</text><text x="470" y="254">PBCH</text>
+                <text x="600" y="165">PBCH</text><text x="600" y="180" font-size="10" fill="#5b6472">all 240</text>
+                <text x="210" y="82" font-size="10" fill="#5b6472">unused</text><text x="210" y="248" font-size="10" fill="#5b6472">unused</text>
+              </g>
+              <g fill="#5b6472" font-size="10">
+                <text x="210" y="288">l = 0</text><text x="340" y="288">l = 1</text><text x="470" y="288">l = 2</text><text x="600" y="288">l = 3</text>
+                <text x="140" y="274" text-anchor="end">k = 0</text><text x="140" y="58" text-anchor="end">k = 239</text>
+                <text x="140" y="108" text-anchor="end">182</text><text x="140" y="222" text-anchor="end">56</text>
+              </g>
+              <text x="676" y="120" text-anchor="start" fill="#1c2b4a">PBCH DM-RS: every 4th</text>
+              <text x="676" y="136" text-anchor="start" fill="#1c2b4a">subcarrier inside the PBCH</text>
+              <text x="676" y="152" text-anchor="start" fill="#1c2b4a">regions (144 in all), offset</text>
+              <text x="676" y="168" text-anchor="start" fill="#1c2b4a">by cell ID mod 4.</text>
+              <text x="676" y="196" text-anchor="start" fill="#5b6472">576 PBCH resource elements,</text>
+              <text x="676" y="212" text-anchor="start" fill="#5b6472">144 DM-RS + 432 data = 864 bits.</text>
+            </g>
+          </svg>
+        </div>
+        <p class="diagram-caption">Resource usage inside one NR SS/PBCH block, after TS 38.211 Table 7.4.3.1-1. Dashed gaps next to the SSS are left empty.</p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 980 290" role="img" aria-labelledby="mr-lte-title">
+            <title id="mr-lte-title">LTE subframe 0, central 72 subcarriers: SSS in symbol 5, PSS in symbol 6, PBCH in symbols 7 to 10 on all 72 subcarriers except the cell reference signal positions; 5 subcarriers on each side of the 62-subcarrier synchronization signals are reserved</title>
+            <g font-family="IBM Plex Sans, sans-serif" font-size="11" text-anchor="middle">
+              <text x="440" y="16" font-weight="600" fill="#5b6472">LTE subframe 0 (normal CP, FDD) &mdash; central 72 subcarriers, 14 symbols</text>
+              <!-- 14 columns, 46 px each from x=100; rows: 72 sc -> y from 40 to 250 (210px) -->
+              <g stroke="#9aa3b2" stroke-width="0.8" fill="#ffffff">
+                <rect x="100" y="40" width="644" height="210" />
+              </g>
+              <g stroke="#1c2b4a" stroke-width="1">
+                <rect x="330" y="57" width="46" height="176" fill="#dfe6f2" />
+                <rect x="376" y="57" width="46" height="176" fill="#f6d9c4" stroke="#c05717" />
+                <rect x="422" y="40" width="46" height="210" fill="#cfe3d3" stroke="#3d7a4a" />
+                <rect x="468" y="40" width="46" height="210" fill="#cfe3d3" stroke="#3d7a4a" />
+                <rect x="514" y="40" width="46" height="210" fill="#cfe3d3" stroke="#3d7a4a" />
+                <rect x="560" y="40" width="46" height="210" fill="#cfe3d3" stroke="#3d7a4a" />
+              </g>
+              <g fill="#1c2b4a">
+                <text x="353" y="150">SSS</text><text x="353" y="165" font-size="10" fill="#5b6472">62</text>
+                <text x="399" y="150">PSS</text><text x="399" y="165" font-size="10" fill="#5b6472">62</text>
+                <text x="445" y="145">PBCH</text><text x="491" y="145">PBCH</text><text x="537" y="145">PBCH</text><text x="583" y="145">PBCH</text>
+              </g>
+              <!-- CRS marks (port 0/1 pattern indicative): symbols 0,4,7,11 -->
+              <g fill="#c05717">
+                <circle cx="123" cy="52" r="2.4" /><circle cx="123" cy="112" r="2.4" /><circle cx="123" cy="172" r="2.4" /><circle cx="123" cy="232" r="2.4" />
+                <circle cx="307" cy="82" r="2.4" /><circle cx="307" cy="142" r="2.4" /><circle cx="307" cy="202" r="2.4" />
+                <circle cx="445" cy="52" r="2.4" /><circle cx="445" cy="112" r="2.4" /><circle cx="445" cy="172" r="2.4" /><circle cx="445" cy="232" r="2.4" />
+                <circle cx="629" cy="82" r="2.4" /><circle cx="629" cy="142" r="2.4" /><circle cx="629" cy="202" r="2.4" />
+              </g>
+              <g fill="#5b6472" font-size="10">
+                <text x="123" y="266">0</text><text x="169" y="266">1</text><text x="215" y="266">2</text><text x="261" y="266">3</text><text x="307" y="266">4</text><text x="353" y="266">5</text><text x="399" y="266">6</text>
+                <text x="445" y="266">7</text><text x="491" y="266">8</text><text x="537" y="266">9</text><text x="583" y="266">10</text><text x="629" y="266">11</text><text x="675" y="266">12</text><text x="721" y="266">13</text>
+                <text x="92" y="56" text-anchor="end">+36</text><text x="92" y="246" text-anchor="end">&minus;36</text>
+                <text x="352" y="283">slot 0</text><text x="560" y="283" font-size="10">slot 1 (PBCH on its first 4 symbols)</text>
+              </g>
+              <text x="764" y="110" text-anchor="start" fill="#1c2b4a"><tspan fill="#c05717">&#9679;</tspan> = CRS positions</text>
+              <text x="764" y="126" text-anchor="start" fill="#5b6472" font-size="10">(indicative; the real</text>
+              <text x="764" y="140" text-anchor="start" fill="#5b6472" font-size="10">pattern depends on cell ID</text>
+              <text x="764" y="154" text-anchor="start" fill="#5b6472" font-size="10">and antenna ports)</text>
+              <text x="764" y="186" text-anchor="start" fill="#1c2b4a">PBCH skips the CRS</text>
+              <text x="764" y="200" text-anchor="start" fill="#1c2b4a">positions of all four</text>
+              <text x="764" y="214" text-anchor="start" fill="#1c2b4a">ports, whatever the</text>
+              <text x="764" y="228" text-anchor="start" fill="#1c2b4a">real antenna count.</text>
+            </g>
+          </svg>
+        </div>
+        <p class="diagram-caption">LTE cell-search resources in subframe 0. The 62 synchronization subcarriers sit inside the 72 central ones, with 5 reserved on each side. The same PSS/SSS pair repeats in subframe 5; the PBCH carries one quarter of its codeword per 10 ms frame. CRS dots are schematic.</p>
+
+        <h3>Where the CRS matters for LTE PBCH</h3>
+        <p>
+          Writing the PBCH needs only the CRS <em>positions</em>. Reading it back under fading needs a channel estimate,
+          and that comes from the CRS; the number of transmit antennas is not sent but signalled by a CRC mask the
+          receiver tries one hypothesis at a time. So the plan reads the PBCH first over ideal channels and adds a
+          CRS-based estimator afterwards. NR&rsquo;s PBCH DM-RS plays the same role and also carries the block index.
+        </p>
+      </section>
+
+      <section class="detail-section">
+        <h2><span class="step-num">3</span>What is in and out of the first step</h2>
+        <ul>
+          <li><strong>In:</strong> the waveform layer for LTE and NR (single numerology), the signals and channels in the table, and a channel with noise, timing offset and carrier-frequency offset.</li>
+          <li><strong>Out:</strong> transmit filters, symbol windowing and sample-rate conversion (the specification does not define them, so they would make an implementation choice the reference), data and control channels, multi-numerology carriers, multi-antenna reception.</li>
+          <li><strong>Method:</strong> written from the specifications; the open-source LTE/NR stacks are used only as independent references to compare outputs against, with integer quantities (cyclic-prefix lengths, sample counts, bit sequences) compared exactly and complex samples compared within a stated tolerance.</li>
+        </ul>
+      </section>
+    </div>
   </main>
 
   <div id="footer"></div>
 
+  <script>
+    (function () {
+      var btns = document.querySelectorAll(".tab-btn");
+      function show(name, push) {
+        btns.forEach(function (b) {
+          var on = b.dataset.tab === name;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+          b.tabIndex = on ? 0 : -1;
+          document.getElementById("panel-" + b.dataset.tab).hidden = !on;
+        });
+        if (push) history.replaceState(null, "", name === "loopback" ? location.pathname : "#" + name);
+      }
+      btns.forEach(function (b, i) {
+        b.addEventListener("click", function () { show(b.dataset.tab, true); });
+        b.addEventListener("keydown", function (e) {
+          var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1;
+          if (j >= 0) { var t = btns[(j + btns.length) % btns.length]; t.focus(); show(t.dataset.tab, true); }
+        });
+      });
+      if (location.hash === "#multirat") show("multirat", false);
+    })();
+  </script>
   <script type="module">
     import { profile, nav, footerText } from "./assets/js/data.js?v=20261209c";
     import { renderNav, renderFooter } from "./assets/js/render.js?v=20261209c";

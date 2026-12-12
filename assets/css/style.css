@@ -1264,3 +1264,44 @@ code {
   vertical-align: 0.5px;
   color: #2e7d4f;
 }
+
+/* in-page tabs (project detail pages) */
+.tab-bar {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 28px;
+  border-bottom: 1px solid var(--rule);
+}
+.tab-btn {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy-soft);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 10px 16px;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+.tab-btn:hover { color: var(--navy); }
+.tab-btn.is-active { color: var(--navy); border-bottom-color: var(--navy); }
+.tab-btn:focus-visible { outline: 2px solid var(--navy-soft); outline-offset: 2px; }
+.tab-panel[hidden] { display: none; }
+.status-pill {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid #c9c3b4;
+  background: var(--paper-alt);
+  color: var(--navy-soft);
+  font-family: var(--font-sans, inherit);
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+@media (max-width: 700px) {
+  .tab-panel .port-table { display: block; overflow-x: auto; }
+  .tab-btn { padding: 10px 10px; font-size: 14px; }
+}
