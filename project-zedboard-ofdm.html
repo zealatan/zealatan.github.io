@@ -423,6 +423,20 @@
           &sect;6.11&ndash;6.13; the exact exponent forms of the signal equations are still to be re-checked against the
           page images.
         </p>
+
+        <h3>Done and not done</h3>
+        <table class="port-table">
+          <thead><tr><th>item</th><th>state</th></tr></thead>
+          <tbody>
+            <tr><td>Survey of reusable open-source stacks and licences; specification read-through</td><td><strong>done</strong> (documentation only)</td></tr>
+            <tr><td>Staged plan with pass criteria, including the frame-level waveform checks</td><td><strong>done</strong> (a document)</td></tr>
+            <tr><td>Waveform layer: LTE, NR &mu;=0&ndash;3, normal and extended CP, whole frames</td><td>planned &mdash; no code</td></tr>
+            <tr><td>PSS, SSS, PBCH (NR SS/PBCH cases A&ndash;C, then D; LTE PBCH over 4 frames)</td><td>planned &mdash; no code</td></tr>
+            <tr><td>Channel model (noise, timing offset, carrier-frequency offset) and receiver</td><td>planned &mdash; no code</td></tr>
+            <tr><td>Cross-check against an independent open-source receiver; fixed-point golden; RTL</td><td>planned &mdash; later stages</td></tr>
+          </tbody>
+        </table>
+
       </section>
 
       <section class="detail-section">
@@ -493,7 +507,7 @@
         <table class="port-table">
           <thead><tr><th></th><th>LTE downlink (TS 36.211)</th><th>NR downlink (TS 38.211)</th></tr></thead>
           <tbody>
-            <tr><td>Subcarrier spacing</td><td>15 kHz</td><td>15 &#183; 2<sup>&mu;</sup> kHz, &mu; = 0&hellip;3, all supported in the waveform layer</td></tr>
+            <tr><td>Subcarrier spacing</td><td>15 kHz</td><td>15 &#183; 2<sup>&mu;</sup> kHz, &mu; = 0&hellip;3, <em>planned</em> for the waveform layer (not implemented)</td></tr>
             <tr><td>Symbols per slot (normal CP)</td><td>7, slot = 0.5 ms</td><td>14, slot = 1 ms / 2<sup>&mu;</sup></td></tr>
             <tr><td>Cyclic prefix, normal (in units of T<sub>s</sub> = 1/(15000&#183;2048) s)</td><td>160 for the first symbol of a slot, 144 for the other six</td><td>144&#183;2<sup>&minus;&mu;</sup> for every symbol, <strong>plus 16</strong> (not scaled) for <code>l = 0</code> and <code>l = 7&#183;2<sup>&mu;</sup></code> within the subframe; at &mu;=0 identical to LTE</td></tr>
             <tr><td>Cyclic prefix, extended</td><td>512, six symbols per slot</td><td>512&#183;2<sup>&minus;&mu;</sup>, no first-symbol exception (&mu;=2 only)</td></tr>
@@ -630,7 +644,7 @@
         </div>
         <p class="diagram-caption">A frame is 10 ms in both systems, which is why the model works on whole frames rather than single slots: LTE frame timing comes from the subframe-0/5 SSS difference, the LTE PBCH needs four frames, and the NR carrier-phase term accumulates from the start of the subframe.</p>
 
-        <h3>Frame sizes the waveform layer will support</h3>
+        <h3>Frame sizes the waveform layer is planned to support</h3>
         <table class="port-table">
           <thead><tr><th></th><th>Slot length</th><th>Slots per frame</th><th>OFDM symbols per frame (normal CP)</th></tr></thead>
           <tbody>
@@ -641,7 +655,7 @@
             <tr><td>NR &mu;=3, 120 kHz</td><td>0.125 ms</td><td>80</td><td>1120</td></tr>
           </tbody>
         </table>
-        <p class="result-note">All of these, with normal and (where defined) extended CP, are in the waveform layer. A frame at 15 kHz and 30.72 MHz sampling is 307,200 samples. Rates above &mu;=3 are out of scope.</p>
+        <p class="result-note">All of these, with normal and (where defined) extended CP, are <em>planned</em> for the waveform layer; none is implemented yet. A frame at 15 kHz and 30.72 MHz sampling is 307,200 samples. Rates above &mu;=3 are out of scope.</p>
 
         <h3>Where the SS/PBCH blocks go in time</h3>
         <table class="port-table">
@@ -777,7 +791,7 @@
       <section class="detail-section">
         <h2><span class="step-num">3</span>What is in and out of the first step</h2>
         <ul>
-          <li><strong>In:</strong> the waveform layer for LTE and for NR numerologies 0&ndash;3, working on whole 10&nbsp;ms frames (four for the LTE PBCH), with normal and extended CP; the signals and channels in the table, with NR SS/PBCH cases A&ndash;C first and D after; and a channel with noise, timing offset and carrier-frequency offset.</li>
+          <li><strong>Planned scope:</strong> the waveform layer for LTE and for NR numerologies 0&ndash;3, working on whole 10&nbsp;ms frames (four for the LTE PBCH), with normal and extended CP; the signals and channels in the table, with NR SS/PBCH cases A&ndash;C first and D after; and a channel with noise, timing offset and carrier-frequency offset.</li>
           <li><strong>Out:</strong> transmit filters, symbol windowing and sample-rate conversion (the specification does not define them, so they would make an implementation choice the reference), data and control channels, multi-numerology carriers, numerologies above 120&nbsp;kHz, multi-antenna reception.</li>
           <li><strong>Method:</strong> written from the specifications; the open-source LTE/NR stacks are used only as independent references to compare outputs against, with integer quantities (cyclic-prefix lengths, sample counts, bit sequences) compared exactly and complex samples compared within a stated tolerance.</li>
         </ul>

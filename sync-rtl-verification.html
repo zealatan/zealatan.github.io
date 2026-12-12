@@ -300,7 +300,7 @@
         Coverage was measured <em>after</em> the gates were written, to find what they do not reach &mdash; it was not
         used to steer them, and it is not a sign-off number. Verilator&nbsp;5.030 with <code>--coverage</code> was run
         over the five chain-level gates (rate adapter, CFO&nbsp;L=2, gapped-valid, integrated <code>l2_top</code>
-        end-to-end, and the L=1 <code>sync_top_l1</code> CFO gates) plus the even/odd-period sweep of <code>peak_detect_l2</code>; all of them pass on this
+        end-to-end, and the L=1 <code>sync_top_l1</code> CFO gates) plus the even/odd-period sweep of <code>peak_detect_l2</code> and one directed L=1 test added after the first measurement (<code>rtl_l1_gap_gates.py</code>, below); all of them pass on this
         Verilator as well (the gates were originally run on a different Verilator release). A point counts as covered if
         <em>any</em> instance or parameter specialization reached it, so the figures are per source file.
       </p>
@@ -313,21 +313,16 @@
           <tr><td><code>cordic_atan2</code></td><td>21/24 (87.5%)</td><td>6/6</td><td>404/404</td></tr>
           <tr><td><code>async_fifo</code> (CDC FIFO core)</td><td>15/18 (83.3%)</td><td>20/22 (90.9%)</td><td>346/367 (94.3%)</td></tr>
           <tr><td><code>status_cdc</code></td><td>5/5</td><td>15/16 (93.8%)</td><td>46/71 (64.8%)</td></tr>
-          <tr><td><code>peak_detector</code> (L=1)</td><td>2/2</td><td>5/6 (83.3%)</td><td>297/297</td></tr>
+          <tr><td><code>peak_detector</code> (L=1)</td><td>2/2</td><td>6/6</td><td>297/297</td></tr>
           <tr><td><code>cfo_corrector</code>, <code>cfo_estimator</code>, <code>sync_top_l1</code> (L=1)</td><td>100%</td><td>100%</td><td>100%</td></tr>
-          <tr><td><strong>all measured files</strong></td><td><strong>116/122 (95.1%)</strong></td><td><strong>170/174 (97.7%)</strong></td><td><strong>9703/9779 (99.2%)</strong></td></tr>
+          <tr><td><strong>all measured files</strong></td><td><strong>116/122 (95.1%)</strong></td><td><strong>171/174 (98.3%)</strong></td><td><strong>9703/9779 (99.2%)</strong></td></tr>
         </tbody>
       </table>
 
-      <h3 style="margin-top:26px;">The ten statement/branch points that were never reached</h3>
+      <h3 style="margin-top:26px;">The nine statement/branch points that are still not reached</h3>
       <table class="port-table">
         <thead><tr><th>where</th><th>what is not reached</th><th>reading</th></tr></thead>
         <tbody>
-          <tr>
-            <td><code>peak_detector.v:60</code></td>
-            <td>a period boundary where the peak is <em>below</em> threshold, so the detector must not update <code>m_start</code>/<code>lock</code></td>
-            <td><strong>a real test gap</strong> in the L=1 detector: no stimulus in these runs presents a period boundary without a valid peak. The L=2 detector's equivalent path is covered; the L=1 one is not exercised at RTL level by the gates in this repository. A directed noise-only test for it has been written but is not published yet.</td>
-          </tr>
           <tr>
             <td><code>cordic_atan2.v:78&ndash;80</code></td>
             <td>arctan table entries 14 and 15, and the <code>default</code> arm</td>
@@ -341,8 +336,13 @@
         </tbody>
       </table>
       <ul>
-        <li>One real gap remains and is listed rather than hidden: the L=1 below-threshold boundary, a small directed test.</li>
-        <li><strong>Correction.</strong> An earlier version of this section listed a second gap, saturation of the L=1 rotator (<code>cfo_corrector.v:74&ndash;75</code>). That was not a test gap: the repository's L=1 CFO gate already forces full-scale saturation of both signs; the first coverage run simply did not include that gate. With it included, <code>cfo_corrector</code> is 100% on statements, branches and toggles.</li>
+        <li><strong>No known test gap remains in the files the gates target.</strong> The nine points above are in the CORDIC table and in CDC-FIFO/status logic that the Verilator gates here were not written to exercise.</li>
+        <li><strong>Gaps found by this measurement.</strong> The first measurement showed two candidates, and only one was real.
+          <ul>
+            <li><em>L=1 rotator saturation</em> (<code>cfo_corrector.v:74&ndash;75</code>): <strong>not a test gap.</strong> The repository's L=1 CFO gate (<code>rtl_cfo_gates.py</code>) already forces full-scale saturation of both signs; the first coverage run simply did not include that gate. With it included, <code>cfo_corrector</code> is 100% on statements, branches and toggles.</li>
+            <li><em>L=1 detector below-threshold boundary</em> (<code>peak_detector.v:60</code>): <strong>a real gap, now closed.</strong> No stimulus presented a period boundary without a qualifying peak. A directed noise-only test (<code>rtl_l1_gap_gates.py</code>: two periods of noise, no preamble; the detector must not lock) covers it; the same script also re-checks both saturation rails against the golden. The test lives on a branch that is not published yet.</li>
+          </ul></li>
+        <li><strong>Correction history.</strong> The first version of this section reported 114/122 statements, 170/174 branches, 9359/9779 toggles and two gaps; after adding the missing gate and the new test the figures are 116/122, 171/174, 9703/9779, with one gap found and closed and one retracted. (The count of unreached points was also wrongly given as ten; it is nine.)</li>
         <li>Toggle coverage is high where the datapath is wide and exercised (rate adapter 99.8%) and low in status/counter bits that need long or special runs; it is reported as measured, not tuned.</li>
         <li>Statement and branch coverage show a line was <em>executed</em>, not that its result was <em>checked</em>; checking comes from the bit-exact comparisons and assertions above.</li>
       </ul>
