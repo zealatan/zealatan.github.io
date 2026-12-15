@@ -32,12 +32,22 @@
       <p class="tagline">
         One section per module of the <code>sync_top_l</code> chain — L samples per clock, L = 1, 2, 4, 8, 16.
         Two modules (<code>preamble_corr_tern</code>, <code>cordic_atan2</code>) are the committed board-tab
-        sources, <strong>unmodified</strong>; what is new there is the evidence at every L. Three modules and the
-        scheduler are new per-lane designs. Everything on this page is <strong>simulation-verified on a local,
+        sources, <strong>unmodified</strong>; what is new there is the evidence at every L. Three modules are new
+        per-lane designs; the scheduler is the same inline always block as in the committed top. Everything on this page is <strong>simulation-verified on a local,
         unpublished work branch</strong>; timing and P&amp;R on the proxy device are in progress, so this page
         carries <strong>no timing or area numbers</strong>. The committed L=2 internals are on
         <a href="sync-rtl-blocks.html">the board-tab block page</a>.
       </p>
+      <pre style="margin:14px 0 0;padding:14px 16px;background:#f8f7f4;border:1px solid #d8dbe2;border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#1c2b4a;overflow-x:auto;">sync_top_l                             <span style="color:#5b6472">— rtl_zedboard/sync_top_l.v · local branch, unpublished</span>
+├─ corr_top_tern_l          u_corr     <span style="color:#5b6472">— timing-path wrapper · FLOOR_MODE 0 = U1 exact, 1 = U2 batch (default)</span>
+│  ├─ preamble_corr_tern    u_corr     <span style="color:#5b6472">→ §1 — committed source, unmodified</span>
+│  └─ peak_detect_l         u_pd       <span style="color:#5b6472">→ §2 — L=1 instantiates the scalar peak_detector instead</span>
+├─ (inline always block)    scheduler  <span style="color:#5b6472">→ §3 — not a module; same text as the committed top</span>
+├─ cfo_estimator_l          u_est      <span style="color:#5b6472">— CFO-path wrapper; also the top-32 slice of R and step_word = frac_phase ≪ 8</span>
+│  ├─ cfo_cp_autocorr_l     u_ac       <span style="color:#5b6472">→ §4</span>
+│  └─ cordic_atan2          u_cordic   <span style="color:#5b6472">→ §5 — rtl_src/, committed source, unmodified</span>
+└─ cfo_corrector_l          u_corr_rot <span style="color:#5b6472">→ §6</span></pre>
+      <p class="diagram-caption">The hierarchy as instantiated on the branch — the same shape as the committed <code>sync_top_l2</code> (two thin wrappers, inline scheduler), with each leaf one section below (instance names as in the source).</p>
     </section>
 
     <section class="detail-section" id="corr">
@@ -107,20 +117,25 @@
           <defs><marker id="wbb1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
           <g font-family="IBM Plex Sans, sans-serif">
             <rect x="20" y="52" width="150" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="95" y="76" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">Σ valid metrics</text>
-            <text x="95" y="92" text-anchor="middle" font-size="9" fill="#5b6472">beat tree — feedforward</text>
+            <text x="95" y="70" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">Σ valid metrics</text>
+            <text x="95" y="84" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(s1_bsum)</text>
+            <text x="95" y="98" text-anchor="middle" font-size="8.5" fill="#5b6472">beat tree — feedforward</text>
             <rect x="214" y="52" width="140" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="284" y="76" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">− n_v · f</text>
-            <text x="284" y="92" text-anchor="middle" font-size="9" fill="#5b6472">one-hot shift-add, 5 terms</text>
+            <text x="284" y="70" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">− n_v · f</text>
+            <text x="284" y="84" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(nvf_c)</text>
+            <text x="284" y="98" text-anchor="middle" font-size="8.5" fill="#5b6472">one-hot shift-add, 5 terms</text>
             <rect x="398" y="52" width="92" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="444" y="76" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">&#8907; 9</text>
-            <text x="444" y="92" text-anchor="middle" font-size="9" fill="#5b6472">truncating shift</text>
+            <text x="444" y="70" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">⋙ 9</text>
+            <text x="444" y="84" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(diff ⋙ K_FLOOR)</text>
+            <text x="444" y="98" text-anchor="middle" font-size="8.5" fill="#5b6472">truncating shift</text>
             <rect x="534" y="52" width="110" height="56" rx="6" fill="#f3f1ec" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="589" y="76" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">f += ·</text>
-            <text x="589" y="92" text-anchor="middle" font-size="9" fill="#5b6472">floor register</text>
+            <text x="589" y="70" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">f += ·</text>
+            <text x="589" y="84" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(floor_r)</text>
+            <text x="589" y="98" text-anchor="middle" font-size="8.5" fill="#5b6472">floor register</text>
             <rect x="700" y="52" width="180" height="56" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="790" y="76" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">commit gate</text>
-            <text x="790" y="92" text-anchor="middle" font-size="9" fill="#5b6472">pk ≥ 4 (f − DC), clamp 0</text>
+            <text x="790" y="70" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">commit gate</text>
+            <text x="790" y="84" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(eff_floor · vp)</text>
+            <text x="790" y="98" text-anchor="middle" font-size="8.5" fill="#5b6472">pk ≥ 4 (f − DC), clamp 0</text>
             <line x1="170" y1="80" x2="212" y2="80" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#wbb1)" />
             <line x1="354" y1="80" x2="396" y2="80" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#wbb1)" />
             <line x1="490" y1="80" x2="532" y2="80" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#wbb1)" />
@@ -221,8 +236,9 @@
               <rect x="32" y="36" width="140" height="48" rx="6" fill="#f3f1ec" stroke="#9aa3b2" stroke-width="1" />
               <rect x="26" y="42" width="140" height="48" rx="6" fill="#f3f1ec" stroke="#9aa3b2" stroke-width="1" />
               <rect x="20" y="48" width="140" height="48" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-              <text x="90" y="68" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">lane MACC × L</text>
-              <text x="90" y="84" text-anchor="middle" font-size="9" fill="#5b6472">4 streams: rr · ii · ri · ir</text>
+              <text x="90" y="63" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">lane MACC × L</text>
+              <text x="90" y="76" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(a_rr a_ii a_ri a_ir)</text>
+              <text x="90" y="89" text-anchor="middle" font-size="8.5" fill="#5b6472">4 streams per lane</text>
             </g>
             <g stroke="#1c2b4a" stroke-width="1.2" fill="none">
               <line x1="160" y1="56" x2="236" y2="72" /><line x1="160" y1="72" x2="236" y2="72" />
@@ -235,13 +251,16 @@
               <rect x="307" y="83" width="10" height="10" />
             </g>
             <text x="266" y="130" text-anchor="middle" font-size="8.5" fill="#2c3e63">log₂L registered levels — one adder / level / cycle</text>
+            <text x="266" y="142" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(lv_rr…lv_ir · tag tvr)</text>
             <rect x="372" y="60" width="150" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="447" y="84" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">form R</text>
-            <text x="447" y="100" text-anchor="middle" font-size="9" fill="#5b6472">r_i = rr+ii · r_q = ri−ir · 1 stage</text>
+            <text x="447" y="78" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">form R</text>
+            <text x="447" y="92" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(fin_* → r_i, r_q)</text>
+            <text x="447" y="106" text-anchor="middle" font-size="8.5" fill="#5b6472">r_i = rr+ii · r_q = ri−ir · 1 stage</text>
             <line x1="522" y1="88" x2="572" y2="88" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#wbb2)" />
             <rect x="576" y="60" width="130" height="56" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="641" y="84" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">one pulse</text>
-            <text x="641" y="100" text-anchor="middle" font-size="9" fill="#5b6472">r_valid · scalar R</text>
+            <text x="641" y="78" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">one pulse</text>
+            <text x="641" y="92" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(r_valid)</text>
+            <text x="641" y="106" text-anchor="middle" font-size="8.5" fill="#5b6472">scalar R</text>
             <text x="20" y="170" font-size="9.5" fill="#5b6472">measured emit latency (last window beat → r_valid): 3 / 4 / 5 / 6 / 7 cycles at L = 1 / 2 / 4 / 8 / 16 — model: latency(L) = latency(2) + log₂L − 1, checked by the gate</text>
             <text x="20" y="188" font-size="9.5" fill="#5b6472">the L=2 instance is cycle-for-cycle identical to the committed cfo_cp_autocorr_l2 on every stimulus</text>
           </g>
