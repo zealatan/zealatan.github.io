@@ -25,19 +25,19 @@ export const sections = [
     layout: "grid",
     cards: [
       {
-        badge: "ZedBoard + AD9361 · RF → ISAC → RTL",
+        badge: "ZedBoard + AD9361 · RF → RTL",
         status: "ongoing",
-        title: "ZedBoard + AD9361 — OFDM Radio, ISAC Sensing, Sync RTL",
+        title: "ZedBoard + AD9361 — OFDM Radio, Sync RTL",
         result:
-          "The ongoing build toward an FR3-bandwidth (200/400 MHz) receiver: one OFDM waveform taken from algorithm to a real AD9361 radio, reused as a radar for human-motion sensing, and hardened into a timing-closed L=2 receive front-end sustaining 246 MSPS (RTL only) — bit-exact to a golden model.",
+          "The ongoing build toward an FR3-bandwidth (200/400 MHz) receiver: one OFDM waveform taken from algorithm to a real AD9361 radio, and hardened into a timing-closed L=2 receive front-end sustaining 246 MSPS (RTL only) — bit-exact to a golden model.",
         metrics: [
-          "ISAC: walking human +15.9 dB (measured)",
           "L=2 front-end: 246 MSPS (RTL only), two-clock 122.88/123 MHz MET (block +0.049)",
           "report_cdc 0 Critical, no waiver · E2E bit-exact at decimation D=1/2/4/8",
+          "parallel L (1–16): 1,746-run simulation gate, 0 failures · timing in progress",
         ],
-        image: "assets/isac-walking-detection.png",
+        image: "assets/zedboard-sync-rtl.png",
         imageAlt:
-          "Measured Range-Doppler map: live walking human detected at +15.9 dB over a static control",
+          "Synchronizer RTL block diagram: async CDC FIFO and rate adapter feeding the sync_top_l2 timing and CFO paths",
         links: [
           { label: "Project details →", href: "project-zedboard-ofdm.html" },
         ],

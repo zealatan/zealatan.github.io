@@ -32,24 +32,27 @@
       <span class="badge">ZedBoard + AD9361 · RF → RTL</span>
       <h1>One OFDM Waveform, End to End on One Board</h1>
       <p class="tagline">
-        <strong>The end goal is an FR3 receiver covering 200 / 400 MHz of instantaneous bandwidth —
-        245.76 / 491.52 MSPS of complex samples.</strong> The AD9361 on hand caps this demonstrator at
-        61.44 MSPS, so the design is written to scale rather than to the part: throughput comes from
-        sample-parallelism, not clock speed. The committed L=2 front-end already sustains
-        2 samples × 123 MHz = <strong>246 MSPS</strong> (simulation + out-of-context P&amp;R) on a 28 nm
-        Zynq-7020 — the exact sample rate of a 200 MHz FR3 carrier. The intended path to 400 MHz is
-        widening the same beat convention to L=4 (4 × 123 MHz = 492 MSPS) — the datapath is written
-        per-lane for exactly that, and a parallel-L generalization (L = 1, 2, 4, 8, 16 samples per clock)
-        is now verified in simulation on a local work branch, with timing / P&amp;R still in progress, so
-        L=2 stays the only timing-closed configuration (see the <a href="#wideband">Wideband tab</a>) — and the CDC proof
-        is clock-ratio-independent by construction (verified over 7 ratios), so faster converter clocks
-        change the ratio, not the argument. The bandwidth on the bench is small; the architecture is the
-        one intended for FR3 rates.
-      </p>
-      <p class="tagline">
         A ZedBoard + AD9361 (FMCOMMS3) project built around one OFDM waveform: transmitted over
         the real RF chain — and its receive path
         hardened into timing-closed, golden-verified synchronization RTL behind a custom clock-domain-crossing FIFO.
+      </p>
+      <p class="tagline">
+        <strong>The end goal is an FR3 receiver covering 200 / 400 MHz of instantaneous bandwidth —
+        245.76 / 491.52 MSPS of complex samples.</strong> The AD9361 on hand caps this demonstrator at
+        61.44 MSPS, so the design is written to scale rather than to the part: throughput comes from
+        sample-parallelism, not clock speed.
+      </p>
+      <p class="tagline">
+        The committed L=2 front-end already sustains
+        2 samples × 123 MHz = <strong>246 MSPS</strong> (simulation + out-of-context P&amp;R) on a 28 nm
+        Zynq-7020 — the exact sample rate of a 200 MHz FR3 carrier. The intended path to 400 MHz is
+        widening the same beat convention to L=4 (4 × 123 MHz = 492 MSPS): the datapath is written
+        per-lane for exactly that, and a parallel-L generalization (L = 1, 2, 4, 8, 16 samples per clock)
+        is now verified in simulation on a local work branch, with timing / P&amp;R still in progress, so
+        L=2 stays the only timing-closed configuration (see the <a href="#wideband">Wideband tab</a>).
+        The CDC proof is clock-ratio-independent by construction (verified over 7 ratios), so faster
+        converter clocks change the ratio, not the argument. The bandwidth on the bench is small; the
+        architecture is the one intended for FR3 rates.
       </p>
       <div class="detail-links" style="margin:10px 0 14px;">
         <a href="ofdm-algorithm.html">The waveform in equations — signal model, resource grid, sync math →</a>
@@ -388,7 +391,9 @@
         <p>
           The synchronization chain of the board tab &mdash; peak detection, preamble correlation, CFO
           autocorrelation estimation and CFO correction &mdash; processing L samples per clock, so that
-          throughput scales with the lane count instead of the clock rate.
+          throughput scales with the lane count instead of the clock rate. At the target L = 16 that is
+          <strong>1,966.08 MSPS</strong> of complex samples from the same 122.88 MHz clock &mdash;
+          verified in simulation at every L; timing and P&amp;R are in progress.
         </p>
         <div class="diagram-card">
           <svg viewBox="0 0 900 408" role="img" aria-labelledby="wideband-rtl-diagram-title">
@@ -500,7 +505,7 @@
             <tr><td>L = 2</td><td>245.76 MSPS</td><td>independent-golden bit comparison &middot; mutation testing &middot; stage-5 integration; cycle-exact vs the committed L=2 modules</td><td>pending (stage 6 in progress)</td></tr>
             <tr><td>L = 4</td><td>491.52 MSPS</td><td>independent-golden bit comparison &middot; mutation testing &middot; stage-5 integration</td><td>pending (stage 6 in progress)</td></tr>
             <tr><td>L = 8</td><td>983.04 MSPS</td><td>independent-golden bit comparison &middot; mutation testing &middot; stage-5 integration</td><td>pending (stage 6 in progress)</td></tr>
-            <tr><td>L = 16</td><td>1,966.08 MSPS</td><td>independent-golden bit comparison &middot; mutation testing &middot; stage-5 integration</td><td>pending (stage 6 in progress)</td></tr>
+            <tr><td><strong>L = 16 &mdash; target</strong></td><td><strong>1,966.08 MSPS</strong></td><td>independent-golden bit comparison &middot; mutation testing &middot; stage-5 integration</td><td>pending (stage 6 in progress)</td></tr>
           </tbody>
         </table>
         <p class="result-note">
