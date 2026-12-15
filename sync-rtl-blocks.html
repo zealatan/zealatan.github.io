@@ -58,7 +58,7 @@
       $$ y[k] \;=\; \sum_{n=0}^{63} r[k+n]\; c[n], \qquad c[n] \in \{-1,0,+1\} + j\{-1,0,+1\} \tag{1} $$
       $$ m[k] \;=\; \mathrm{hi} + (\mathrm{lo}\!\gg\!2) + (\mathrm{lo}\!\gg\!3), \qquad \mathrm{hi} = \max(|y_I|,|y_Q|),\;\; \mathrm{lo} = \min(|y_I|,|y_Q|) \tag{2} $$
       <div class="diagram-card">
-        <svg viewBox="0 0 900 330" role="img" aria-label="preamble_corr_tern: a 66-sample shift register holds the stream; two 64-tap windows one sample apart read it, one correlator lane per window — sign-select, registered adder tree (equation 1), alpha-max beta-min magnitude (equation 2) — then the metric emit stage applies the 64-sample warm-up gate and outputs the two per-lane metrics">
+        <svg viewBox="0 0 900 330" role="img" aria-label="preamble_corr_tern: a 65-sample shift register holds the stream; two 64-tap windows one sample apart read it, one correlator lane per window. Each lane is the module's four pipeline stages: sign-select, cross-term combine, six-level registered adder tree (equation 1), alpha-max beta-min magnitude (equation 2). Beats are tagged at the lane entrance by the 64-sample warm-up and the tag pipelines out as m_valid">
           <defs><marker id="sb1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
           <g font-family="IBM Plex Sans, sans-serif">
             <text x="10" y="52" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tdata[63:0]</text>
@@ -78,36 +78,34 @@
             <line x1="330" y1="130" x2="330" y2="158" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
             <line x1="350" y1="130" x2="350" y2="158" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
             <rect x="120" y="160" width="560" height="120" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
-            <text x="132" y="178" font-size="10" font-weight="600" fill="#5b6472">× 2 lanes — one per window position</text>
-            <rect x="140" y="190" width="130" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-<text x="205" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">sign-select</text>
-<text x="205" y="230" text-anchor="middle" font-size="9" fill="#5b6472">taps ∈ {−1,0,+1} · no mult</text>
-            <rect x="310" y="190" width="130" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-<text x="375" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">adder tree</text>
-<text x="375" y="230" text-anchor="middle" font-size="9" fill="#5b6472">registered · 0 DSP</text>
-            <rect x="480" y="190" width="160" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-<text x="560" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">αmax-βmin</text>
-<text x="560" y="230" text-anchor="middle" font-size="9" fill="#5b6472">hi + lo≫2 + lo≫3</text>
-            <line x1="270" y1="218" x2="308" y2="218" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
-            <text x="289" y="186" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">±products</text>
-            <line x1="440" y1="218" x2="478" y2="218" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
-            <text x="459" y="186" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">acc_re · acc_im</text>
-            <text x="290" y="268" text-anchor="middle" font-size="8.5" fill="#2c3e63">eq. (1) — complex correlation y</text>
-            <text x="560" y="268" text-anchor="middle" font-size="8.5" fill="#2c3e63">eq. (2) — unsigned metric m</text>
-            <line x1="640" y1="218" x2="706" y2="218" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
-            <text x="673" y="210" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">mag[24:0]</text>
-            <rect x="708" y="188" width="122" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-<text x="769" y="212" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">metric emit</text>
-<text x="769" y="228" text-anchor="middle" font-size="9" fill="#5b6472">64-sample warm-up gate</text>
-            <line x1="830" y1="206" x2="892" y2="206" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
-            <text x="890" y="182" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_metric[49:0]</text>
-            <line x1="830" y1="232" x2="892" y2="232" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
-            <text x="890" y="260" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_valid[1:0]</text>
+            <text x="132" y="178" font-size="10" font-weight="600" fill="#5b6472">× 2 lanes — one per window position · the module&#8217;s four pipeline stages</text>
+            <rect x="138" y="196" width="116" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+<text x="196" y="218" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">sign-select</text>
+<text x="196" y="234" text-anchor="middle" font-size="8.5" fill="#5b6472">taps ∈ {−1,0,+1} · no mult</text>
+            <rect x="274" y="196" width="116" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+<text x="332" y="218" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">combine</text>
+<text x="332" y="234" text-anchor="middle" font-size="8.5" fill="#5b6472">cross-terms → pr, pi per tap</text>
+            <rect x="410" y="196" width="116" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+<text x="468" y="218" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">adder tree</text>
+<text x="468" y="234" text-anchor="middle" font-size="8.5" fill="#5b6472">6 registered levels · 0 DSP</text>
+            <rect x="546" y="196" width="116" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+<text x="604" y="218" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">αmax-βmin</text>
+<text x="604" y="234" text-anchor="middle" font-size="8.5" fill="#5b6472">hi + lo≫2 + lo≫3</text>
+            <line x1="254" y1="224" x2="272" y2="224" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
+            <line x1="390" y1="224" x2="408" y2="224" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
+            <line x1="526" y1="224" x2="544" y2="224" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
+            <text x="332" y="266" text-anchor="middle" font-size="8.5" fill="#2c3e63">eq. (1) — complex correlation y</text>
+            <text x="604" y="266" text-anchor="middle" font-size="8.5" fill="#2c3e63">eq. (2) — unsigned metric m</text>
+            <line x1="662" y1="212" x2="892" y2="212" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
+            <text x="890" y="204" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_metric[49:0]</text>
+            <line x1="680" y1="240" x2="892" y2="240" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
+            <text x="890" y="254" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_valid[1:0]</text>
+            <text x="450" y="302" text-anchor="middle" font-size="8.5" fill="#2c3e63">lane enable k_lane ≥ 0 — each beat is tagged at the lane entrance after the 64-sample warm-up; the tag pipelines with the data and leaves as m_valid</text>
             <text x="450" y="316" text-anchor="middle" font-size="8.5" fill="#2c3e63">s_axis_tready returned to the stream · widths for L = 2, MET_W = 25</text>
           </g>
         </svg>
       </div>
-      <p class="diagram-caption">Two 64-tap windows, one sample apart, read one shared shift register — one correlator lane per window position. The compile-time ternary taps make each lane pure fabric: sign-select muxes and a registered adder tree compute the complex correlation (eq. 1), and the α-max-β-min stage closes the lane with the multiplier-free magnitude (eq. 2).</p>
+      <p class="diagram-caption">Two 64-tap windows, one sample apart, read one shared shift register — one correlator lane per window position. The four blocks are the module&#8217;s four pipeline stages (MUL / CMB / TREE / MAG in the source): sign-select muxes, the cross-term combine and a six-level registered adder tree compute the complex correlation (eq. 1), and the α-max-β-min stage closes the lane with the multiplier-free magnitude (eq. 2). The compile-time ternary taps make it all pure fabric, and the 64-sample warm-up tags each beat at the lane entrance — the tag pipelines out as <code>m_valid</code>.</p>
       <table class="port-table">
         <thead><tr><th>dir</th><th>port</th><th>width</th><th>meaning</th></tr></thead>
         <tbody>
