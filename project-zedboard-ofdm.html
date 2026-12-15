@@ -35,7 +35,7 @@
         widening the same beat convention to L=4 (4 × 123 MHz = 492 MSPS) — the datapath is written
         per-lane for exactly that, and a parallel-L generalization (L = 1, 2, 4, 8, 16 samples per clock)
         is now verified in simulation on a local work branch, with timing / P&amp;R still in progress, so
-        L=2 stays the only timing-closed configuration (§4) — and the CDC proof
+        L=2 stays the only timing-closed configuration (see the <a href="#wideband">Wideband tab</a>) — and the CDC proof
         is clock-ratio-independent by construction (verified over 7 ratios), so faster converter clocks
         change the ratio, not the argument. The bandwidth on the bench is small; the architecture is the
         one intended for FR3 rates.
@@ -116,6 +116,7 @@
 
     <div class="tab-bar" role="tablist" aria-label="Project sections">
       <button class="tab-btn is-active" role="tab" id="tab-loopback" aria-controls="panel-loopback" aria-selected="true" data-tab="loopback">Loopback, ISAC &amp; Sync RTL</button>
+      <button class="tab-btn" role="tab" id="tab-wideband" aria-controls="panel-wideband" aria-selected="false" data-tab="wideband" tabindex="-1">Wideband</button>
       <button class="tab-btn" role="tab" id="tab-multirat" aria-controls="panel-multirat" aria-selected="false" data-tab="multirat" tabindex="-1">Multi RAT</button>
     </div>
 
@@ -369,48 +370,21 @@
           <tr><td>out</td><td><code>s_axis_tready</code></td><td>1</td><td>free-running ADC stream — the write side tail-drops on full instead of backpressuring the radio</td></tr>
           <tr><td>in</td><td><code>d_sel[1:0]</code></td><td>2</td><td>decimation select D=1/2/4/8 — plain port, no AXI-Lite CSR; any change flushes the rate adapter</td></tr>
           <tr><td>out</td><td><code>m_axis_tdata / tvalid</code></td><td>64 / 1</td><td>CFO-corrected L=2 beat on <code>clk</code>, same {q1,i1,q0,i0} format — bit-exact to the integer golden model</td></tr>
-          <tr><td>out</td><td><code>lock</code></td><td>1</td><td>candidate-timing flag from the 4×floor threshold — sticky in the chain. Not by itself signal-presence detection: noise alone asserts it at the first period boundary in ~71% of runs and within two periods in ~92% (measured, see below)</td></tr>
+          <tr><td>out</td><td><code>lock</code></td><td>1</td><td>candidate-timing flag from the 4×floor threshold — sticky in the chain. Not by itself signal-presence detection: noise alone asserts it at the first period boundary in ~71% of runs and within two periods in ~92% (measured — details on the <a href="#wideband">Wideband tab</a>)</td></tr>
           <tr><td>out</td><td><code>m_start</code></td><td>17</td><td>frame-origin estimate (pk_idx − 41) mod P from the peak detector</td></tr>
           <tr><td>out</td><td><code>frac_phase</code></td><td>16</td><td>fractional-CFO estimate ε̂ = arg R / 2π in Q1.15 from the CORDIC</td></tr>
           <tr><td>out</td><td><code>overflow_sticky · wr_count / rd_count</code></td><td>1 · 10 / 10</td><td>CDC FIFO status (drop flag, occupancy) — full set on the <a href="project-cdc-fifo.html">CDC FIFO page</a></td></tr>
         </tbody>
       </table>
 
-      <h3>Beyond L=2 — the parallel-L generalization (in progress, unpublished)</h3>
+      <h3>Beyond L=2 — parallel L (samples per clock)</h3>
       <p>
-        The same chain has since been rewritten with the lane count as a parameter — parallel L
-        (samples per clock), L = 1, 2, 4, 8, 16 — on a local work branch that is not yet in the
-        public repository. Its status, graded the same way as everything else on this page:
+        The same chain has since been rewritten with the lane count as a parameter (L = 1, 2, 4, 8, 16)
+        and is simulation-verified on a local, unpublished work branch; timing / P&amp;R on a proxy
+        device is in progress. The throughput table, the graded status — including the mutation-gate
+        record and what the detector's <code>lock</code> does and does not mean — are on the
+        <a href="#wideband">Wideband tab</a>.
       </p>
-      <ul>
-        <li><strong>Simulation gates pass at every L.</strong> End-to-end against an independent
-          NumPy golden: nine L / floor-mode combinations × 194 stream runs = 1,746 runs, 0 failures;
-          the L=1 and L=2 instances are cycle-exact against the committed modules (compared at equal
-          delay-FIFO depth).</li>
-        <li><strong>Mutation testing, by its pre-registered rule: FAIL.</strong> 50 of 55 must-catch
-          mutant runs were caught. The five survivors are one mutant — a redundant arm-once guard — at
-          five L values; it was afterwards proved equivalent by k-induction (Yosys + SymbiYosys, z3),
-          making 50 of 50 non-equivalent mutants caught, but the registered gate line stays FAIL
-          rather than being reclassified after the fact.</li>
-        <li><strong>One block is deliberately not bit-exact.</strong> The peak detector's serial
-          per-sample floor update becomes a 16-deep chained loop at L=16, so a per-beat block-EMA
-          redefinition was adopted and shown detection-equivalent in a paired Monte-Carlo campaign
-          (~100,000 noise periods): a small, consistent false-alarm excess of +0.03 to +0.11 pp
-          against a ~0.73/period rate, with detection unaffected in all 12 SNR cells. Two of the
-          campaign's pre-registered criteria were formally missed: separately, the system-lock cell
-          at L=8, W=1 (CI upper bound +1.04 pp against a ±1 pp margin), and the L=4 false-alarm
-          McNemar p = 0.002 against the Bonferroni threshold 0.0031. The thresholds were not changed
-          after the fact, and the block-EMA variant was kept as the default with that miss on record.</li>
-        <li><strong>Timing and P&amp;R are in progress, not done.</strong> The L=16 chain is sized
-          beyond the ZedBoard's xc7z020, so the run targets 122.88 MHz on a proxy UltraScale+ part
-          (xczu7ev-ffvc1156-2-e). No timing numbers are quoted here until that stage has results.</li>
-        <li><strong>What <code>lock</code> means — a finding about the committed design itself.</strong>
-          The same campaign measured the chain on noise-only input: it asserts <code>lock</code> at
-          the first period boundary in about 71% of runs and within two periods in about 92%.
-          <code>lock</code> is a timing <em>candidate</em>, not signal-presence detection; rejecting
-          false locks needs a later confirmation stage (an SSS / PBCH-CRC style check), which the
-          committed L=2 chain does not have.</li>
-      </ul>
     </section>
 
     <section class="detail-section">
@@ -421,7 +395,7 @@
         <li><strong>No I/O timing</strong></li>
         <li><strong>Throughput never measured</strong></li>
         <li><strong>Detector lock is a candidate, not presence detection</strong></li>
-        <li><strong>Parallel-L (1–16) work is simulation-verified only and unpublished</strong></li>
+        <li><strong>Parallel-L (1–16) work is simulation-verified only and unpublished</strong> — <a href="#wideband">Wideband tab</a></li>
       </ul>
     </section>
 
@@ -442,6 +416,92 @@
         <a href="index.html#fpga">Back to Projects →</a>
       </div>
     </section>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="panel-wideband" aria-labelledby="tab-wideband" hidden>
+      <section class="detail-section">
+        <h2>Wideband &mdash; the sync chain at parallel L (samples per clock) <span class="status-pill progress">in progress</span></h2>
+        <p>
+          The synchronization chain of the board tab &mdash; peak detection, preamble correlation, CFO
+          autocorrelation estimation and CFO correction &mdash; processing L samples per clock, so that
+          throughput scales with the lane count instead of the clock rate.
+        </p>
+        <table class="port-table">
+          <thead><tr><th>configuration</th><th>throughput (L &times; 122.88 MHz)</th><th>verification (simulation)</th><th>timing</th></tr></thead>
+          <tbody>
+            <tr><td>L = 2 &mdash; a separate, committed implementation is on the <a href="#loopback">board tab</a></td><td>245.76 MSPS</td><td>independent-golden bit comparison &middot; mutation testing &middot; stage-5 integration; cycle-exact vs the committed L=2 modules</td><td>pending (stage 6 in progress)</td></tr>
+            <tr><td>L = 4</td><td>491.52 MSPS</td><td>independent-golden bit comparison &middot; mutation testing &middot; stage-5 integration</td><td>pending (stage 6 in progress)</td></tr>
+            <tr><td>L = 8</td><td>983.04 MSPS</td><td>independent-golden bit comparison &middot; mutation testing &middot; stage-5 integration</td><td>pending (stage 6 in progress)</td></tr>
+            <tr><td>L = 16</td><td>1,966.08 MSPS</td><td>independent-golden bit comparison &middot; mutation testing &middot; stage-5 integration</td><td>pending (stage 6 in progress)</td></tr>
+          </tbody>
+        </table>
+        <p class="result-note">
+          The timing column is an out-of-context stage running on the proxy UltraScale+ device
+          <strong>xczu7ev-ffvc1156-2-e</strong>: any number that appears there will be a proxy-device
+          result, <strong>not</strong> a ZedBoard (Zynq-7020) result. None of these configurations can
+          run on this project's board in any case &mdash; the AD9361 caps the demonstrator at
+          61.44 MSPS.
+        </p>
+      </section>
+
+      <section class="detail-section">
+        <h2><span class="step-num">1</span>Status, graded</h2>
+        <p>
+          The same chain has since been rewritten with the lane count as a parameter — parallel L
+          (samples per clock), L = 1, 2, 4, 8, 16 — on a local work branch that is not yet in the
+          public repository. Its status, graded the same way as everything else on this page:
+        </p>
+        <ul>
+          <li><strong>Simulation gates pass at every L.</strong> End-to-end against an independent
+            NumPy golden: nine L / floor-mode combinations × 194 stream runs = 1,746 runs, 0 failures;
+            the L=1 and L=2 instances are cycle-exact against the committed modules (compared at equal
+            delay-FIFO depth).</li>
+          <li><strong>Mutation testing, by its pre-registered rule: FAIL.</strong> 50 of 55 must-catch
+            mutant runs were caught. The five survivors are one mutant — a redundant arm-once guard — at
+            five L values; it was afterwards proved equivalent by k-induction (Yosys + SymbiYosys, z3),
+            making 50 of 50 non-equivalent mutants caught, but the registered gate line stays FAIL
+            rather than being reclassified after the fact.</li>
+          <li><strong>One block is deliberately not bit-exact.</strong> The peak detector's serial
+            per-sample floor update becomes a 16-deep chained loop at L=16, so a per-beat block-EMA
+            redefinition was adopted and shown detection-equivalent in a paired Monte-Carlo campaign
+            (~100,000 noise periods): a small, consistent false-alarm excess of +0.03 to +0.11 pp
+            against a ~0.73/period rate, with detection unaffected in all 12 SNR cells. Two of the
+            campaign's pre-registered criteria were formally missed: separately, the system-lock cell
+            at L=8, W=1 (CI upper bound +1.04 pp against a ±1 pp margin), and the L=4 false-alarm
+            McNemar p = 0.002 against the Bonferroni threshold 0.0031. The thresholds were not changed
+            after the fact, and the block-EMA variant was kept as the default with that miss on record.</li>
+          <li><strong>Timing and P&amp;R are in progress, not done.</strong> The L=16 chain is sized
+            beyond the ZedBoard's xc7z020, so the run targets 122.88 MHz on a proxy UltraScale+ part
+            (xczu7ev-ffvc1156-2-e). No timing numbers are quoted here until that stage has results.</li>
+          <li><strong>What <code>lock</code> means — a finding about the committed design itself.</strong>
+            The same campaign measured the chain on noise-only input: it asserts <code>lock</code> at
+            the first period boundary in about 71% of runs and within two periods in about 92%.
+            <code>lock</code> is a timing <em>candidate</em>, not signal-presence detection; rejecting
+            false locks needs a later confirmation stage (an SSS / PBCH-CRC style check), which the
+            committed L=2 chain does not have.</li>
+        </ul>
+      </section>
+
+      <section class="detail-section">
+        <h2><span class="step-num">2</span>How it is verified</h2>
+        <p>
+          Every gate compares the RTL against an independent NumPy golden that must first reproduce the
+          committed manifest SHA-256s (step 0); the RTL stream must then equal the golden bit for bit
+          at every L. The gates are negatively controlled by mutation testing: injected single-point
+          defects must make the gate fail, equivalent mutants are expected to survive, and the one
+          end-to-end survivor — a redundant arm-once guard — was proved equivalent by k-induction
+          (Yosys + SymbiYosys, z3) rather than reclassified. A required-stream assertion makes the
+          end-to-end gate fail, naming the class, if any of its 14 stimulus classes is removed — four
+          mutants are caught by exactly one stream class, so those streams stay mandatory.
+        </p>
+        <p class="result-note">
+          Pass criteria were pre-registered before the runs and were not changed after seeing the
+          results (the two formal misses above stand as recorded). All inputs are synthetic frames and
+          stress streams &mdash; no over-the-air or board data is involved. The work is not yet
+          published: the results and their logs will be posted together when the repository branch is
+          made public, so this page carries no link to them yet.
+        </p>
+      </section>
     </div>
 
     <div class="tab-panel" role="tabpanel" id="panel-multirat" aria-labelledby="tab-multirat" hidden>
@@ -861,7 +921,12 @@
           if (j >= 0) { var t = btns[(j + btns.length) % btns.length]; t.focus(); show(t.dataset.tab, true); }
         });
       });
-      if (location.hash === "#multirat") show("multirat", false);
+      function fromHash() {
+        var h = location.hash.slice(1);
+        if (h && document.getElementById("tab-" + h)) show(h, false);
+      }
+      fromHash();
+      window.addEventListener("hashchange", fromHash);
     })();
   </script>
   <script type="module">
