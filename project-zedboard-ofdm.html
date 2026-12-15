@@ -470,7 +470,10 @@
           <strong>xczu7ev-ffvc1156-2-e</strong>: any number that appears there will be a proxy-device
           result, <strong>not</strong> a ZedBoard (Zynq-7020) result. None of these configurations can
           run on this project's board in any case &mdash; the AD9361 caps the demonstrator at
-          61.44 MSPS.
+          61.44 MSPS. A complete receiver at parallel L would also still need the board tab's
+          front-end &mdash; the async CDC FIFO and the rate adapter / decimation select &mdash;
+          widened to the L-sample beat; that front-end is future work, not implemented or verified
+          at any L beyond the committed L=2.
         </p>
       </section>
 
