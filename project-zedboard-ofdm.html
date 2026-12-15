@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>ZedBoard + AD9361 — OFDM Radio, ISAC, Sync RTL | Bumhee Lee</title>
-  <meta name="description" content="One OFDM waveform end-to-end on a ZedBoard + AD9361: RF loopback, Range-Doppler human sensing, and a timing-closed, golden-verified synchronization chain with a custom CDC FIFO." />
+  <title>ZedBoard + AD9361 — OFDM Radio, Sync RTL | Bumhee Lee</title>
+  <meta name="description" content="One OFDM waveform end-to-end on a ZedBoard + AD9361: RF loopback and a timing-closed, golden-verified synchronization chain with a custom CDC FIFO." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,7 +23,7 @@
     <a class="detail-back" href="index.html#fpga">← Back to Projects</a>
 
     <section class="hero detail-hero">
-      <span class="badge">ZedBoard + AD9361 · RF → ISAC → RTL</span>
+      <span class="badge">ZedBoard + AD9361 · RF → RTL</span>
       <h1>One OFDM Waveform, End to End on One Board</h1>
       <p class="tagline">
         <strong>The end goal is an FR3 receiver covering 200 / 400 MHz of instantaneous bandwidth —
@@ -42,7 +42,7 @@
       </p>
       <p class="tagline">
         A ZedBoard + AD9361 (FMCOMMS3) project built around one OFDM waveform: transmitted over
-        the real RF chain, reused unchanged as a radar for human-motion sensing — and its receive path
+        the real RF chain — and its receive path
         hardened into timing-closed, golden-verified synchronization RTL behind a custom clock-domain-crossing FIFO.
       </p>
       <div class="detail-links" style="margin:10px 0 14px;">
@@ -117,10 +117,6 @@
     <section class="detail-section">
       <h2>At a glance</h2>
       <div class="results-grid">
-        <div class="result-stat">
-          <span class="value">+15.9 dB</span>
-          <span class="label">ISAC — a live walking person isolated over a 4-capture static control, <strong>measured</strong> on the AD9361.</span>
-        </div>
         <div class="result-stat">
           <span class="value">123 MHz MET · bit-exact</span>
           <span class="label">L=2 synchronization chain closed in a two-clock 122.88 / 123 MHz top (simulation + OOC P&amp;R).</span>
@@ -354,7 +350,6 @@
     <section class="detail-section">
       <h2><span class="step-num">3</span>Limitations — stated, not hidden</h2>
       <ul>
-        <li><strong>Loopback figures are claims</strong></li>
         <li><strong>RTL has not run on the board</strong></li>
         <li><strong>No I/O timing</strong></li>
         <li><strong>Throughput never measured</strong></li>
@@ -367,7 +362,7 @@
       <h2><span class="step-num">4</span>Tools &amp; Source</h2>
       <p>
         OpenOCD + openFPGALoader (JTAG bring-up) · libiio / no-OS IIOD (radio control) · Python/NumPy (golden
-        models, ISAC pipeline) · Verilator and Vivado 2024.2 xsim (verification) · Vivado 2024.2 (synthesis,
+        models) · Verilator and Vivado 2024.2 xsim (verification) · Vivado 2024.2 (synthesis,
         P&amp;R, report_cdc). All verification runs are driven by exit-code gate scripts.
       </p>
       <p class="result-note">
@@ -376,7 +371,6 @@
       </p>
       <div class="detail-links">
         <a href="project-cdc-fifo.html">CDC FIFO details →</a>
-        <a href="ofdm-isac/index.html">Range-Doppler simulator →</a>
         <a href="index.html#fpga">Back to Projects →</a>
       </div>
     </section>
