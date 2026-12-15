@@ -953,7 +953,7 @@ section#demos {
   display: block;
   width: 100%;
   height: auto;
-  min-width: 480px;
+  min-width: 720px;
 }
 
 .diagram-caption {
@@ -1304,7 +1304,9 @@ code {
 @media (max-width: 700px) {
   .port-table { display: block; overflow-x: auto; }
   .tab-btn { padding: 10px 10px; font-size: 14px; }
+  .detail-section h2 { overflow-wrap: anywhere; }
+  .result-stat .value { overflow-wrap: anywhere; }
 }
 
 /* long display equations scroll instead of overflowing the page on narrow screens */
-.katex-display { overflow-x: auto; overflow-y: hidden; }
+.katex-display { overflow-x: auto; overflow-y: hidden; position: relative; }

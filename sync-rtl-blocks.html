@@ -13,7 +13,7 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="assets/css/style.css?v=20261209c" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215a" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
@@ -43,53 +43,71 @@
     <section class="detail-section" id="corr">
       <h2><span class="step-num">1</span><code>preamble_corr_tern</code> — ternary matched filter</h2>
       <p>
-        Two correlator lanes run in parallel on each L=2 beat over a shared sample shift register. The
-        ternary taps come from a compile-time header, so synthesis prunes every zero-coefficient tap out of
-        the registered adder tree — the whole filter costs zero DSPs.
+        Each L=2 beat delivers two new samples, so the preamble correlation has to be evaluated at two
+        window positions per clock: two correlator lanes share one sample shift register, lane 0 taking
+        the earlier of the two windows. The ternary taps come from a compile-time header, so synthesis
+        prunes every zero-coefficient tap out of the registered adder tree — the whole filter costs
+        zero DSPs.
+      </p>
+      <p>
+        Each lane computes the 64-tap complex correlation (1) of the incoming samples \(r\) against the
+        ternary preamble taps \(c\), then collapses it to one unsigned metric (2) with the
+        α-max + β-min approximation: \(\mathrm{hi} + 0.375\,\mathrm{lo}\), two shifts and two adds in
+        place of \(\sqrt{y_I^2+y_Q^2}\) — no squaring, no square root.
       </p>
       $$ y[k] \;=\; \sum_{n=0}^{63} r[k+n]\; c[n], \qquad c[n] \in \{-1,0,+1\} + j\{-1,0,+1\} \tag{1} $$
       $$ m[k] \;=\; \mathrm{hi} + (\mathrm{lo}\!\gg\!2) + (\mathrm{lo}\!\gg\!3), \qquad \mathrm{hi} = \max(|y_I|,|y_Q|),\;\; \mathrm{lo} = \min(|y_I|,|y_Q|) \tag{2} $$
       <div class="diagram-card">
-        <svg viewBox="0 0 900 235" role="img" aria-label="preamble_corr_tern with port and wire signal names">
+        <svg viewBox="0 0 900 330" role="img" aria-label="preamble_corr_tern: a 66-sample shift register holds the stream; two 64-tap windows one sample apart read it, one correlator lane per window — sign-select, registered adder tree (equation 1), alpha-max beta-min magnitude (equation 2) — then the metric emit stage applies the 64-sample warm-up gate and outputs the two per-lane metrics">
           <defs><marker id="sb1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
           <g font-family="IBM Plex Sans, sans-serif">
-            <text x="10" y="97" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tdata[63:0]</text>
-            <text x="10" y="109" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tvalid</text>
-            <line x1="10" y1="122" x2="118" y2="122" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
-            <rect x="120" y="78" width="150" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-<text x="195" y="104" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">input shift register</text>
-<text x="195" y="120" text-anchor="middle" font-size="9" fill="#5b6472">sr · 64+L samples · 2/clk</text>
-            <rect x="310" y="42" width="352" height="150" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
-            <text x="322" y="60" font-size="10" font-weight="600" fill="#5b6472">× 2 lanes, parallel</text>
-            <rect x="322" y="80" width="95" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-<text x="369" y="104" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">sign-select</text>
-<text x="369" y="120" text-anchor="middle" font-size="9" fill="#5b6472">taps ∈ {−1,0,+1}</text>
-            <rect x="457" y="80" width="95" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-<text x="504" y="104" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">adder tree</text>
-<text x="504" y="120" text-anchor="middle" font-size="9" fill="#5b6472">registered · 0 DSP</text>
-            <rect x="567" y="80" width="88" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-<text x="611" y="104" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">αmax-βmin</text>
-<text x="611" y="120" text-anchor="middle" font-size="9" fill="#5b6472">hi + lo≫2 + lo≫3</text>
-            <line x1="270" y1="108" x2="320" y2="108" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
-            <text x="287" y="100" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">sr[65:0]</text>
-            <line x1="417" y1="108" x2="455" y2="108" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
-            <text x="436" y="74" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">±products</text>
-            <line x1="552" y1="108" x2="565" y2="108" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
-            <text x="558" y="74" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">acc_re · acc_im</text>
-            <line x1="655" y1="108" x2="712" y2="108" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
-            <text x="687" y="100" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">mag[24:0]</text>
-            <rect x="714" y="78" width="100" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-<text x="764" y="104" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">metric emit</text>
-<text x="764" y="120" text-anchor="middle" font-size="9" fill="#5b6472">gate: k_lane ≥ 0</text>
-            <line x1="814" y1="98" x2="892" y2="98" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
-            <text x="890" y="90" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_metric[49:0]</text>
-            <line x1="814" y1="122" x2="892" y2="122" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
-            <text x="890" y="136" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_valid[1:0]</text>
-            <text x="450" y="222" text-anchor="middle" font-size="8.5" fill="#2c3e63">s_axis_tready returned to the stream · widths for L = 2, MET_W = 25</text>
+            <text x="10" y="52" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tdata[63:0]</text>
+            <text x="10" y="64" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tvalid</text>
+            <line x1="10" y1="76" x2="86" y2="76" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
+            <text x="348" y="50" text-anchor="middle" font-size="10" font-weight="600" fill="#5b6472">input shift register — 65 samples (64+L−1), sr[0] = newest · 2 new samples / clk</text>
+            <rect x="88" y="58" width="520" height="36" rx="4" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <g stroke="#d8dbe2" stroke-width="1">
+              <line x1="114" y1="58" x2="114" y2="94" /><line x1="140" y1="58" x2="140" y2="94" /><line x1="166" y1="58" x2="166" y2="94" /><line x1="192" y1="58" x2="192" y2="94" /><line x1="218" y1="58" x2="218" y2="94" /><line x1="244" y1="58" x2="244" y2="94" /><line x1="270" y1="58" x2="270" y2="94" /><line x1="296" y1="58" x2="296" y2="94" /><line x1="322" y1="58" x2="322" y2="94" /><line x1="348" y1="58" x2="348" y2="94" /><line x1="374" y1="58" x2="374" y2="94" /><line x1="400" y1="58" x2="400" y2="94" /><line x1="426" y1="58" x2="426" y2="94" /><line x1="452" y1="58" x2="452" y2="94" /><line x1="478" y1="58" x2="478" y2="94" /><line x1="504" y1="58" x2="504" y2="94" /><line x1="530" y1="58" x2="530" y2="94" /><line x1="556" y1="58" x2="556" y2="94" /><line x1="582" y1="58" x2="582" y2="94" /></g>
+            <text x="348" y="80" text-anchor="middle" font-size="9" fill="#5b6472">one int16 {Q, I} sample per cell</text>
+            <g stroke="#2c3e63" stroke-width="1.6" fill="none">
+              <path d="M92,110 v-4 m0 4 h504 m0 0 v-4" />
+              <path d="M100,126 v-4 m0 4 h504 m0 0 v-4" />
+            </g>
+            <text x="616" y="112" text-anchor="start" font-size="8.5" fill="#2c3e63">lane 0 — earlier 64-tap window</text>
+            <text x="616" y="128" text-anchor="start" font-size="8.5" fill="#2c3e63">lane 1 — one sample later</text>
+            <line x1="330" y1="130" x2="330" y2="158" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
+            <line x1="350" y1="130" x2="350" y2="158" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
+            <rect x="120" y="160" width="560" height="120" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
+            <text x="132" y="178" font-size="10" font-weight="600" fill="#5b6472">× 2 lanes — one per window position</text>
+            <rect x="140" y="190" width="130" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+<text x="205" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">sign-select</text>
+<text x="205" y="230" text-anchor="middle" font-size="9" fill="#5b6472">taps ∈ {−1,0,+1} · no mult</text>
+            <rect x="310" y="190" width="130" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+<text x="375" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">adder tree</text>
+<text x="375" y="230" text-anchor="middle" font-size="9" fill="#5b6472">registered · 0 DSP</text>
+            <rect x="480" y="190" width="160" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+<text x="560" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">αmax-βmin</text>
+<text x="560" y="230" text-anchor="middle" font-size="9" fill="#5b6472">hi + lo≫2 + lo≫3</text>
+            <line x1="270" y1="218" x2="308" y2="218" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
+            <text x="289" y="186" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">±products</text>
+            <line x1="440" y1="218" x2="478" y2="218" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
+            <text x="459" y="186" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">acc_re · acc_im</text>
+            <text x="290" y="268" text-anchor="middle" font-size="8.5" fill="#2c3e63">eq. (1) — complex correlation y</text>
+            <text x="560" y="268" text-anchor="middle" font-size="8.5" fill="#2c3e63">eq. (2) — unsigned metric m</text>
+            <line x1="640" y1="218" x2="706" y2="218" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
+            <text x="673" y="210" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">mag[24:0]</text>
+            <rect x="708" y="188" width="122" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+<text x="769" y="212" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">metric emit</text>
+<text x="769" y="228" text-anchor="middle" font-size="9" fill="#5b6472">64-sample warm-up gate</text>
+            <line x1="830" y1="206" x2="892" y2="206" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
+            <text x="890" y="182" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_metric[49:0]</text>
+            <line x1="830" y1="232" x2="892" y2="232" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb1)" />
+            <text x="890" y="260" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_valid[1:0]</text>
+            <text x="450" y="316" text-anchor="middle" font-size="8.5" fill="#2c3e63">s_axis_tready returned to the stream · widths for L = 2, MET_W = 25</text>
           </g>
         </svg>
       </div>
-      <p class="diagram-caption">The compile-time ternary taps make the correlator pure fabric: sign-select muxes and a registered adder tree, with the α-max-β-min magnitude (hi + lo≫2 + lo≫3) closing each lane.</p>
+      <p class="diagram-caption">Two 64-tap windows, one sample apart, read one shared shift register — one correlator lane per window position. The compile-time ternary taps make each lane pure fabric: sign-select muxes and a registered adder tree compute the complex correlation (eq. 1), and the α-max-β-min stage closes the lane with the multiplier-free magnitude (eq. 2).</p>
       <table class="port-table">
         <thead><tr><th>dir</th><th>port</th><th>width</th><th>meaning</th></tr></thead>
         <tbody>
