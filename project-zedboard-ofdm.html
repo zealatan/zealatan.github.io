@@ -22,6 +22,12 @@
   <main class="container">
     <a class="detail-back" href="index.html#fpga">← Back to Projects</a>
 
+    <div class="tab-bar" role="tablist" aria-label="Waveform tracks">
+      <button class="tab-btn is-active" role="tab" id="tab-generic" aria-controls="panel-generic" aria-selected="true" data-tab="generic">Generic OFDM</button>
+      <button class="tab-btn" role="tab" id="tab-multirat" aria-controls="panel-multirat" aria-selected="false" data-tab="multirat" tabindex="-1">Multi RAT &mdash; 4G/5G</button>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="panel-generic" aria-labelledby="tab-generic">
     <section class="hero detail-hero">
       <span class="badge">ZedBoard + AD9361 · RF → RTL</span>
       <h1>One OFDM Waveform, End to End on One Board</h1>
@@ -202,7 +208,6 @@
     <div class="tab-bar" role="tablist" aria-label="RTL tracks">
       <button class="tab-btn is-active" role="tab" id="tab-loopback" aria-controls="panel-loopback" aria-selected="true" data-tab="loopback">Board RTL (L=2)</button>
       <button class="tab-btn" role="tab" id="tab-wideband" aria-controls="panel-wideband" aria-selected="false" data-tab="wideband" tabindex="-1">Wideband</button>
-      <button class="tab-btn" role="tab" id="tab-multirat" aria-controls="panel-multirat" aria-selected="false" data-tab="multirat" tabindex="-1">Multi RAT</button>
     </div>
 
     <div class="tab-panel" role="tabpanel" id="panel-loopback" aria-labelledby="tab-loopback">
@@ -527,6 +532,7 @@
           made public, so this page carries no link to them yet.
         </p>
       </section>
+    </div>
     </div>
 
     <div class="tab-panel" role="tabpanel" id="panel-multirat" aria-labelledby="tab-multirat" hidden>
@@ -928,27 +934,37 @@
 
   <script>
     (function () {
-      var btns = document.querySelectorAll(".tab-btn");
-      function show(name, push) {
-        btns.forEach(function (b) {
-          var on = b.dataset.tab === name;
+      function activate(btn, push) {
+        var bar = btn.closest(".tab-bar");
+        bar.querySelectorAll(".tab-btn").forEach(function (b) {
+          var on = b === btn;
           b.classList.toggle("is-active", on);
           b.setAttribute("aria-selected", on ? "true" : "false");
           b.tabIndex = on ? 0 : -1;
           document.getElementById("panel-" + b.dataset.tab).hidden = !on;
         });
-        if (push) history.replaceState(null, "", name === "loopback" ? location.pathname : "#" + name);
+        if (push) history.replaceState(null, "", btn.dataset.tab === "generic" ? location.pathname : "#" + btn.dataset.tab);
       }
-      btns.forEach(function (b, i) {
-        b.addEventListener("click", function () { show(b.dataset.tab, true); });
-        b.addEventListener("keydown", function (e) {
-          var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1;
-          if (j >= 0) { var t = btns[(j + btns.length) % btns.length]; t.focus(); show(t.dataset.tab, true); }
+      document.querySelectorAll(".tab-bar").forEach(function (bar) {
+        var btns = Array.prototype.slice.call(bar.querySelectorAll(".tab-btn"));
+        btns.forEach(function (b, i) {
+          b.addEventListener("click", function () { activate(b, true); });
+          b.addEventListener("keydown", function (e) {
+            var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1;
+            if (j >= 0) { var t = btns[(j + btns.length) % btns.length]; t.focus(); activate(t, true); }
+          });
         });
       });
       function fromHash() {
         var h = location.hash.slice(1);
-        if (h && document.getElementById("tab-" + h)) show(h, false);
+        var btn = h && document.getElementById("tab-" + h);
+        if (!btn) return;
+        var chain = [btn], panel = btn.closest(".tab-panel");
+        while (panel) {
+          chain.unshift(document.getElementById("tab-" + panel.id.slice(6)));
+          panel = panel.parentElement.closest(".tab-panel");
+        }
+        chain.forEach(function (b) { activate(b, false); });
       }
       fromHash();
       window.addEventListener("hashchange", fromHash);
