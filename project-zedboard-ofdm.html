@@ -414,25 +414,27 @@
 
               <!-- timing path: stacked = per lane -->
               <text x="453" y="74" text-anchor="middle" font-size="8.5" fill="#2c3e63">floor update per beat (U2), scalar &mdash; the one non-bit-exact change (detection-equivalent)</text>
-              <g>
+              <a href="wideband-rtl-blocks.html#corr" style="cursor:pointer"><g>
                 <rect x="158" y="84" width="170" height="58" rx="6" fill="#f3f1ec" stroke="#9aa3b2" stroke-width="1" />
                 <rect x="152" y="90" width="170" height="58" rx="6" fill="#f3f1ec" stroke="#9aa3b2" stroke-width="1" />
                 <rect x="146" y="96" width="170" height="58" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
                 <text x="231" y="118" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">preamble_corr_tern</text>
                 <text x="231" y="134" text-anchor="middle" font-size="9.5" fill="#5b6472">ternary MF &middot; 64 taps &middot; &times; L lanes</text>
-              </g>
-              <g>
+              </g></a>
+              <a href="wideband-rtl-blocks.html#peak" style="cursor:pointer"><g>
                 <rect x="378" y="84" width="170" height="58" rx="6" fill="#f3f1ec" stroke="#9aa3b2" stroke-width="1" />
                 <rect x="372" y="90" width="170" height="58" rx="6" fill="#f3f1ec" stroke="#9aa3b2" stroke-width="1" />
                 <rect x="366" y="96" width="170" height="58" rx="6" fill="#f3f1ec" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
                 <text x="451" y="115" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">peak_detect_l</text>
                 <text x="451" y="129" text-anchor="middle" font-size="9" fill="#5b6472">lane compare / beat &middot; &times; L</text>
                 <text x="451" y="141" text-anchor="middle" font-size="9" fill="#5b6472">period max-hold &middot; block-EMA floor</text>
-              </g>
+              </g></a>
+              <a href="wideband-rtl-blocks.html#sched" style="cursor:pointer"><g>
               <rect x="606" y="96" width="176" height="58" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
               <text x="694" y="115" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">scheduler</text>
               <text x="694" y="129" text-anchor="middle" font-size="9" fill="#5b6472">scalar &middot; arm on lock&uarr;</text>
               <text x="694" y="141" text-anchor="middle" font-size="9" fill="#5b6472">fstart = m_start + P</text>
+              </g></a>
               <line x1="316" y1="124" x2="364" y2="124" stroke="#1c2b4a" stroke-width="3" marker-end="url(#wbarrow)" />
               <text x="340" y="116" text-anchor="middle" font-size="8.5" fill="#5b6472">L metrics</text>
               <line x1="536" y1="124" x2="604" y2="124" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#wbarrow)" />
@@ -441,13 +443,13 @@
               <text x="625" y="174" text-anchor="middle" font-size="9" fill="#5b6472">fstart &mdash; arm once</text>
 
               <!-- CFO path -->
-              <g>
+              <a href="wideband-rtl-blocks.html#autocorr" style="cursor:pointer"><g>
                 <rect x="158" y="210" width="150" height="58" rx="6" fill="#f3f1ec" stroke="#9aa3b2" stroke-width="1" />
                 <rect x="152" y="216" width="150" height="58" rx="6" fill="#f3f1ec" stroke="#9aa3b2" stroke-width="1" />
                 <rect x="146" y="222" width="150" height="58" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
                 <text x="221" y="244" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">cfo_cp_autocorr_l</text>
                 <text x="221" y="260" text-anchor="middle" font-size="9" fill="#5b6472">4 MACC streams / lane &middot; &times; L</text>
-              </g>
+              </g></a>
               <!-- registered pairwise emit tree glyph -->
               <g stroke="#1c2b4a" stroke-width="1.2" fill="none">
                 <line x1="296" y1="228" x2="330" y2="240" />
@@ -464,18 +466,20 @@
               </g>
               <text x="339" y="290" text-anchor="middle" font-size="8.5" fill="#2c3e63">registered &Sigma; tree</text>
               <text x="339" y="301" text-anchor="middle" font-size="8.5" fill="#2c3e63">log&#8322;L levels &middot; bit-exact</text>
+              <a href="wideband-rtl-blocks.html#cordic" style="cursor:pointer"><g>
               <rect x="386" y="222" width="130" height="58" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
               <text x="451" y="241" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">cordic_atan2</text>
               <text x="451" y="255" text-anchor="middle" font-size="9" fill="#5b6472">scalar &middot; one estimate / frame</text>
               <text x="451" y="268" text-anchor="middle" font-size="9" fill="#5b6472">&epsilon;&#770; = arg R / 2&pi; &middot; Q1.15</text>
-              <g>
+              </g></a>
+              <a href="wideband-rtl-blocks.html#corrector" style="cursor:pointer"><g>
                 <rect x="568" y="210" width="236" height="58" rx="6" fill="#f3f1ec" stroke="#9aa3b2" stroke-width="1" />
                 <rect x="562" y="216" width="236" height="58" rx="6" fill="#f3f1ec" stroke="#9aa3b2" stroke-width="1" />
                 <rect x="556" y="222" width="236" height="58" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
                 <text x="674" y="241" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">cfo_corrector_l</text>
                 <text x="674" y="255" text-anchor="middle" font-size="9" fill="#5b6472">NCO ROM &amp; 4 mult / lane &middot; &times; L</text>
                 <text x="674" y="268" text-anchor="middle" font-size="9" fill="#5b6472">delay FIFO 2048/L + 16 beats</text>
-              </g>
+              </g></a>
               <text x="373" y="214" text-anchor="middle" font-size="9" fill="#5b6472">R</text>
               <line x1="516" y1="252" x2="554" y2="252" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#wbarrow)" />
               <text x="535" y="244" text-anchor="middle" font-size="9" fill="#5b6472">&epsilon;&#770;</text>
@@ -488,7 +492,7 @@
             </g>
           </svg>
         </div>
-        <p class="diagram-caption">The parallel-L chain as verified in stages 1&ndash;5. Same topology as the board tab's L=2 synchronizer, but the drawing shows what the parameter actually changes: stacked blocks are generated once per lane and thick arrows carry L values per clock, while the scheduler and the CORDIC stay scalar. The lane sums of the autocorrelator converge through a registered pairwise &Sigma; tree of log&#8322;L levels into the scalar R &mdash; bit-exact, since the integer sum is order-independent. The dashed peak detector carries the one non-bit-exact change (the per-beat block-EMA floor, shown detection-equivalent), and the corrector delay FIFO is 2048/L + 16 beats &mdash; widened by a defect the stage-5 gate caught. Timing and P&amp;R on the proxy device are in progress; no timing numbers are shown.</p>
+        <p class="diagram-caption">The parallel-L chain as verified in stages 1&ndash;5. Same topology as the board tab's L=2 synchronizer, but the drawing shows what the parameter actually changes: stacked blocks are generated once per lane and thick arrows carry L values per clock, while the scheduler and the CORDIC stay scalar. The lane sums of the autocorrelator converge through a registered pairwise &Sigma; tree of log&#8322;L levels into the scalar R &mdash; bit-exact, since the integer sum is order-independent. The dashed peak detector carries the one non-bit-exact change (the per-beat block-EMA floor, shown detection-equivalent), and the corrector delay FIFO is 2048/L + 16 beats &mdash; widened by a defect the stage-5 gate caught. Every block is clickable &mdash; each opens its section on the <a href="wideband-rtl-blocks.html">parallel-L block page</a>. Timing and P&amp;R on the proxy device are in progress; no timing numbers are shown.</p>
         <table class="port-table">
           <thead><tr><th>configuration</th><th>throughput (L &times; 122.88 MHz)</th><th>verification (simulation)</th><th>timing</th></tr></thead>
           <tbody>

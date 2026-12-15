@@ -1302,6 +1302,9 @@ code {
   vertical-align: middle;
 }
 @media (max-width: 700px) {
-  .tab-panel .port-table { display: block; overflow-x: auto; }
+  .port-table { display: block; overflow-x: auto; }
   .tab-btn { padding: 10px 10px; font-size: 14px; }
 }
+
+/* long display equations scroll instead of overflowing the page on narrow screens */
+.katex-display { overflow-x: auto; overflow-y: hidden; }
