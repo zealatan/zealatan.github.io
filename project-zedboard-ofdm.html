@@ -33,7 +33,9 @@
         2 samples × 123 MHz = <strong>246 MSPS</strong> (simulation + out-of-context P&amp;R) on a 28 nm
         Zynq-7020 — the exact sample rate of a 200 MHz FR3 carrier. The intended path to 400 MHz is
         widening the same beat convention to L=4 (4 × 123 MHz = 492 MSPS) — the datapath is written
-        per-lane for exactly that, though only L=2 is implemented and verified today — and the CDC proof
+        per-lane for exactly that, and a parallel-L generalization (L = 1, 2, 4, 8, 16 samples per clock)
+        is now verified in simulation on a local work branch, with timing / P&amp;R still in progress, so
+        L=2 stays the only timing-closed configuration (§4) — and the CDC proof
         is clock-ratio-independent by construction (verified over 7 ratios), so faster converter clocks
         change the ratio, not the argument. The bandwidth on the bench is small; the architecture is the
         one intended for FR3 rates.
@@ -367,12 +369,48 @@
           <tr><td>out</td><td><code>s_axis_tready</code></td><td>1</td><td>free-running ADC stream — the write side tail-drops on full instead of backpressuring the radio</td></tr>
           <tr><td>in</td><td><code>d_sel[1:0]</code></td><td>2</td><td>decimation select D=1/2/4/8 — plain port, no AXI-Lite CSR; any change flushes the rate adapter</td></tr>
           <tr><td>out</td><td><code>m_axis_tdata / tvalid</code></td><td>64 / 1</td><td>CFO-corrected L=2 beat on <code>clk</code>, same {q1,i1,q0,i0} format — bit-exact to the integer golden model</td></tr>
-          <tr><td>out</td><td><code>lock</code></td><td>1</td><td>preamble detection flag from the 4×floor threshold — sticky in the chain</td></tr>
+          <tr><td>out</td><td><code>lock</code></td><td>1</td><td>candidate-timing flag from the 4×floor threshold — sticky in the chain. Not by itself signal-presence detection: noise alone asserts it at the first period boundary in ~71% of runs and within two periods in ~92% (measured, see below)</td></tr>
           <tr><td>out</td><td><code>m_start</code></td><td>17</td><td>frame-origin estimate (pk_idx − 41) mod P from the peak detector</td></tr>
           <tr><td>out</td><td><code>frac_phase</code></td><td>16</td><td>fractional-CFO estimate ε̂ = arg R / 2π in Q1.15 from the CORDIC</td></tr>
           <tr><td>out</td><td><code>overflow_sticky · wr_count / rd_count</code></td><td>1 · 10 / 10</td><td>CDC FIFO status (drop flag, occupancy) — full set on the <a href="project-cdc-fifo.html">CDC FIFO page</a></td></tr>
         </tbody>
       </table>
+
+      <h3>Beyond L=2 — the parallel-L generalization (in progress, unpublished)</h3>
+      <p>
+        The same chain has since been rewritten with the lane count as a parameter — parallel L
+        (samples per clock), L = 1, 2, 4, 8, 16 — on a local work branch that is not yet in the
+        public repository. Its status, graded the same way as everything else on this page:
+      </p>
+      <ul>
+        <li><strong>Simulation gates pass at every L.</strong> End-to-end against an independent
+          NumPy golden: nine L / floor-mode combinations × 194 stream runs = 1,746 runs, 0 failures;
+          the L=1 and L=2 instances are cycle-exact against the committed modules (compared at equal
+          delay-FIFO depth).</li>
+        <li><strong>Mutation testing, by its pre-registered rule: FAIL.</strong> 50 of 55 must-catch
+          mutant runs were caught. The five survivors are one mutant — a redundant arm-once guard — at
+          five L values; it was afterwards proved equivalent by k-induction (Yosys + SymbiYosys, z3),
+          making 50 of 50 non-equivalent mutants caught, but the registered gate line stays FAIL
+          rather than being reclassified after the fact.</li>
+        <li><strong>One block is deliberately not bit-exact.</strong> The peak detector's serial
+          per-sample floor update becomes a 16-deep chained loop at L=16, so a per-beat block-EMA
+          redefinition was adopted and shown detection-equivalent in a paired Monte-Carlo campaign
+          (~100,000 noise periods): a small, consistent false-alarm excess of +0.03 to +0.11 pp
+          against a ~0.73/period rate, with detection unaffected in all 12 SNR cells. Two of the
+          campaign's pre-registered criteria were formally missed: separately, the system-lock cell
+          at L=8, W=1 (CI upper bound +1.04 pp against a ±1 pp margin), and the L=4 false-alarm
+          McNemar p = 0.002 against the Bonferroni threshold 0.0031. The thresholds were not changed
+          after the fact, and the block-EMA variant was kept as the default with that miss on record.</li>
+        <li><strong>Timing and P&amp;R are in progress, not done.</strong> The L=16 chain is sized
+          beyond the ZedBoard's xc7z020, so the run targets 122.88 MHz on a proxy UltraScale+ part
+          (xczu7ev-ffvc1156-2-e). No timing numbers are quoted here until that stage has results.</li>
+        <li><strong>What <code>lock</code> means — a finding about the committed design itself.</strong>
+          The same campaign measured the chain on noise-only input: it asserts <code>lock</code> at
+          the first period boundary in about 71% of runs and within two periods in about 92%.
+          <code>lock</code> is a timing <em>candidate</em>, not signal-presence detection; rejecting
+          false locks needs a later confirmation stage (an SSS / PBCH-CRC style check), which the
+          committed L=2 chain does not have.</li>
+      </ul>
     </section>
 
     <section class="detail-section">
@@ -382,6 +420,8 @@
         <li><strong>RTL has not run on the board</strong></li>
         <li><strong>No I/O timing</strong></li>
         <li><strong>Throughput never measured</strong></li>
+        <li><strong>Detector lock is a candidate, not presence detection</strong></li>
+        <li><strong>Parallel-L (1–16) work is simulation-verified only and unpublished</strong></li>
       </ul>
     </section>
 
