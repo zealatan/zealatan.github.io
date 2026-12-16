@@ -202,7 +202,7 @@
           feeding it from the radio clock — hardened into Verilog, <strong>timing-closed out-of-context</strong>
           on the xc7z020. The closure came down to two design calls:</li>
         <li><strong>Autocorrelator</strong> — a <strong>−0.994 ns</strong> miss in the single-cycle emit
-          combine, fixed by a registered <strong>pairwise-sum stage</strong>: feedforward only, all eight
+          combine, closed to <strong>MET</strong> by a registered <strong>pairwise-sum stage</strong>: feedforward only, all eight
           MACC accumulate loops untouched.</li>
         <li><strong>Peak detector</strong> — the twice-per-clock floor-update <strong>feedback loop
           deliberately <em>not</em> pipelined</strong> (a register there changes the arithmetic sequence and
