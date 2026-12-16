@@ -29,15 +29,13 @@
     <section class="hero detail-hero">
       <span class="badge">parallel-L (SSR) RTL · module internals</span>
       <h1>Inside Each Block at Parallel L</h1>
-      <p class="tagline">
-        One section per module of the <code>sync_top_l</code> chain — L samples per clock, L = 1, 2, 4, 8, 16; the industry term is <strong>SSR (super-sample-rate) processing</strong>.
-        Two modules (<code>preamble_corr_tern</code>, <code>cordic_atan2</code>) are the committed board-tab
-        sources, <strong>unmodified</strong>; what is new there is the evidence at every L. Three modules are new
-        per-lane designs; the scheduler is the same inline always block as in the committed top. Everything on this page is <strong>simulation-verified on a local,
-        unpublished work branch</strong>; timing and P&amp;R on the proxy device are in progress, so this page
-        carries <strong>no timing or area numbers</strong>. The committed L=2 internals are on
-        <a href="sync-rtl-blocks.html">the board-tab block page</a>.
-      </p>
+      <ul class="tagline" style="max-width:none; padding-left: 1.2em; display:grid; gap:6px;">
+        <li>One section per module of the <code>sync_top_l</code> chain — <strong>L samples per clock</strong>, L = 1–16; industry term: <strong>SSR (super-sample rate)</strong>.</li>
+        <li><code>preamble_corr_tern</code> · <code>cordic_atan2</code>: committed board-tab sources, <strong>unmodified</strong> — new is only the evidence at every L.</li>
+        <li>Three new per-lane designs; the scheduler is the <strong>same inline always block</strong> as the committed top.</li>
+        <li><strong>Simulation-verified</strong> on a local, unpublished work branch; timing and P&amp;R in progress — <strong>no timing or area numbers</strong> here.</li>
+        <li>Committed L=2 internals: <a href="sync-rtl-blocks.html">the board-tab block page</a>.</li>
+      </ul>
       <pre style="margin:14px 0 0;padding:14px 16px;background:#f8f7f4;border:1px solid #d8dbe2;border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#1c2b4a;overflow-x:auto;">sync_top_l                             <span style="color:#5b6472">— rtl_zedboard/sync_top_l.v · local branch, unpublished</span>
 ├─ corr_top_tern_l          u_corr     <span style="color:#5b6472">— timing-path wrapper · FLOOR_MODE 0 = U1 exact, 1 = U2 batch (default)</span>
 │  ├─ preamble_corr_tern    u_corr     <span style="color:#5b6472">→ §1 — committed source, unmodified</span>
