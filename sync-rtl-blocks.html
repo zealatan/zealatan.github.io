@@ -146,12 +146,15 @@
       $$ f \;\leftarrow\; f + \big\lfloor (m[k] - f)\, 2^{-9} \big\rfloor \qquad \text{(per sample — the twice-per-clock loop)} \tag{3} $$
       $$ m_{\mathrm{pk}} = \max_{k\,\in\,\mathrm{period}} m[k]; \qquad m_{\mathrm{pk}} \ge 4f \;\Rightarrow\; \hat{m}_{\mathrm{start}} = (k_{\mathrm{pk}} - 41) \bmod P \tag{4} $$
       <div class="diagram-card">
-        <svg viewBox="0 0 900 250" role="img" aria-label="peak_detect_l2 with port and wire signal names">
+        <svg viewBox="-40 -34 940 304" role="img" aria-label="peak_detect_l2 with port and wire signal names">
           <defs><marker id="sb2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
           <g font-family="IBM Plex Sans, sans-serif">
-            <text x="10" y="95" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_metric[49:0]</text>
-            <text x="10" y="107" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_valid[1:0]</text>
-            <line x1="10" y1="120" x2="108" y2="120" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb2)" />
+            <rect x="66" y="-10" width="754" height="220" rx="10" fill="none" stroke="#2c3e63" stroke-width="1.3" stroke-dasharray="6 4" />
+            <text x="443" y="10" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2b4a" font-family="ui-monospace, Menlo, Consolas, monospace">peak_detect_l2</text>
+            <text x="443" y="24" text-anchor="middle" font-size="9" fill="#5b6472" font-family="ui-monospace, Menlo, Consolas, monospace">peak_detect_l2.v</text>
+            <text x="-36" y="95" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_metric[49:0]</text>
+            <text x="-36" y="107" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_valid[1:0]</text>
+            <line x1="-36" y1="120" x2="108" y2="120" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb2)" />
             <rect x="110" y="88" width="150" height="64" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
 <text x="185" y="116" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">S1 — lane select</text>
 <text x="185" y="132" text-anchor="middle" font-size="9" fill="#5b6472">beat max · earliest-win</text>
@@ -207,12 +210,15 @@
       </p>
       $$ f_{\mathrm{start}} \;=\; \hat{m}_{\mathrm{start}} + P, \qquad P = 74{,}304 \tag{5} $$
       <div class="diagram-card">
-        <svg viewBox="0 0 900 160" role="img" aria-label="scheduler signals: lock edge detect, arm-once latch, fstart register">
+        <svg viewBox="-40 -34 940 214" role="img" aria-label="scheduler signals: lock edge detect, arm-once latch, fstart register">
           <defs><marker id="sb3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
           <g font-family="IBM Plex Sans, sans-serif">
-            <text x="10" y="52" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">lock</text>
-            <text x="10" y="64" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_start[16:0]</text>
-            <line x1="10" y1="76" x2="98" y2="76" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb3)" />
+            <rect x="66" y="-10" width="714" height="130" rx="10" fill="none" stroke="#2c3e63" stroke-width="1.3" stroke-dasharray="6 4" />
+            <text x="423" y="10" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2b4a" font-family="ui-monospace, Menlo, Consolas, monospace">sync_top_l2 — inline scheduler</text>
+            <text x="423" y="24" text-anchor="middle" font-size="9" fill="#5b6472" font-family="ui-monospace, Menlo, Consolas, monospace">sync_top_l2.v</text>
+            <text x="-36" y="52" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">lock</text>
+            <text x="-36" y="64" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_start[16:0]</text>
+            <line x1="-36" y1="76" x2="98" y2="76" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb3)" />
             <rect x="100" y="46" width="160" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
 <text x="180" y="72" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">lock edge detect</text>
 <text x="180" y="88" text-anchor="middle" font-size="9" fill="#5b6472">lock ∧ ¬lock_d</text>
@@ -366,17 +372,20 @@
       $$ R \;=\; \sum_{j=0}^{3} \sum_{i=0}^{31} r^{*}[\,b_j + i\,]\; r[\,b_j + i + 256\,], \qquad b_j = f_{\mathrm{start}} + 288\,j \tag{6} $$
       $$ R_I = \textstyle\sum \big( x_I x'_I + x_Q x'_Q \big), \qquad R_Q = \textstyle\sum \big( x_I x'_Q - x_Q x'_I \big) \qquad \text{(the 8 MACC partials, combined once at emit)} \tag{7} $$
       <div class="diagram-card">
-        <svg viewBox="0 0 900 280" role="img" aria-label="cfo_cp_autocorr_l2 with port and wire signal names">
+        <svg viewBox="-40 -34 940 334" role="img" aria-label="cfo_cp_autocorr_l2 with port and wire signal names">
           <defs><marker id="sb4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
           <g font-family="IBM Plex Sans, sans-serif">
-            <text x="10" y="62" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tdata[63:0]</text>
-            <text x="10" y="74" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tvalid</text>
-            <line x1="10" y1="90" x2="118" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb4)" />
+            <rect x="66" y="-10" width="754" height="250" rx="10" fill="none" stroke="#2c3e63" stroke-width="1.3" stroke-dasharray="6 4" />
+            <text x="443" y="8" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2b4a" font-family="ui-monospace, Menlo, Consolas, monospace">cfo_cp_autocorr_l2</text>
+            <text x="443" y="22" text-anchor="middle" font-size="9" fill="#5b6472" font-family="ui-monospace, Menlo, Consolas, monospace">cfo_cp_autocorr_l2.v</text>
+            <text x="-36" y="62" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tdata[63:0]</text>
+            <text x="-36" y="74" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tvalid</text>
+            <line x1="-36" y1="90" x2="118" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb4)" />
             <rect x="120" y="60" width="150" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
 <text x="195" y="78" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">NSC delay line</text>
 <text x="195" y="92" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(sr)</text>
 <text x="195" y="108" text-anchor="middle" font-size="8.5" fill="#5b6472">128 beats (NSC/2)</text>
-            <path d="M60,90 V30 H395 V58" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb4)" />
+            <path d="M84,90 V30 H395 V58" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb4)" />
             <text x="230" y="24" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">current beat · cr,ci</text>
             <line x1="270" y1="90" x2="318" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb4)" />
             <text x="294" y="82" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">delb</text>
@@ -394,9 +403,9 @@
 <text x="195" y="188" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">window gate</text>
 <text x="195" y="202" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(S0)</text>
 <text x="195" y="218" text-anchor="middle" font-size="8.5" fill="#5b6472">ws0..ws3 · inwin(scnt)</text>
-            <text x="10" y="158" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">arm</text>
-            <text x="10" y="170" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">fstart[31:0]</text>
-            <line x1="10" y1="184" x2="118" y2="184" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb4)" />
+            <text x="-36" y="158" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">arm</text>
+            <text x="-36" y="170" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">fstart[31:0]</text>
+            <line x1="-36" y1="184" x2="118" y2="184" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb4)" />
             <path d="M270,190 H380 V122" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb4)" />
             <text x="340" y="182" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">en0 · en1</text>
             <path d="M600,120 V150 H560 V168" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb4)" />
@@ -443,12 +452,15 @@
       </p>
       $$ x_{i+1} = x_i + d_i\, y_i 2^{-i}, \quad y_{i+1} = y_i - d_i\, x_i 2^{-i}, \quad z_{i+1} = z_i + d_i \arctan 2^{-i}, \quad d_i = \mathrm{sign}(y_i) \;\;\Rightarrow\;\; \hat{\varepsilon} = \frac{z_{14}}{2\pi} = \frac{\arg R}{2\pi} \tag{8} $$
       <div class="diagram-card">
-        <svg viewBox="0 0 900 180" role="img" aria-label="cordic_atan2: quadrant fold ensuring x positive, 14 pipelined micro-rotation stages accumulating the angle in z_pipe, and the output latch taking the low 16 bits of z as the Q1.15 phase, 15 cycles after the input">
+        <svg viewBox="-40 -34 940 234" role="img" aria-label="cordic_atan2: quadrant fold ensuring x positive, 14 pipelined micro-rotation stages accumulating the angle in z_pipe, and the output latch taking the low 16 bits of z as the Q1.15 phase, 15 cycles after the input">
           <defs><marker id="sb5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
           <g font-family="IBM Plex Sans, sans-serif">
-            <text x="10" y="32" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_cartesian_tdata[63:0]</text>
-            <text x="10" y="44" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">= {Q, I} · top-32 slice of R</text>
-            <line x1="10" y1="78" x2="118" y2="78" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb5)" />
+            <rect x="104" y="-10" width="670" height="134" rx="10" fill="none" stroke="#2c3e63" stroke-width="1.3" stroke-dasharray="6 4" />
+            <text x="439" y="10" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2b4a" font-family="ui-monospace, Menlo, Consolas, monospace">cordic_atan2</text>
+            <text x="439" y="24" text-anchor="middle" font-size="9" fill="#5b6472" font-family="ui-monospace, Menlo, Consolas, monospace">rtl_src/cordic_atan2.v</text>
+            <text x="-36" y="32" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_cartesian_tdata[63:0]</text>
+            <text x="-36" y="44" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">= {Q, I} · top-32 slice of R</text>
+            <line x1="-36" y1="78" x2="118" y2="78" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb5)" />
             <rect x="120" y="48" width="150" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
 <text x="195" y="66" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">quadrant fold</text>
 <text x="195" y="80" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(stage 0)</text>
@@ -496,21 +508,24 @@
       </p>
       $$ y[n] \;=\; \mathrm{sat}_{16}\!\big(\, r[n - D] \cdot (\cos\theta_n - j\sin\theta_n) \,\big), \qquad \theta_{n+1} = \theta_n + 2\pi\,\hat{\varepsilon}/256 \;\; \text{(256-entry ROM)} \tag{9} $$
       <div class="diagram-card">
-        <svg viewBox="0 0 900 270" role="img" aria-label="cfo_corrector_l2 with port and wire signal names">
+        <svg viewBox="-40 -34 940 324" role="img" aria-label="cfo_corrector_l2 with port and wire signal names">
           <defs><marker id="sb6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
           <g font-family="IBM Plex Sans, sans-serif">
-            <text x="10" y="52" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tdata[63:0]</text>
-            <text x="10" y="64" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tvalid</text>
-            <line x1="10" y1="78" x2="118" y2="78" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb6)" />
+            <rect x="66" y="-10" width="738" height="242" rx="10" fill="none" stroke="#2c3e63" stroke-width="1.3" stroke-dasharray="6 4" />
+            <text x="435" y="10" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2b4a" font-family="ui-monospace, Menlo, Consolas, monospace">cfo_corrector_l2</text>
+            <text x="435" y="24" text-anchor="middle" font-size="9" fill="#5b6472" font-family="ui-monospace, Menlo, Consolas, monospace">cfo_corrector_l2.v</text>
+            <text x="-36" y="52" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tdata[63:0]</text>
+            <text x="-36" y="64" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">s_axis_tvalid</text>
+            <line x1="-36" y1="78" x2="118" y2="78" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb6)" />
             <rect x="120" y="48" width="170" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
 <text x="205" y="66" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">BRAM delay line</text>
 <text x="205" y="80" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(mem · S0–S2)</text>
 <text x="205" y="96" text-anchor="middle" font-size="8.5" fill="#5b6472">wptr / rptr · DEPTH = 1,024</text>
             <path d="M290,78 H540 V80" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb6)" />
             <text x="385" y="70" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">rd_data (beat − 1,024)</text>
-            <text x="10" y="154" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">step_word[31:0]</text>
-            <text x="10" y="166" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">est_valid · fstart</text>
-            <line x1="10" y1="180" x2="118" y2="180" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb6)" />
+            <text x="-36" y="154" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">step_word[31:0]</text>
+            <text x="-36" y="166" text-anchor="start" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">est_valid · fstart</text>
+            <line x1="-36" y1="180" x2="118" y2="180" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb6)" />
             <rect x="120" y="158" width="170" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
 <text x="205" y="176" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">phase acc + parity</text>
 <text x="205" y="190" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(phase_acc)</text>
@@ -533,10 +548,10 @@
 <text x="748" y="102" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">sum + sat</text>
 <text x="748" y="116" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">(S5)</text>
 <text x="748" y="132" text-anchor="middle" font-size="8.5" fill="#5b6472">sat() → int16</text>
-            <line x1="798" y1="100" x2="892" y2="100" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb6)" />
-            <text x="890" y="92" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_axis_tdata[63:0]</text>
-            <line x1="798" y1="128" x2="892" y2="128" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb6)" />
-            <text x="890" y="142" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_axis_tvalid</text>
+            <line x1="798" y1="100" x2="898" y2="100" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb6)" />
+            <text x="898" y="92" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_axis_tdata[63:0]</text>
+            <line x1="798" y1="128" x2="898" y2="128" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#sb6)" />
+            <text x="898" y="142" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">m_axis_tvalid</text>
             <text x="450" y="252" text-anchor="middle" font-size="8.5" fill="#2c3e63">pipeline: S0 addr · S1 ram_q · S2 rd_data · S3 ROM · S4 mult (MREG) · S5 sum+sat — correction starts at out_idx == fstart, even or odd lane</text>
           </g>
         </svg>
