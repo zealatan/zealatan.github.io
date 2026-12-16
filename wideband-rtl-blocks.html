@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <title>Parallel-L Synchronizer — Inside Each Block | Bumhee Lee</title>
-  <meta name="description" content="Sub-block detail of the parallel-L (samples per clock) synchronizer RTL: the per-beat block-EMA peak detector, the L-lane CP autocorrelator with its registered emit tree, the L-lane NCO corrector, and the scheduler with its formal equivalence proof. Simulation-verified; timing in progress." />
+  <meta name="description" content="Sub-block detail of the parallel-L / SSR (super-sample-rate) synchronizer RTL: the per-beat block-EMA peak detector, the L-lane CP autocorrelator with its registered emit tree, the L-lane NCO corrector, and the scheduler with its formal equivalence proof. Simulation-verified; timing in progress." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,10 +27,10 @@
     <a class="detail-back" href="project-zedboard-ofdm.html#wideband">← Back to the ZedBoard project (Wideband tab)</a>
 
     <section class="hero detail-hero">
-      <span class="badge">parallel-L RTL · module internals</span>
+      <span class="badge">parallel-L (SSR) RTL · module internals</span>
       <h1>Inside Each Block at Parallel L</h1>
       <p class="tagline">
-        One section per module of the <code>sync_top_l</code> chain — L samples per clock, L = 1, 2, 4, 8, 16.
+        One section per module of the <code>sync_top_l</code> chain — L samples per clock, L = 1, 2, 4, 8, 16; the industry term is <strong>SSR (super-sample-rate) processing</strong>.
         Two modules (<code>preamble_corr_tern</code>, <code>cordic_atan2</code>) are the committed board-tab
         sources, <strong>unmodified</strong>; what is new there is the evidence at every L. Three modules are new
         per-lane designs; the scheduler is the same inline always block as in the committed top. Everything on this page is <strong>simulation-verified on a local,

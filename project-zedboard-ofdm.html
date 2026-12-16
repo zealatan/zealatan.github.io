@@ -38,7 +38,7 @@
         <li>The end goal is an <strong>FR3 receiver covering 200 / 400 MHz — 245.76 / 491.52 MSPS</strong>
           of complex samples.</li>
         <li>The AD9361 caps the bench at 61.44 MSPS, so the design scales by
-          <strong>sample-parallelism</strong>, not clock speed.</li>
+          <strong>sample-parallelism (SSR)</strong>, not clock speed.</li>
         <li>The committed L=2 front-end sustains 2 × 123 MHz = <strong>246 MSPS</strong> (simulation +
           out-of-context P&amp;R, 28 nm Zynq-7020) — the exact rate of a 200 MHz FR3 carrier — and a
           parallel-L generalization (L = 1–16) is simulation-verified; L=2 stays the only timing-closed
@@ -375,7 +375,7 @@
 
     <div class="tab-panel" role="tabpanel" id="panel-wideband" aria-labelledby="tab-wideband" hidden>
       <section class="detail-section">
-        <h2>Wideband &mdash; the sync chain at parallel L (samples per clock) <span class="status-pill progress">in progress</span></h2>
+        <h2>Wideband &mdash; the sync chain at parallel L (SSR &middot; samples per clock) <span class="status-pill progress">in progress</span></h2>
         <p>
           The synchronization chain of the board tab &mdash; peak detection, preamble correlation, CFO
           autocorrelation estimation and CFO correction &mdash; processing L samples per clock, so that
