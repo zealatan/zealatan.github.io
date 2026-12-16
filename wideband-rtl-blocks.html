@@ -132,6 +132,9 @@
         <li><strong>Per-event (once per frame)</strong> — scheduler, CORDIC: not on the sample path, so they stay <strong>scalar</strong> at every L without bounding throughput.</li>
         <li><strong>The strategy:</strong> move everything possible out of the recursion (§2 stage 1), reduce what remains to <strong>one update per beat</strong> (§2 U2).</li>
       </ul>
+      <div class="detail-links" style="margin:12px 0 0;">
+        <a href="ssr-recursion.html">How industry parallelizes a feedback loop — look-ahead · speculation · batch · sign-off →</a>
+      </div>
     </section>
 
     <section class="detail-section" id="corr">
@@ -193,7 +196,7 @@
       <ul>
         <li><strong>No exact flatten exists:</strong> look-ahead (the block transform of an IIR) is bit-exact
           only for <em>linear</em> recurrences — this EMA truncates (≫ 9) every sample, so an L-step algebraic
-          expansion cannot be bit-equal.</li>
+          expansion cannot be bit-equal — <a href="ssr-recursion.html">the full industry menu for this wall</a>.</li>
         <li><strong>U1 (<code>FLOOR_MODE=0</code>):</strong> the exact L-step serial chain — the functional
           reference, bit-exact at every L, not a timing implementation.</li>
         <li><strong>U2 (<code>FLOOR_MODE=1</code>, default):</strong> one update per beat:</li>
