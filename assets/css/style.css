@@ -1300,6 +1300,7 @@ code {
   font-size: 12px;
   font-weight: 600;
   vertical-align: middle;
+  white-space: nowrap;
 }
 @media (max-width: 700px) {
   .port-table { display: block; overflow-x: auto; }

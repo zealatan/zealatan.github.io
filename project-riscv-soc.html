@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>RISC-V SoC Architecture | Bumhee Lee</title>
+  <meta name="description" content="Planned RISC-V SoC around the existing parallel-L synchronization chain: sample-rate sync stays in hardware, a RISC-V core takes association, pruning, and control. Core, bus, board, and numbers are TBD." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215a" />
+</head>
+
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <a class="detail-back" href="index.html#fpga">← Back to Projects</a>
+
+    <section class="hero detail-hero">
+      <span class="badge">RISC-V SoC · HW/SW Split<span class="status-pill">planned</span></span>
+      <h1>RISC-V SoC Architecture</h1>
+      <p class="tagline">
+        A planned SoC built around the synchronization RTL that already exists in this portfolio: the
+        sample-rate path stays in hardware, and a RISC-V core takes the software side — hypothesis
+        association, pruning, and control. The core choice, bus, target board, and all performance numbers
+        are not yet decided; nothing on this page is implemented unless explicitly marked otherwise.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">1</span>Overview</h2>
+      <p>
+        The one decision that <em>is</em> made is the HW/SW split: everything that runs at the sample rate —
+        the synchronization chain of preamble correlation, peak detection, CFO estimation, and CFO
+        correction — stays in dedicated hardware, and everything that runs per detection event — associating
+        candidate peaks into hypotheses, pruning them, and controlling the chain — moves to software on a
+        RISC-V core. Which RISC-V core, which bus, which board, and whether the whole thing fits are open
+        questions the first roadmap phase exists to answer.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">2</span>Target SoC Block Diagram <span class="status-pill">planned</span></h2>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 400" role="img" aria-labelledby="soc-diagram-title soc-diagram-desc">
+          <title id="soc-diagram-title">Planned RISC-V SoC block diagram</title>
+          <desc id="soc-diagram-desc">A dashed RISC-V core and dashed memory above a dashed system bus, with the existing simulation-verified sync-chain accelerator drawn solid below the bus and a dashed TBD expansion area beside it. A legend distinguishes existing blocks from planned ones.</desc>
+          <defs>
+            <marker id="socarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <!-- RISC-V core (planned) -->
+            <rect x="60" y="30" width="250" height="84" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="185" y="58" text-anchor="middle" font-size="13" font-weight="600" fill="#1c2b4a">RISC-V core — TBD</text>
+            <text x="185" y="76" text-anchor="middle" font-size="10.5" fill="#5b6472">core choice undecided</text>
+            <text x="185" y="91" text-anchor="middle" font-size="10.5" fill="#5b6472">association · pruning · control (SW)</text>
+
+            <!-- Memory (planned) -->
+            <rect x="590" y="30" width="250" height="84" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="715" y="58" text-anchor="middle" font-size="13" font-weight="600" fill="#1c2b4a">Memory — TBD</text>
+            <text x="715" y="76" text-anchor="middle" font-size="10.5" fill="#5b6472">sizes and memory map undecided</text>
+            <text x="715" y="91" text-anchor="middle" font-size="10.5" fill="#5b6472">(BRAM / DDR split: TBD)</text>
+
+            <!-- Bus (planned) -->
+            <rect x="60" y="164" width="780" height="46" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="450" y="192" text-anchor="middle" font-size="13" font-weight="600" fill="#2c3e63">System bus — TBD</text>
+
+            <line x1="185" y1="114" x2="185" y2="162" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#socarrow)" marker-end="url(#socarrow)" />
+            <line x1="715" y1="114" x2="715" y2="162" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#socarrow)" marker-end="url(#socarrow)" />
+
+            <!-- Sync chain accelerator (exists) -->
+            <rect x="60" y="256" width="360" height="84" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.4" />
+            <text x="240" y="284" text-anchor="middle" font-size="13" font-weight="600" fill="#1c2b4a">Sync-chain accelerator (sync-l16)</text>
+            <text x="240" y="302" text-anchor="middle" font-size="10.5" fill="#5b6472">preamble corr · peak detect · CFO est · CFO corr</text>
+            <text x="240" y="317" text-anchor="middle" font-size="10.5" fill="#5b6472">exists as RTL — simulation-verified, timing in progress</text>
+
+            <!-- TBD expansion (planned) -->
+            <rect x="480" y="256" width="360" height="84" rx="6" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="5 4" />
+            <text x="660" y="292" text-anchor="middle" font-size="13" font-weight="600" fill="#5b6472">TBD</text>
+            <text x="660" y="310" text-anchor="middle" font-size="10.5" fill="#5b6472">later roadmap phases — undecided</text>
+
+            <line x1="240" y1="210" x2="240" y2="254" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#socarrow)" marker-end="url(#socarrow)" />
+            <line x1="660" y1="210" x2="660" y2="254" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#socarrow)" marker-end="url(#socarrow)" />
+
+            <!-- Legend -->
+            <rect x="60" y="368" width="12" height="12" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.4" />
+            <text x="80" y="378" font-size="10.5" fill="#5b6472">exists today — simulation-verified RTL (not timing-closed beyond L=2)</text>
+            <rect x="520" y="368" width="12" height="12" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="4 3" />
+            <text x="540" y="378" font-size="10.5" fill="#5b6472">planned — not implemented, details TBD</text>
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">
+        Diagram of planned architecture — not implemented. The only solid block is the existing sync-chain
+        RTL (simulation-verified); every dashed block, including the core, bus, and memory, is planned and
+        undecided.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">3</span>HW/SW Partition</h2>
+      <p>
+        The split follows the data rate. The sync chain sees every sample and must be hardware; what it
+        produces — a sparse stream of candidate detections — arrives at event rate, which is where software
+        is the right tool: associating candidates into hypotheses, pruning them, and steering the chain.
+      </p>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 300" role="img" aria-labelledby="split-diagram-title split-diagram-desc">
+          <title id="split-diagram-title">Planned HW/SW partition</title>
+          <desc id="split-diagram-desc">A sample stream enters a hardware region holding the four-stage sync chain; candidate detections flow to a software region on the RISC-V core holding hypothesis association, pruning, and control; a dashed control arrow returns to the hardware region.</desc>
+          <defs>
+            <marker id="splarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <!-- HW region -->
+            <rect x="120" y="30" width="360" height="210" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
+            <text x="300" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472">HW — sample-rate domain (exists: sync-l16)</text>
+            <rect x="140" y="66" width="150" height="40" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="215" y="90" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">preamble corr</text>
+            <rect x="310" y="66" width="150" height="40" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="385" y="90" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">peak detect</text>
+            <rect x="140" y="156" width="150" height="40" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="215" y="180" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">CFO estimate</text>
+            <rect x="310" y="156" width="150" height="40" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="385" y="180" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">CFO correct</text>
+            <line x1="290" y1="86" x2="308" y2="86" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#splarrow)" />
+            <path d="M385,106 V131 H215 V154" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#splarrow)" />
+            <line x1="290" y1="176" x2="308" y2="176" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#splarrow)" />
+
+            <!-- SW region (planned) -->
+            <rect x="560" y="30" width="300" height="210" rx="8" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="710" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472">SW — RISC-V core (planned)</text>
+            <rect x="585" y="66" width="250" height="40" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="710" y="90" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">hypothesis association</text>
+            <rect x="585" y="120" width="250" height="40" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="710" y="144" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">pruning</text>
+            <rect x="585" y="174" width="250" height="40" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="710" y="198" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">control</text>
+
+            <!-- flows -->
+            <line x1="20" y1="135" x2="118" y2="135" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#splarrow)" />
+            <text x="68" y="125" text-anchor="middle" font-size="9.5" fill="#5b6472">sample stream</text>
+            <line x1="480" y1="110" x2="558" y2="110" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#splarrow)" />
+            <text x="519" y="100" text-anchor="middle" font-size="9.5" fill="#5b6472">candidates</text>
+            <path d="M560,200 H520 V260 H300 V242" fill="none" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#splarrow)" />
+            <text x="430" y="276" text-anchor="middle" font-size="9.5" fill="#5b6472">control (planned)</text>
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">
+        Planned HW/SW partition — not implemented. The hardware region is the existing sync chain; the
+        software region and the control path are planned.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">4</span>Roadmap <span class="status-pill">planned</span></h2>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 190" role="img" aria-labelledby="roadmap-diagram-title roadmap-diagram-desc">
+          <title id="roadmap-diagram-title">Roadmap order and dependencies</title>
+          <desc id="roadmap-diagram-desc">Four phases in sequence: architecture document, then minimal RISC-V to sync-chain link, then multi-RAT PHY golden to RTL; a dashed conditional branch leads to an NPU phase. No dates.</desc>
+          <defs>
+            <marker id="rmarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <rect x="20" y="40" width="190" height="70" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="115" y="64" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">1 · Architecture doc</text>
+            <text x="115" y="81" text-anchor="middle" font-size="10" fill="#5b6472">split · bus · memory map</text>
+            <text x="115" y="95" text-anchor="middle" font-size="10" fill="#5b6472">target board selection</text>
+
+            <rect x="250" y="40" width="190" height="70" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="345" y="64" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">2 · Minimal link</text>
+            <text x="345" y="81" text-anchor="middle" font-size="10" fill="#5b6472">RISC-V ↔ sync chain</text>
+            <text x="345" y="95" text-anchor="middle" font-size="10" fill="#5b6472">(sync-l16)</text>
+
+            <rect x="480" y="40" width="190" height="70" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="575" y="64" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">3 · Multi-RAT PHY</text>
+            <text x="575" y="81" text-anchor="middle" font-size="10" fill="#5b6472">LTE/NR: Python golden</text>
+            <text x="575" y="95" text-anchor="middle" font-size="10" fill="#5b6472">→ RTL, in that order</text>
+
+            <rect x="710" y="40" width="170" height="70" rx="6" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="5 4" />
+            <text x="795" y="64" text-anchor="middle" font-size="12" font-weight="600" fill="#5b6472">4 · NPU (conditional)</text>
+            <text x="795" y="81" text-anchor="middle" font-size="10" fill="#5b6472">only if a concrete PHY</text>
+            <text x="795" y="95" text-anchor="middle" font-size="10" fill="#5b6472">workload is identified</text>
+
+            <line x1="210" y1="75" x2="248" y2="75" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#rmarrow)" />
+            <line x1="440" y1="75" x2="478" y2="75" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#rmarrow)" />
+            <line x1="670" y1="75" x2="708" y2="75" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#rmarrow)" />
+            <text x="450" y="140" text-anchor="middle" font-size="10.5" fill="#5b6472">order and dependencies only — no dates; every phase is planned</text>
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">
+        Roadmap order and dependencies only — no dates; all phases are planned. The NPU phase is conditional
+        on a concrete PHY workload and may not happen.
+      </p>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">Phase 1 — Architecture document <span class="status-pill">planned</span></span>
+          <span class="label">Block diagram, HW/SW split, bus and memory map, and target board selection — the document that turns this page's TBDs into decisions.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Phase 2 — Minimal link <span class="status-pill">planned</span></span>
+          <span class="label">The smallest working connection between a RISC-V core and the existing sync chain (sync-l16): candidates out, control in.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Phase 3 — Multi-RAT PHY <span class="status-pill">planned</span></span>
+          <span class="label">Attach the multi-RAT (LTE/NR) PHY, Python golden model first, RTL second — the same golden-first order used elsewhere in this portfolio.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Phase 4 — NPU, conditional <span class="status-pill">planned</span></span>
+          <span class="label">Only if a concrete PHY workload for it is identified; otherwise this phase does not happen.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">5</span>What Exists Today</h2>
+      <p>
+        Two pieces of evidence exist now; everything else on this page is plan.
+      </p>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">sync-l16 — parallel-L sync chain <span class="status-pill progress">sim</span></span>
+          <span class="label">At the simulation-verification stage; timing is in progress. Details on the <a href="project-zedboard-ofdm.html">ZedBoard project page</a>.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Multi-RAT golden — stage 1a <span class="status-pill done">done</span></span>
+          <span class="label">OFDM modulator and demodulator for NR &mu;=0..3 (normal CP) and LTE 15 kHz (normal and extended CP); its gate suite is ALL PASS. Stage 1b is not started. Source in a private repository.</span>
+        </div>
+      </div>
+
+      <h3 class="subsection-title" style="margin-top:28px;">The sync pipeline the SoC is built around</h3>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 150" role="img" aria-labelledby="pipe-diagram-title pipe-diagram-desc">
+          <title id="pipe-diagram-title">Four-stage parallel-L sync pipeline</title>
+          <desc id="pipe-diagram-desc">IQ samples, L per clock, flow through preamble correlation, peak detection, CFO estimation, and CFO correction to a corrected stream with candidate detections.</desc>
+          <defs>
+            <marker id="piparrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <text x="20" y="60" font-size="9.5" fill="#5b6472">IQ samples</text>
+            <text x="20" y="72" font-size="9.5" fill="#5b6472">L per clock</text>
+            <line x1="20" y1="90" x2="98" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#piparrow)" />
+            <rect x="100" y="60" width="160" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="180" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">preamble corr</text>
+            <text x="180" y="103" text-anchor="middle" font-size="10" fill="#5b6472">parallel L</text>
+            <rect x="290" y="60" width="160" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="370" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">peak detect</text>
+            <text x="370" y="103" text-anchor="middle" font-size="10" fill="#5b6472">candidates</text>
+            <rect x="480" y="60" width="160" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="560" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">CFO estimate</text>
+            <rect x="670" y="60" width="160" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="750" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">CFO correct</text>
+            <line x1="260" y1="90" x2="288" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#piparrow)" />
+            <line x1="450" y1="90" x2="478" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#piparrow)" />
+            <line x1="640" y1="90" x2="668" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#piparrow)" />
+            <line x1="830" y1="90" x2="880" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#piparrow)" />
+            <text x="450" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472" letter-spacing="0.04em">SYNC CHAIN — 4-STAGE PIPELINE, L SAMPLES PER CLOCK</text>
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">
+        The existing four-stage parallel-L sync pipeline (simulation-verified; timing in progress) — the
+        hardware side of the planned partition.
+      </p>
+
+      <h3 class="subsection-title" style="margin-top:28px;">What parallel L is worth — as arithmetic</h3>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 320" role="img" aria-labelledby="msps-chart-title msps-chart-desc">
+          <title id="msps-chart-title">Computed throughput versus parallelism L</title>
+          <desc id="msps-chart-desc">Bar chart of L times 122.88 megahertz for L equal to 2, 4, 8, and 16, giving 245.76, 491.52, 983.04, and 1966.08 mega-samples per second. These are computed values, not timing results.</desc>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <!-- axis -->
+            <line x1="80" y1="260" x2="860" y2="260" stroke="#5b6472" stroke-width="1.2" />
+            <line x1="80" y1="260" x2="80" y2="30" stroke="#5b6472" stroke-width="1.2" />
+            <text x="40" y="150" text-anchor="middle" font-size="10.5" fill="#5b6472" transform="rotate(-90 40 150)">MSPS = L × 122.88 MHz</text>
+
+            <!-- bars: scale 200px = 1966.08 MSPS -->
+            <rect x="140" y="235" width="120" height="25" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="200" y="226" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">245.76</text>
+            <text x="200" y="280" text-anchor="middle" font-size="11" fill="#5b6472">L=2</text>
+
+            <rect x="330" y="210" width="120" height="50" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="390" y="201" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">491.52</text>
+            <text x="390" y="280" text-anchor="middle" font-size="11" fill="#5b6472">L=4</text>
+
+            <rect x="520" y="160" width="120" height="100" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="580" y="151" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">983.04</text>
+            <text x="580" y="280" text-anchor="middle" font-size="11" fill="#5b6472">L=8</text>
+
+            <rect x="710" y="60" width="120" height="200" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="770" y="51" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">1,966.08</text>
+            <text x="770" y="280" text-anchor="middle" font-size="11" fill="#5b6472">L=16</text>
+
+            <text x="470" y="308" text-anchor="middle" font-size="10.5" fill="#5b6472">computed: L × 122.88 MHz — not a timing result; timing beyond L=2 is pending</text>
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">
+        Throughput computed from L × 122.88 MHz — arithmetic, not a timing result. Timing closure beyond
+        L=2 is still pending, so no timing column appears here.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">6</span>Limitations &amp; Open Items</h2>
+      <p>Stated plainly, so this page cannot be read as more than it is:</p>
+      <ul>
+        <li><strong>Target board — undecided.</strong> Whether the planned SoC fits the board that is
+          eventually chosen (LUT/BRAM/DSP budget) is unknown; no sizing has been done.</li>
+        <li><strong>RISC-V core — undecided.</strong> No core has been selected or evaluated.</li>
+        <li><strong>Bus and memory map — undecided.</strong> Drawn as "TBD" above on purpose.</li>
+        <li><strong>No performance numbers.</strong> Nothing of the SoC itself is implemented, so there is
+          nothing to measure; the only computed figures on this page are labeled as arithmetic.</li>
+        <li><strong>NPU — no justified workload yet.</strong> It enters the roadmap only if a concrete PHY
+          workload for it is identified, and may be dropped.</li>
+        <li><strong>The sync chain itself</strong> is simulation-verified with timing in progress; it is
+          evidence for the hardware side of the partition, not for the SoC.</li>
+      </ul>
+      <div class="detail-links">
+        <a href="index.html#fpga">Back to Projects →</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script type="module">
+    import { profile, nav, footerText } from "./assets/js/data.js?v=20261209c";
+    import { renderNav, renderFooter } from "./assets/js/render.js?v=20261209c";
+    renderNav(document.getElementById("nav"), { siteTitle: profile.name, items: nav });
+    renderFooter(document.getElementById("footer"), footerText);
+  </script>
+</body>
+</html>

@@ -55,18 +55,18 @@ export const sections = [
         ],
       },
       {
-        badge: "RISC-V · HW/SW Co-design",
+        badge: "RISC-V SoC · HW/SW Split",
         status: "planned",
-        title: "RISC-V Vector DSP + RTL Accelerators — Modem-Style HW/SW Co-design",
+        title: "RISC-V SoC Architecture — Software Control over a Hardware Sync Chain",
         result:
-          "An industry-style baseband split on FPGA: a RISC-V vector (RVV) core runs the flexible DSP chain in software, while only the heavy, fixed-function blocks (FFT, PRACH correlator) are hardened as RTL IP. The partition is decided by measured cycle counts, not by intuition.",
+          "A planned SoC around the existing parallel-L synchronization chain: the sample-rate path (preamble correlation, peak detection, CFO estimation and correction) stays in hardware, and a RISC-V core takes the software side — hypothesis association, pruning, and control. Core, bus, target board, and performance numbers are not yet decided.",
         metrics: [
-          "Full PRACH chain in RVV software → profiled per block",
-          "Offload by cycle count: FFT / correlator as RTL IP",
-          "Bit-exact to the existing C/NumPy golden model",
+          "HW/SW split decided: sample-rate sync in RTL, control in SW",
+          "Core / bus / target board / numbers: TBD",
+          "Sync chain today: simulation-verified, timing in progress",
         ],
         links: [
-          { label: "Project details →", href: "project-riscv-codesign.html" },
+          { label: "Project details →", href: "project-riscv-soc.html" },
         ],
       },
     ],
