@@ -48,7 +48,7 @@
     <section class="detail-section">
       <h2><span class="step-num">2</span>Target SoC Block Diagram <span class="status-pill">planned</span></h2>
       <div class="diagram-card">
-        <svg viewBox="0 0 900 400" role="img" aria-labelledby="soc-diagram-title soc-diagram-desc">
+        <svg viewBox="0 0 900 424" role="img" aria-labelledby="soc-diagram-title soc-diagram-desc">
           <title id="soc-diagram-title">Planned RISC-V SoC block diagram</title>
           <desc id="soc-diagram-desc">A dashed RISC-V core and dashed memory above a dashed system bus, with the existing simulation-verified sync-chain accelerator drawn solid below the bus and a dashed TBD expansion area beside it. A legend distinguishes existing blocks from planned ones.</desc>
           <defs>
@@ -92,9 +92,9 @@
 
             <!-- Legend -->
             <rect x="60" y="368" width="12" height="12" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.4" />
-            <text x="80" y="378" font-size="10.5" fill="#5b6472">exists today — simulation-verified RTL (not timing-closed beyond L=2)</text>
-            <rect x="520" y="368" width="12" height="12" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="4 3" />
-            <text x="540" y="378" font-size="10.5" fill="#5b6472">planned — not implemented, details TBD</text>
+            <text x="80" y="378" font-size="10.5" fill="#5b6472">exists today — simulation-verified RTL · timing results for L&gt;2 pending (stage 6 in progress)</text>
+            <rect x="60" y="392" width="12" height="12" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="4 3" />
+            <text x="80" y="402" font-size="10.5" fill="#5b6472">planned — not implemented, details TBD</text>
           </g>
         </svg>
       </div>
@@ -238,7 +238,7 @@
         </div>
         <div class="result-stat">
           <span class="value">Multi-RAT golden — stage 1a <span class="status-pill done">done</span></span>
-          <span class="label">OFDM modulator and demodulator for NR &mu;=0..3 (normal CP) and LTE 15 kHz (normal and extended CP); its gate suite is ALL PASS. Stage 1b is not started. Source in a private repository.</span>
+          <span class="label">OFDM modulator and demodulator for NR &mu;=0..3 (normal CP) and LTE 15 kHz (normal and extended CP); its gate suite is ALL PASS — verified against an independent spec-equation reference and against executed srsRAN and py3gpp oracles (srsRAN covers LTE and NR &mu;=0 only; OAI is source-read only, not executed). Stage 1b is not started. Source in a private repository.</span>
         </div>
       </div>
 
@@ -307,13 +307,13 @@
             <text x="770" y="51" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">1,966.08</text>
             <text x="770" y="280" text-anchor="middle" font-size="11" fill="#5b6472">L=16</text>
 
-            <text x="470" y="308" text-anchor="middle" font-size="10.5" fill="#5b6472">computed: L × 122.88 MHz — not a timing result; timing beyond L=2 is pending</text>
+            <text x="470" y="308" text-anchor="middle" font-size="10.5" fill="#5b6472">computed: L × 122.88 MHz — not a timing result; timing results for L&gt;2 pending (stage 6 in progress)</text>
           </g>
         </svg>
       </div>
       <p class="diagram-caption">
-        Throughput computed from L × 122.88 MHz — arithmetic, not a timing result. Timing closure beyond
-        L=2 is still pending, so no timing column appears here.
+        Throughput computed from L × 122.88 MHz — arithmetic, not a timing result. Timing results for
+        L&gt;2 are pending (stage 6 in progress), so no timing column appears here.
       </p>
     </section>
 
