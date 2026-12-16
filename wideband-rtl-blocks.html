@@ -48,6 +48,13 @@
 │  └─ cordic_atan2          u_cordic   <span style="color:#5b6472">→ §5 — rtl_src/, committed source, unmodified</span>
 └─ cfo_corrector_l          u_corr_rot <span style="color:#5b6472">→ §6</span></pre>
       <p class="diagram-caption">The hierarchy as instantiated on the branch — the same shape as the committed <code>sync_top_l2</code> (two thin wrappers, inline scheduler), with each leaf one section below (instance names as in the source).</p>
+      <p style="margin:18px 0 6px;"><strong>Every design decision below follows from one distinction:</strong></p>
+      <ul style="margin:0; padding-left:1.2em; display:grid; gap:6px;">
+        <li><strong>Feedforward (no state)</strong> — MF, Σ tree, rotator: L-fold unroll costs <strong>area only</strong>; compare/add depth grows as <strong>log₂L</strong>.</li>
+        <li><strong>Recursive (loop-carried dependency)</strong> — the noise-floor EMA: a one-register feedback loop sets an <strong>iteration bound</strong>; naive unroll stacks L serial updates into one clock.</li>
+        <li><strong>Per-event (once per frame)</strong> — scheduler, CORDIC: not on the sample path, so they stay <strong>scalar</strong> at every L without bounding throughput.</li>
+        <li><strong>The strategy:</strong> move everything possible out of the recursion (§2 stage 1), reduce what remains to <strong>one update per beat</strong> (§2 U2).</li>
+      </ul>
     </section>
 
     <section class="detail-section" id="corr">
@@ -105,11 +112,15 @@
         <li><strong>Stage 3:</strong> <code>m_start</code> = (pk_idx − TAP_OFFSET) mod P and the
           threshold gate.</li>
       </ul>
-      <p>
-        The floor itself has two modes. <code>FLOOR_MODE=0</code> (U1) is the exact L-step serial chain, kept as
-        the functional reference — bit-exact to the committed chain at every L, but not a timing
-        implementation. <code>FLOOR_MODE=1</code> (U2, the default) updates once per beat:
-      </p>
+      <p>The floor itself:</p>
+      <ul>
+        <li><strong>No exact flatten exists:</strong> look-ahead (the block transform of an IIR) is bit-exact
+          only for <em>linear</em> recurrences — this EMA truncates (≫ 9) every sample, so an L-step algebraic
+          expansion cannot be bit-equal.</li>
+        <li><strong>U1 (<code>FLOOR_MODE=0</code>):</strong> the exact L-step serial chain — the functional
+          reference, bit-exact at every L, not a timing implementation.</li>
+        <li><strong>U2 (<code>FLOOR_MODE=1</code>, default):</strong> one update per beat:</li>
+      </ul>
       $$ f \;\mathrel{+}=\; \bigl(\textstyle\sum_{\text{valid}} m \;-\; n_v\, f\bigr) \ggg K, \qquad K = 9 $$
       $$ \text{commit gate:}\quad pk \;\ge\; 4\,(f - DC), \qquad DC = 2^{K-1}\bigl(1 - \tfrac{1}{L}\bigr) $$
       <div class="diagram-card">
@@ -188,7 +199,7 @@
     <section class="detail-section" id="sched">
       <h2><span class="step-num">3</span>scheduler — scalar, with a formally proved redundancy</h2>
       <p>
-        The scheduler text does not depend on L: it watches the detector's <code>lock</code>, arms the
+        The scheduler is <strong>per-event, not per-sample</strong> — it acts once per frame — so it stays scalar at every L without bounding throughput. Its text does not depend on L: it watches the detector's <code>lock</code>, arms the
         correction exactly once on the first rising edge, and hands the corrector
         <code>fstart = m_start + P</code>. Its interest here is a verification story. The end-to-end mutant
         sweep left exactly one must-catch mutant alive at every L — S2, which deletes the
