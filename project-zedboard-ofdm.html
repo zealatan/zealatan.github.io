@@ -131,14 +131,17 @@
 
     <section class="detail-section">
       <h2><span class="step-num">1</span>System &amp; Bring-Up</h2>
-      <p>
-        The board was brought up entirely over JTAG — no SD card and no Vivado on the host. OpenOCD drives the
-        Zynq PS directly (boot-mode readout, DDR probe, bare-metal app load), the PL is programmed with
-        openFPGALoader, and the radio is controlled through libiio v0.25 built from source with its serial
-        backend — plus a from-scratch, stdlib-only tinyIIOD client — speaking the no-OS IIOD protocol over
-        UART. A live constellation / spectrum / BER GUI monitors the link. The bring-up steps are log-backed:
-        TAP identification, boot-mode registers, PL DONE status, and the IIOD capture sessions.
-      </p>
+      <ul>
+        <li>Brought up <strong>entirely over JTAG</strong> — no SD card, no Vivado on the host.</li>
+        <li><strong>OpenOCD</strong> drives the Zynq PS directly (boot-mode readout, DDR probe, bare-metal
+          app load); the PL is programmed with <strong>openFPGALoader</strong>.</li>
+        <li>Radio control: <strong>libiio v0.25</strong> built from source with its serial backend — plus a
+          from-scratch, stdlib-only <strong>tinyIIOD client</strong> — speaking the no-OS IIOD protocol
+          over UART.</li>
+        <li>A live <strong>constellation / spectrum / BER GUI</strong> monitors the link.</li>
+        <li>Every step is <strong>log-backed</strong>: TAP identification, boot-mode registers, PL DONE
+          status, the IIOD capture sessions.</li>
+      </ul>
       <div class="diagram-card">
         <svg viewBox="0 0 900 300" role="img" aria-labelledby="bringup-diagram-title">
           <title id="bringup-diagram-title">JTAG-only bring-up: OpenOCD, openFPGALoader and libiio/tinyIIOD on the host drive the Zynq PS, PL and the AD9361 over JTAG and UART, with an SMA RF loopback</title>
