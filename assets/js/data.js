@@ -55,11 +55,19 @@ export const sections = [
         ],
       },
       {
-        badge: "RISC-V",
+        badge: "RISC-V · HW/SW Co-design",
         status: "planned",
-        title: "RISC-V",
+        title: "RISC-V Vector DSP + RTL Accelerators — Modem-Style HW/SW Co-design",
         result:
-          "A planned RISC-V project for the FPGA track. Scope and details will be added here once they are set.",
+          "An industry-style baseband split on FPGA: a RISC-V vector (RVV) core runs the flexible DSP chain in software, while only the heavy, fixed-function blocks (FFT, PRACH correlator) are hardened as RTL IP. The partition is decided by measured cycle counts, not by intuition.",
+        metrics: [
+          "Full PRACH chain in RVV software → profiled per block",
+          "Offload by cycle count: FFT / correlator as RTL IP",
+          "Bit-exact to the existing C/NumPy golden model",
+        ],
+        links: [
+          { label: "Project details →", href: "project-riscv-codesign.html" },
+        ],
       },
     ],
   },

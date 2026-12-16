@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>RISC-V Vector DSP + RTL Accelerators | Bumhee Lee</title>
+  <meta name="description" content="Planned: a modem-style HW/SW co-design on FPGA — a RISC-V vector (RVV) core runs the flexible DSP chain, heavy fixed-function blocks are offloaded to RTL IP by measured cycle counts." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215a" />
+</head>
+
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <a class="detail-back" href="index.html#fpga">← Back to Projects</a>
+
+    <section class="hero detail-hero">
+      <span class="badge">RISC-V · HW/SW Co-design<span class="status-pill">planned</span></span>
+      <h1>RISC-V Vector DSP + RTL Accelerators</h1>
+      <p class="tagline">
+        A modem-style HW/SW co-design on FPGA: a RISC-V vector (RVV) core runs the flexible DSP chain in
+        software, and only the heavy, fixed-function blocks — FFT, PRACH correlator — are hardened as RTL IP.
+        The software/hardware partition is decided by measured cycle counts, not by intuition.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">1</span>Overview</h2>
+      <p>
+        Most of this portfolio's FPGA work hardens a full datapath into RTL. This project deliberately goes
+        the other way: start with <em>everything</em> in software on a RISC-V vector core, and move a block
+        into RTL only when profiling proves it is too expensive to keep in software. The target workload is a
+        PRACH (random-access preamble) receive chain, chosen because it mixes vector-friendly DSP
+        (dot products, element-wise complex math) with a few blocks — the FFT and the preamble correlator —
+        that dominate the cycle count in any software implementation. Every configuration along the way,
+        pure-software or partially offloaded, must stay bit-exact to the same C/NumPy golden model used by the
+        other projects on this site.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">2</span>Motivation</h2>
+      <p>
+        Commercial modems are not built as one monolithic hardware pipeline. A vector DSP runs the flexible
+        part of the baseband — the code that changes with every spec revision and every operator
+        requirement — and only the heavy, stable, fixed-function blocks are cast into dedicated hardware.
+        That partition is an economic decision backed by profiling data.
+      </p>
+      <p>
+        The goal here is to reproduce that structure in the open: an open-source RISC-V core with the RVV
+        vector extension standing in for the proprietary DSP, on an FPGA, running a real receive chain — and
+        to show <em>with numbers</em> how far software alone carries, where it breaks down, and what each
+        offload step actually buys in cycles and costs in LUT/DSP area.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">3</span>Architecture <span class="status-pill">planned</span></h2>
+      <p>
+        One RISC-V core (with RVV) as the master of the DSP chain, an AXI interconnect, and a small set of
+        memory-mapped RTL accelerators beside a shared sample memory. Accelerators are drawn dashed: each one
+        exists only after profiling justifies it.
+      </p>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 330" role="img" aria-labelledby="riscv-diagram-title riscv-diagram-desc">
+          <title id="riscv-diagram-title">Planned RISC-V co-design block diagram</title>
+          <desc id="riscv-diagram-desc">A RISC-V RVV core and shared sample memory on an AXI interconnect, with dashed RTL accelerator blocks for FFT and PRACH correlation offloaded by profiling.</desc>
+          <defs>
+            <marker id="rvarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <!-- RISC-V core -->
+            <rect x="40" y="40" width="240" height="80" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="160" y="70" text-anchor="middle" font-size="13" font-weight="600" fill="#1c2b4a">RISC-V core + RVV</text>
+            <text x="160" y="88" text-anchor="middle" font-size="10.5" fill="#5b6472">flexible DSP chain in software</text>
+            <text x="160" y="103" text-anchor="middle" font-size="10.5" fill="#5b6472">(PRACH RX, control, scheduling)</text>
+
+            <!-- Shared memory -->
+            <rect x="620" y="40" width="240" height="80" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="740" y="70" text-anchor="middle" font-size="13" font-weight="600" fill="#1c2b4a">Shared sample memory</text>
+            <text x="740" y="88" text-anchor="middle" font-size="10.5" fill="#5b6472">IQ buffers · golden test vectors</text>
+            <text x="740" y="103" text-anchor="middle" font-size="10.5" fill="#5b6472">(BRAM / DDR)</text>
+
+            <!-- AXI interconnect -->
+            <rect x="40" y="170" width="820" height="46" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" />
+            <text x="450" y="198" text-anchor="middle" font-size="13" font-weight="600" fill="#2c3e63">AXI interconnect</text>
+
+            <!-- links down to interconnect -->
+            <line x1="160" y1="120" x2="160" y2="168" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#rvarrow)" marker-end="url(#rvarrow)" />
+            <line x1="740" y1="120" x2="740" y2="168" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#rvarrow)" marker-end="url(#rvarrow)" />
+
+            <!-- accelerators (dashed = planned offloads) -->
+            <rect x="150" y="256" width="240" height="58" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="270" y="280" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1c2b4a">FFT — RTL IP</text>
+            <text x="270" y="297" text-anchor="middle" font-size="10.5" fill="#5b6472">offloaded when profiling says so</text>
+
+            <rect x="510" y="256" width="240" height="58" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="630" y="280" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1c2b4a">PRACH correlator — RTL IP</text>
+            <text x="630" y="297" text-anchor="middle" font-size="10.5" fill="#5b6472">offloaded when profiling says so</text>
+
+            <line x1="270" y1="216" x2="270" y2="254" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#rvarrow)" marker-end="url(#rvarrow)" />
+            <line x1="630" y1="216" x2="630" y2="254" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#rvarrow)" marker-end="url(#rvarrow)" />
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">
+        Planned co-design topology. Dashed blocks are candidate offloads, not committed hardware — the
+        methodology below decides which of them get built.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">4</span>Methodology</h2>
+      <p>The partition is driven by one loop, repeated per block:</p>
+      <ol>
+        <li>Run the <strong>entire PRACH receive chain in RVV software</strong> on the RISC-V core.</li>
+        <li><strong>Profile per block</strong> — measured cycle counts for each stage of the chain, nothing
+          estimated.</li>
+        <li><strong>Offload the heaviest block first</strong> into a memory-mapped RTL IP behind the AXI
+          interconnect.</li>
+        <li>After each offload, record the new <strong>end-to-end speed, the LUT/DSP cost</strong> of the
+          added IP, and re-prove <strong>bit-exactness</strong> of the full chain.</li>
+      </ol>
+      <p>
+        Verification reuses the discipline of the other projects on this site: the same C/NumPy golden model
+        generates the test vectors, and every configuration — pure software, or software plus any subset of
+        accelerators — must match it bit-exactly before its numbers count.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">5</span>Roadmap</h2>
+      <div class="results-grid">
+        <div class="result-stat">
+          <span class="value">Phase 0 — Profile in simulation</span>
+          <span class="label">Bring up the RVV toolchain and run the golden-model C code on the Spike simulator; per-block cycle profile of the PRACH chain. Cycle counts: TBD.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Phase 1 — Core on FPGA, first offload</span>
+          <span class="label">RISC-V core running on the FPGA; the single heaviest block from Phase 0 moved to RTL IP. Speedup and LUT/DSP cost: TBD.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Phase 2 — Expand the offload</span>
+          <span class="label">Further blocks offloaded in profiling order; a results table of cycles, area, and bit-exactness per configuration. All figures: TBD.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Phase 3 — Exploratory</span>
+          <span class="label">Compare running a small neural-network detector in RVV software against sharing the correlator's MAC array for it — same measurement discipline. Outcome: TBD.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">6</span>Related Work</h2>
+      <p>
+        The ETH Zurich <a href="https://pulp-platform.org/" target="_blank" rel="noopener noreferrer">PULP
+        group</a> has explored RISC-V baseband processing at much larger scale — TeraPool (a many-core
+        RISC-V cluster aimed at software-defined baseband) and HeartStream are the closest reference points.
+        This project is the single-core, FPGA-scale counterpart: one RVV core, a handful of accelerators, and
+        the partition argument made with measured numbers.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">7</span>Status <span class="status-pill">planned</span></h2>
+      <p>
+        Planned — no measured results yet. Every number this page promises (cycle profiles, speedups, LUT/DSP
+        costs) is TBD and will be filled in from measurements only, in the same honest-status style as the
+        other project pages on this site.
+      </p>
+      <div class="detail-links">
+        <a href="index.html#fpga">Back to Projects →</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script type="module">
+    import { profile, nav, footerText } from "./assets/js/data.js?v=20261209c";
+    import { renderNav, renderFooter } from "./assets/js/render.js?v=20261209c";
+    renderNav(document.getElementById("nav"), { siteTitle: profile.name, items: nav });
+    renderFooter(document.getElementById("footer"), footerText);
+  </script>
+</body>
+</html>
