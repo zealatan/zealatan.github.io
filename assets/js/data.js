@@ -83,7 +83,7 @@ export const sections = [
         ],
         note: "Simulation study; source in a private repository.",
         links: [
-          { label: "NTN NR UL E2E — math & block diagram →", href: "nr-ul-e2e/theory.html" },
+          { label: "NTN NR UL E2E — algorithm & block diagram →", href: "nr-ul-e2e/theory.html" },
           { label: "Live UL simulator →", href: "nr-ul-e2e/index.html" },
         ],
       },
