@@ -117,10 +117,7 @@ export const sections = [
         metrics: ["2-stage CNN (offline + online)", "USRP X410 SDR", "harsh-channel BER-vs-SNR measured"],
         image: "assets/project-ber.jpg",
         imageAlt: "Measured BER-vs-SNR comparison from the AI synchronizer",
-        links: [
-          { label: "Project details →", href: "project-ai-phy-sync.html" },
-          { label: "Demo →", href: "demos.html" },
-        ],
+        links: [{ label: "Demo →", href: "demos.html" }],
       },
       {
         badge: "Browser E2E Transceiver",
