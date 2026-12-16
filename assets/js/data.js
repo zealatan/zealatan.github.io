@@ -54,6 +54,13 @@ export const sections = [
           { label: "Project details →", href: "project-ofdm-phy.html" },
         ],
       },
+      {
+        badge: "RISC-V",
+        status: "planned",
+        title: "RISC-V",
+        result:
+          "A planned RISC-V project for the FPGA track. Scope and details will be added here once they are set.",
+      },
     ],
   },
   {
