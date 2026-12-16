@@ -151,7 +151,7 @@
             <rect x="30" y="206" width="250" height="38" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" />
             <text x="155" y="222" text-anchor="middle" font-size="12" font-weight="600" fill="#2c3e63">live GUI</text>
             <text x="155" y="236" text-anchor="middle" font-size="10" fill="#5b6472">constellation · spectrum · BER</text>
-            <path d="M30,225 H22 V173 H27" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#bparrow)" />
+            <line x1="155" y1="192" x2="155" y2="203" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#bparrow)" />
 
             <rect x="400" y="34" width="240" height="232" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
             <text x="520" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472">ZedBoard — Zynq-7000 SoC</text>
@@ -163,7 +163,7 @@
             <text x="520" y="190" text-anchor="middle" font-size="10" fill="#5b6472">DMA · AD9361 LVDS iface</text>
             <text x="520" y="204" text-anchor="middle" font-size="10" fill="#5b6472">DONE status log-backed</text>
             <line x1="520" y1="124" x2="520" y2="152" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#bparrow)" marker-end="url(#bparrow)" />
-            <text x="528" y="142" font-size="9" fill="#5b6472">AXI</text>
+            <text x="528" y="142" font-size="9" fill="#5b6472">AXI · DMA → DDR</text>
 
             <rect x="700" y="34" width="186" height="232" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
             <text x="793" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472">FMCOMMS3 (FMC)</text>
@@ -175,9 +175,9 @@
 
             <line x1="280" y1="81" x2="417" y2="81" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#bparrow)" />
             <text x="348" y="75" text-anchor="middle" font-size="10" fill="#5b6472">JTAG</text>
-            <path d="M280,127 H350 V105 H417" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#bparrow)" />
+            <path d="M280,127 H340 V196 H417" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#bparrow)" />
             <text x="315" y="122" text-anchor="middle" font-size="10" fill="#5b6472">JTAG</text>
-            <path d="M280,173 H375 V118 H417" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#bparrow)" marker-end="url(#bparrow)" />
+            <path d="M280,173 H334 A6 6 0 0 1 346,173 H380 V112 H417" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#bparrow)" marker-end="url(#bparrow)" />
             <text x="327" y="188" text-anchor="middle" font-size="10" fill="#5b6472">UART · no-OS IIOD</text>
             <path d="M620,184 H668 V134 H713" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#bparrow)" marker-end="url(#bparrow)" />
             <text x="644" y="199" text-anchor="middle" font-size="10" fill="#5b6472">IQ samples</text>
@@ -197,18 +197,20 @@
     <div class="tab-panel" role="tabpanel" id="panel-loopback" aria-labelledby="tab-loopback">
     <section class="detail-section">
       <h2><span class="step-num">2</span>Into RTL — the receive front-end</h2>
-      <p>
-        The timing / CFO synchronization chain, and the clock-domain crossing that feeds it from the radio
-        clock, were hardened into Verilog and taken to timing closure out-of-context on the xc7z020.
-        The closure itself came down to two distinct design calls: a −0.994 ns miss in the autocorrelator's
-        single-cycle emit combine was fixed by splitting it into a registered pairwise-sum stage —
-        feedforward only, with all eight MACC accumulate loops untouched — while the peak detector's
-        twice-per-clock floor-update feedback loop was deliberately <em>not</em> pipelined (any register in
-        that loop changes the arithmetic sequence and breaks golden bit-exactness) and its remaining
-        tens-of-picoseconds miss was closed through implementation directives instead. Each block is
-        written up in full on its own page — follow the
-        deep-dive links in the diagram.
-      </p>
+      <ul>
+        <li>The timing / CFO <strong>synchronization chain</strong> + the <strong>clock-domain crossing</strong>
+          feeding it from the radio clock — hardened into Verilog, <strong>timing-closed out-of-context</strong>
+          on the xc7z020. The closure came down to two design calls:</li>
+        <li><strong>Autocorrelator</strong> — a <strong>−0.994 ns</strong> miss in the single-cycle emit
+          combine, fixed by a registered <strong>pairwise-sum stage</strong>: feedforward only, all eight
+          MACC accumulate loops untouched.</li>
+        <li><strong>Peak detector</strong> — the twice-per-clock floor-update <strong>feedback loop
+          deliberately <em>not</em> pipelined</strong> (a register there changes the arithmetic sequence and
+          breaks golden bit-exactness); the remaining tens-of-picoseconds closed by
+          <strong>implementation directives</strong>.</li>
+        <li>Each block is written up in full on its own page — the <strong>deep-dive links in the
+          diagram</strong>.</li>
+      </ul>
       <div class="diagram-card">
         <svg viewBox="0 0 900 368" role="img" aria-labelledby="sync-rtl-diagram-title">
           <title id="sync-rtl-diagram-title">Synchronizer RTL block diagram: async CDC FIFO crossing from the 122.88 MHz radio clock into the 123 MHz sync domain, rate adapter, then sync_top_l2 — ternary preamble correlator into peak detector into scheduler on the timing path, CP autocorrelator into CORDIC into NCO corrector on the CFO path — with the two timing-closure callouts</title>
@@ -327,14 +329,6 @@
         </tbody>
       </table>
 
-      <h3>Beyond L=2 — parallel L (samples per clock)</h3>
-      <p>
-        The same chain has since been rewritten with the lane count as a parameter (L = 1, 2, 4, 8, 16)
-        and is simulation-verified on a local, unpublished work branch; timing / P&amp;R on a proxy
-        device is in progress. The throughput table, the graded status — including the mutation-gate
-        record and what the detector's <code>lock</code> does and does not mean — are on the
-        <a href="#wideband">Wideband tab</a>.
-      </p>
     </section>
 
     <section class="detail-section">
