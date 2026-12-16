@@ -365,6 +365,17 @@
         <li><strong>Detector lock is a candidate, not presence detection</strong></li>
         <li><strong>Parallel-L (1–16) work is simulation-verified only and unpublished</strong> — <a href="#wideband">Wideband tab</a></li>
       </ul>
+      <p>
+        The path onto the board is a block-design task: an AXI-Lite CSR (<code>d_sel</code> is a plain
+        port today) and an AXIS-DMA from <code>m_axis</code> into PS DDR. That DMA is also the real
+        HW/SW rate boundary: the CFO-corrected stream at full rate is 61.44 MSPS × 4 B =
+        245.76 MB/s — more than any link off a ZedBoard sustains (GbE ≈ 118 MB/s, the
+        UART-IIOD link far less) — so the intended mode is a <code>lock</code>/<code>fstart</code>-triggered
+        capture of N frames into DDR, handing SW aligned, CFO-corrected frames for its FFT / equalization /
+        demodulation. Decimated continuous streaming (D = 8 → 30.72 MB/s) is the fallback a DMA
+        can sustain. Either way the radio side never stalls: upstream the CDC FIFO tail-drops on full
+        and reports it (<code>overflow_sticky</code>) rather than backpressure a free-running ADC.
+      </p>
     </section>
 
     <section class="detail-section">
