@@ -324,30 +324,26 @@
     <section class="detail-section" id="peak">
       <h2><span class="step-num">2</span><code>peak_detect_l</code> — per-beat scan, one compare of recursion</h2>
       <p>
-        The one block where parallel L forced a redesign: the committed detector's per-sample noise floor
-        is a serial feedback chain that cannot be flattened into one clock at L=16 without changing the
-        arithmetic. The L-parameter detector keeps the three-stage shape but moves everything it can out of
-        the recursion:
+        The one block parallel L forced to change: the per-sample noise floor is a serial feedback chain
+        that cannot be flattened into one clock at L=16 without changing the arithmetic. Three stages,
+        everything possible outside the recursion:
       </p>
       <ul>
-        <li><strong>Stage 1 (feedforward):</strong> a valid-aware prefix/suffix-max scan over the beat's L
-          metrics — doubling structure, log₂L compare depth, ties resolved earliest-lane-first exactly like the
-          chain oracle — plus a per-lane valid prefix count.</li>
-        <li><strong>Stage 2 (the only recursion):</strong> one beat-max compare per clock. The period boundary
-          is located by a per-lane equality on the prefix count, and both the closing maximum and the new
-          period's start come from stage-1 results — so the feedback depth does not grow with L.</li>
+        <li><strong>Stage 1 (feedforward):</strong> valid-aware prefix/suffix-max scan over the beat's L
+          metrics — log₂L compare depth, ties earliest-lane-first like the chain oracle — plus a per-lane
+          valid count.</li>
+        <li><strong>Stage 2 (the only recursion):</strong> one beat-max compare per clock; the period
+          boundary and the new period's start come from stage-1 results, so feedback depth does not grow
+          with L.</li>
         <li><strong>Stage 3:</strong> <code>m_start</code> = (pk_idx − TAP_OFFSET) mod P and the
           threshold gate.</li>
       </ul>
-      <p>The floor itself:</p>
-      <ul>
-        <li><strong>No exact flatten exists:</strong> look-ahead (the block transform of an IIR) is bit-exact
-          only for <em>linear</em> recurrences — this EMA truncates (≫ 9) every sample, so an L-step algebraic
-          expansion cannot be bit-equal — background: <a href="ssr-recursion.html">the standard moves for this wall</a>.</li>
-        <li><strong>U1 (<code>FLOOR_MODE=0</code>):</strong> the exact L-step serial chain — the functional
-          reference, bit-exact at every L, not a timing implementation.</li>
-        <li><strong>U2 (<code>FLOOR_MODE=1</code>, default):</strong> one update per beat:</li>
-      </ul>
+      <p>
+        The floor has two modes (why — the <a href="#story">design story above</a>):
+        <strong>U1</strong>, the exact serial reference; <strong>U2</strong> (default), one update per
+        beat. No bit-equal flatten exists for this truncating EMA — background:
+        <a href="ssr-recursion.html">the standard moves for this wall</a>.
+      </p>
       $$ f \;\mathrel{+}=\; \bigl(\textstyle\sum_{\text{valid}} m \;-\; n_v\, f\bigr) \ggg K, \qquad K = 9 $$
       $$ \text{commit gate:}\quad pk \;\ge\; 4\,(f - DC), \qquad DC = 2^{K-1}\bigl(1 - \tfrac{1}{L}\bigr) $$
       <div class="diagram-card">
@@ -387,7 +383,7 @@
           </g>
         </svg>
       </div>
-      <p class="diagram-caption">The U2 floor: the beat-sum tree is feedforward, and the only feedback is one subtract-shift-add per beat. The DC term compensates the truncating EMA's equilibrium shift so the effective threshold aligns with the committed design.</p>
+      <p class="diagram-caption">The U2 floor: the only feedback is one subtract-shift-add per beat; the DC term aligns the effective threshold with the committed design.</p>
       <table class="port-table">
         <thead><tr><th></th><th>L = 2</th><th>L = 4</th><th>L = 8</th><th>L = 16</th></tr></thead>
         <tbody>
@@ -397,28 +393,22 @@
         </tbody>
       </table>
       <p>
-        <strong>Two golden redefinitions failed before this one, both recorded.</strong> A per-beat
-        <em>max</em> EMA inflated the floor ~2.1× and missed 3 of 20 committed vectors (including the real
-        capture); a lowest-lane subsample EMA shifted the truncation equilibrium ~240 LSB and
-        <em>halved</em> the false-alarm rate (0.390 vs 0.726/period, disjoint CIs) — the criterion was
-        equivalence, not improvement. The final batch-EMA + DC form matches U1 in mean, variance and time
-        constant, and empirically:
+        <strong>Two golden redefinitions failed first, both recorded:</strong> a per-beat <em>max</em> EMA
+        (floor ~2.1×, missed 3 of 20 committed vectors) and a subsample EMA (~240 LSB equilibrium shift,
+        <em>halved</em> false alarms, 0.390 vs 0.726/period — the criterion was equivalence, not
+        improvement). The kept form matches U1 in mean, variance and τ, and empirically:
       </p>
       <ul>
-        <li><strong>Block gate:</strong> 1,560 checks over L ∈ {2,4,8,16} × {U1,U2} × periods (including
-          non-powers of two) × spike positions × valid patterns, 0 failures; the L=2 instance is DUT-vs-DUT
-          bit-exact against the committed <code>peak_detect_l2</code> including the first-lock tick.</li>
-        <li><strong>Detection-equivalence campaign (golden-vs-golden, paired):</strong> false alarms
-          0.73447 (U1) vs 0.73568 (U2) per period over 100,009 noise-only periods (mutually inclusive CIs);
-          misses paired-differ ≤ 3/1000 at every tested SNR; held-out seeds at L=16: McNemar p = 0.851 (FA),
-          0.727 (miss). U1 is bit-level L-invariant and matches the committed <code>peak_detect_l2</code>
-          batch for batch.</li>
-        <li><strong>Pre-registered misses stand recorded:</strong> the follow-up campaign formally missed two
-          of its registered criteria &mdash; itemised with their numbers in the design story's cost table
-          above. Thresholds were not changed after the fact; U2 stays the default with that miss on record.</li>
-        <li><strong><code>lock</code> is a candidate, not presence detection:</strong> noise alone asserts
-          it at the first period boundary in ~71% of runs — a property of the committed design, not of the
-          L extension.</li>
+        <li><strong>Block gate:</strong> 1,560 checks (L × mode × period × spike position × valid pattern),
+          0 failures; the L=2 instance is DUT-vs-DUT bit-exact against the committed
+          <code>peak_detect_l2</code>.</li>
+        <li><strong>Detection equivalence (golden-vs-golden, paired):</strong> false alarms 0.73447 vs
+          0.73568 per period over 100,009 noise-only periods; misses differ ≤ 3/1000 at every tested SNR;
+          held-out L=16 seeds: McNemar p = 0.851 / 0.727. U1 is bit-level L-invariant.</li>
+        <li><strong>Pre-registered misses stand recorded</strong> — two criteria formally missed, numbers
+          in the cost table above; thresholds unchanged, U2 stays the default.</li>
+        <li><strong><code>lock</code> is a candidate, not presence detection</strong> — noise alone asserts
+          it in ~71% of runs; a property of the committed design, not of the L extension.</li>
       </ul>
     </section>
 
