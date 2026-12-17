@@ -41,9 +41,8 @@
           <strong>sample-parallelism (SSR)</strong>, not clock speed.</li>
         <li>The committed L=2 front-end sustains 2 × 123 MHz = <strong>246 MSPS</strong> (simulation +
           out-of-context P&amp;R, 28 nm Zynq-7020) — the exact rate of a 200 MHz FR3 carrier — and a
-          parallel-L generalization (L = 1–16) is simulation-verified, with L = 16 timing-closed
-          out-of-context on a proxy device &mdash; L = 4/8 not measured (see the
-          <a href="#wideband">Wideband tab</a>).</li>
+          parallel-L generalization (L = 1–16) is simulation-verified and timing-closed at L = 16
+          out-of-context on a proxy device (see the <a href="#wideband">Wideband tab</a>).</li>
         <li>The <strong>CDC proof is clock-ratio-independent</strong> (verified over 7 ratios) — the
           bandwidth on the bench is small; the architecture is the one intended for FR3 rates.</li>
       </ul>
@@ -382,18 +381,18 @@
           autocorrelation estimation and CFO correction &mdash; processing L samples per clock, so that
           throughput scales with the lane count instead of the clock rate. At the target L = 16 that is
           <strong>1,966.08 MSPS</strong> of complex samples from the same 122.88 MHz clock &mdash;
-          verified in simulation at every L and timing-closed at L = 16 out-of-context on the proxy device (L = 4 and 8: not measured).
+          verified in simulation at every L and timing-closed at L = 16 out-of-context on the proxy device (full status below).
         </p>
         <div class="diagram-card">
           <svg viewBox="0 0 900 408" role="img" aria-labelledby="wideband-rtl-diagram-title">
-            <title id="wideband-rtl-diagram-title">Parallel-L synchronizer block diagram. Stacked blocks are generated once per lane: ternary preamble correlator, peak detector lane-compare, CP autocorrelator MACC streams, NCO corrector. Flat blocks are scalar: scheduler, CORDIC. The autocorrelator's lane sums converge through a registered pairwise tree of log2 L levels into the scalar R. Thick arrows carry L values per clock, thin arrows scalar signals. Simulation-verified; L=16 timing closed on the proxy device, L=4 and 8 not measured</title>
+            <title id="wideband-rtl-diagram-title">Parallel-L synchronizer block diagram. Stacked blocks are generated once per lane: ternary preamble correlator, peak detector lane-compare, CP autocorrelator MACC streams, NCO corrector. Flat blocks are scalar: scheduler, CORDIC. The autocorrelator's lane sums converge through a registered pairwise tree of log2 L levels into the scalar R. Thick arrows carry L values per clock, thin arrows scalar signals. Simulation-verified; L=16 timing closed out-of-context on the proxy device, remaining configurations pending</title>
             <defs>
               <marker id="wbarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
               </marker>
             </defs>
             <g font-family="IBM Plex Sans, sans-serif">
-              <text x="20" y="30" font-size="10" font-weight="600" fill="#5b6472">target clock 122.88 MHz &middot; one beat = L samples (L = 1, 2, 4, 8, 16) &middot; L=16 timing closed OOC on the proxy xczu7ev &middot; L=4/8 not measured</text>
+              <text x="20" y="30" font-size="10" font-weight="600" fill="#5b6472">target clock 122.88 MHz &middot; one beat = L samples (L = 1, 2, 4, 8, 16) &middot; timing: proxy xczu7ev, OOC &mdash; status in the prose below</text>
 
               <rect x="130" y="42" width="744" height="296" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
               <text x="142" y="60" font-size="11" font-weight="600" fill="#5b6472">sync_top_l &mdash; L samples / clock</text>
@@ -483,55 +482,49 @@
 
               <text x="20" y="360" font-size="9.5" fill="#5b6472"><tspan font-weight="600">stacked blocks</tspan> = generated once per lane (&times; L) &middot; <tspan font-weight="600">flat blocks</tspan> = scalar, one per chain &middot; <tspan font-weight="600">thick arrows</tspan> = L values / clock, thin = scalar</text>
               <text x="20" y="378" font-size="10" fill="#5b6472">outputs: CFO-corrected L-sample beats (m_axis) &middot; lock &middot; m_start &middot; frac_phase &epsilon;&#770; &mdash; bit-exact to the integer golden at every L (1,746 E2E runs, 0 failures)</text>
-              <text x="20" y="396" font-size="9" fill="#5b6472">the board tab's front-end (CDC FIFO &middot; rate adapter) is not part of this branch &mdash; the chain reads s_axis directly &middot; L=16 timing closed OOC on xczu7ev-ffvc1156-2-e; L=4/8 not measured</text>
+              <text x="20" y="396" font-size="9" fill="#5b6472">the board tab's front-end (CDC FIFO &middot; rate adapter) is not part of this branch &mdash; the chain reads s_axis directly</text>
             </g>
           </svg>
         </div>
-        <p class="diagram-caption">The parallel-L chain as verified in stages 1&ndash;5. Same topology as the board tab's L=2 synchronizer, but the drawing shows what the parameter actually changes: stacked blocks are generated once per lane and thick arrows carry L values per clock, while the scheduler and the CORDIC stay scalar. The lane sums of the autocorrelator converge through a registered pairwise &Sigma; tree of log&#8322;L levels into the scalar R &mdash; bit-exact, since the integer sum is order-independent. The dashed peak detector carries the one non-bit-exact change (the per-beat block-EMA floor, shown detection-equivalent), and the corrector delay FIFO is 2048/L + 16 beats &mdash; widened by a defect the stage-5 gate caught. Every block is clickable &mdash; each opens its section on the <a href="wideband-rtl-blocks.html">parallel-L block page</a>. L=16 timing is closed out-of-context on the proxy device (prose below); L=4 and 8 timing is not measured. The design story behind the two floor modes &mdash; <a href="wideband-rtl-blocks.html#story">breaking the recursion</a> &mdash; opens the block page.</p>
+        <p class="diagram-caption">The parallel-L chain as verified in stages 1&ndash;5 &mdash; same topology as the board tab's L=2 synchronizer. Stacked blocks are generated once per lane; the scheduler and the CORDIC stay scalar; the &Sigma; tree is bit-exact (integer sum, order-independent); the dashed peak detector carries the one non-bit-exact change; the delay FIFO is 2048/L + 16 beats, widened by a stage-5 catch. Every block opens its section on the <a href="wideband-rtl-blocks.html">parallel-L block page</a>; the design story &mdash; <a href="wideband-rtl-blocks.html#story">breaking the recursion</a> &mdash; is there too.</p>
         <p>
-          <strong>Simulation.</strong> The parallel-L family (L = 1, 2, 4, 8, 16) is verified end-to-end
-          against an independent NumPy golden: nine L / floor-mode combinations &times; 194 stream runs =
-          <strong>1,746 runs, 0 failures</strong>; the L=1 and L=2 instances are cycle-exact against the
-          committed modules. Pass criteria were pre-registered before the runs (graded in &sect;1 below).
+          <strong>Simulation.</strong> All five L verified end-to-end against an independent NumPy
+          golden: nine L / floor-mode combinations &times; 194 stream runs =
+          <strong>1,746 runs, 0 failures</strong>; L=1 and L=2 cycle-exact against the committed modules.
+          Pass criteria pre-registered (graded in &sect;1 below).
         </p>
         <p>
-          <strong>Timing.</strong> Measured at <strong>L = 16 only</strong> &mdash; L = 4 and L = 8 timing
-          has <strong>not been measured</strong>. Out-of-context on the proxy UltraScale+ device
-          <strong>xczu7ev-ffvc1156-2-e</strong> (clock-only constraints, no input or output delays &mdash;
-          every slack is register-to-register), the generalized chain in its default U2 floor mode closes
-          122.88 MHz in all three place-and-route seeds: post-route setup WNS
-          <strong>+1.630 / +1.606 / +1.668 ns</strong>, worst hold slack +0.030 / +0.024 / +0.026 ns,
-          0 failing endpoints of 108,917 (post-synthesis estimate +2.861 ns). These are proxy-device
-          results, <strong>not</strong> ZedBoard (Zynq-7020) results; the committed L=2 front end's own
-          timing on the board target (xc7z020, out-of-context) is on the <strong>Board RTL (L=2)</strong>
-          tab.
+          <strong>Timing.</strong> Out-of-context on the proxy UltraScale+ device
+          <strong>xczu7ev-ffvc1156-2-e</strong> (clock-only constraints &mdash; every slack is
+          register-to-register), measured so far at <strong>L = 1, 2, 4 and 16</strong>, three
+          place-and-route seeds each. The default U2 chain closes 122.88 MHz in every seed at L = 1
+          (worst WNS +5.057 ns), L = 2 (+4.618) and <strong>L = 16 (+1.606 ns</strong> &mdash; hold met,
+          0 of 108,917 endpoints failing, post-synthesis estimate +2.861<strong>)</strong>; L = 4 is
+          closed in the exact U1 mode (+2.897), with its U2 run and all of L = 8 <strong>pending</strong>.
+          Proxy-device results, <strong>not</strong> ZedBoard (Zynq-7020); the committed L=2 front end's
+          own board-target timing (xc7z020) is on the <strong>Board RTL (L=2)</strong> tab.
         </p>
         <p>
           <strong>Throughput.</strong> L &times; 122.88 MHz: 245.76 MSPS at L = 2 up to
           <strong>1,966.08 MSPS at L = 16</strong> &mdash; a computed rate, not a timing result.
         </p>
         <p class="result-note">
-          None of these configurations can
-          run on this project's board in any case &mdash; the AD9361 caps the demonstrator at
-          61.44 MSPS. A complete receiver at parallel L would also still need the board tab's
-          front-end &mdash; the async CDC FIFO and the rate adapter / decimation select &mdash;
-          widened to the L-sample beat; that front-end is future work, not implemented or verified
-          at any L beyond the committed L=2.
+          None of these configurations can run on this project's board &mdash; the AD9361 caps the
+          demonstrator at 61.44 MSPS &mdash; and a complete parallel-L receiver would still need the board
+          tab's front-end (async CDC FIFO &middot; rate adapter / decimation select) widened to the
+          L-sample beat: future work, not implemented at any L beyond the committed L=2.
         </p>
       </section>
 
       <section class="detail-section">
         <h2><span class="step-num">1</span>Status, graded</h2>
         <p>
-          The same chain has since been rewritten with the lane count as a parameter — parallel L
-          (samples per clock), L = 1, 2, 4, 8, 16 — on a local work branch that is not yet in the
-          public repository. Its status, graded the same way as everything else on this page:
+          The same chain, rewritten with the lane count as a parameter (L = 1, 2, 4, 8, 16) on a
+          local work branch not yet public &mdash; graded the same way as everything else on this page:
         </p>
         <ul>
-          <li><strong>Simulation gates pass at every L.</strong> End-to-end against an independent
-            NumPy golden: nine L / floor-mode combinations × 194 stream runs = 1,746 runs, 0 failures;
-            the L=1 and L=2 instances are cycle-exact against the committed modules (compared at equal
-            delay-FIFO depth).</li>
+          <li><strong>Simulation gates pass at every L</strong> &mdash; the 1,746-run evidence above;
+            cycle-exactness at L = 1/2 is compared at equal delay-FIFO depth.</li>
           <li><strong>Mutation testing, by its pre-registered rule: FAIL.</strong> 50 of 55 must-catch
             mutant runs were caught. The five survivors are one mutant — a redundant arm-once guard — at
             five L values; it was afterwards proved equivalent by k-induction (Yosys + SymbiYosys, z3),
@@ -546,11 +539,10 @@
             at L=8, W=1 (CI upper bound +1.04 pp against a ±1 pp margin), and the L=4 false-alarm
             McNemar p = 0.002 against the Bonferroni threshold 0.0031. The thresholds were not changed
             after the fact, and the block-EMA variant was kept as the default with that miss on record.</li>
-          <li><strong>Timing: L = 16 measured and closed; L = 4 and 8 not measured.</strong> The L=16
-            chain is sized beyond the ZedBoard's xc7z020, so the runs target 122.88 MHz on a proxy
-            UltraScale+ part (xczu7ev-ffvc1156-2-e), out-of-context. The default (U2) mode closes in
-            all three seeds &mdash; the numbers above; the remaining configurations have not been
-            run.</li>
+          <li><strong>Timing &mdash; measured at L = 1, 2, 4 and 16; closed everywhere the default
+            mode was run.</strong> The chain outgrows the ZedBoard's xc7z020, so the runs target
+            122.88 MHz on a proxy UltraScale+ part, out-of-context &mdash; the numbers above. L = 4
+            batch-mode and L = 8 are pending.</li>
           <li><strong>What <code>lock</code> means — a finding about the committed design itself.</strong>
             The same campaign measured the chain on noise-only input: it asserts <code>lock</code> at
             the first period boundary in about 71% of runs and within two periods in about 92%.
