@@ -487,33 +487,23 @@
           </svg>
         </div>
         <p class="diagram-caption">The parallel-L chain as verified in stages 1&ndash;5 &mdash; same topology as the board tab's L=2 synchronizer. Stacked blocks are generated once per lane; the scheduler and the CORDIC stay scalar; the &Sigma; tree is bit-exact (integer sum, order-independent); the dashed peak detector carries the one non-bit-exact change; the delay FIFO is 2048/L + 16 beats, widened by a stage-5 catch. Every block opens its section on the <a href="wideband-rtl-blocks.html">parallel-L block page</a>; the design story &mdash; <a href="wideband-rtl-blocks.html#story">breaking the recursion</a> &mdash; is there too.</p>
-        <p>
-          <strong>Simulation.</strong> All five L verified end-to-end against an independent NumPy
-          golden: nine L / floor-mode combinations &times; 194 stream runs =
-          <strong>1,746 runs, 0 failures</strong>; L=1 and L=2 cycle-exact against the committed modules.
-          Pass criteria pre-registered (graded in &sect;1 below).
-        </p>
-        <p>
-          <strong>Timing.</strong> Out-of-context on the proxy UltraScale+ device
-          <strong>xczu7ev-ffvc1156-2-e</strong> (clock-only constraints &mdash; every slack is
-          register-to-register), measured so far at <strong>L = 1, 2, 4 and 16</strong>, three
-          place-and-route seeds each. The default U2 chain closes 122.88 MHz in every seed at L = 1
-          (worst WNS +5.057 ns), L = 2 (+4.618) and <strong>L = 16 (+1.606 ns</strong> &mdash; hold met,
-          0 of 108,917 endpoints failing, post-synthesis estimate +2.861<strong>)</strong>; L = 4 is
-          closed in the exact U1 mode (+2.897), with its U2 run and all of L = 8 <strong>pending</strong>.
-          Proxy-device results, <strong>not</strong> ZedBoard (Zynq-7020); the committed L=2 front end's
-          own board-target timing (xc7z020) is on the <strong>Board RTL (L=2)</strong> tab.
-        </p>
-        <p>
-          <strong>Throughput.</strong> L &times; 122.88 MHz: 245.76 MSPS at L = 2 up to
-          <strong>1,966.08 MSPS at L = 16</strong> &mdash; a computed rate, not a timing result.
-        </p>
-        <p class="result-note">
-          None of these configurations can run on this project's board &mdash; the AD9361 caps the
-          demonstrator at 61.44 MSPS &mdash; and a complete parallel-L receiver would still need the board
-          tab's front-end (async CDC FIFO &middot; rate adapter / decimation select) widened to the
-          L-sample beat: future work, not implemented at any L beyond the committed L=2.
-        </p>
+        <ul style="padding-left:1.2em; display:grid; gap:6px;">
+          <li><strong>Simulation:</strong> all five L vs an independent NumPy golden &mdash; nine
+            L / floor-mode combinations &times; 194 streams = <strong>1,746 runs, 0 failures</strong>;
+            L=1/2 cycle-exact against the committed modules; criteria pre-registered (&sect;1).</li>
+          <li><strong>Timing</strong> (OOC, proxy <strong>xczu7ev-ffvc1156-2-e</strong>, clock-only
+            constraints; 3 seeds each): measured at <strong>L = 1, 2, 4, 16</strong>. U2 closes every
+            seed &mdash; L=1 +5.057 &middot; L=2 +4.618 &middot; <strong>L=16 +1.606 ns</strong> (hold
+            met, 0/108,917 failing, post-synth +2.861); L=4 closed in exact U1 mode (+2.897);
+            <strong>L=4 U2 &middot; L=8 pending</strong>.</li>
+          <li><strong>Proxy results, not ZedBoard</strong> (Zynq-7020) &mdash; the committed L=2 front
+            end's own board-target timing (xc7z020) is on the <strong>Board RTL (L=2)</strong> tab.</li>
+          <li><strong>Throughput:</strong> L &times; 122.88 MHz &mdash; 245.76 MSPS at L = 2 up to
+            <strong>1,966.08 MSPS at L = 16</strong>; a computed rate, not a timing result.</li>
+          <li><strong>Board reality:</strong> the AD9361 caps the demonstrator at 61.44 MSPS, and a
+            complete parallel-L receiver still needs the board tab's front-end (async CDC FIFO &middot;
+            rate adapter) widened to the L-sample beat &mdash; future work beyond the committed L=2.</li>
+        </ul>
       </section>
 
       <section class="detail-section">
