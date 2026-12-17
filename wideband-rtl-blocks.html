@@ -36,16 +36,6 @@
         <li><strong>Simulation-verified</strong> on a local, unpublished work branch; stage-6 timing: <strong>L=16 closed</strong> out-of-context on the proxy device — the target case (numbers in the design story below).</li>
         <li>Committed L=2 internals: <a href="sync-rtl-blocks.html">the board-tab block page</a>.</li>
       </ul>
-      <pre style="margin:14px 0 0;padding:14px 16px;background:#f8f7f4;border:1px solid #d8dbe2;border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#1c2b4a;overflow-x:auto;">sync_top_l                             <span style="color:#5b6472">— rtl_zedboard/sync_top_l.v · local branch, unpublished</span>
-├─ corr_top_tern_l          u_corr     <span style="color:#5b6472">— timing-path wrapper · FLOOR_MODE 0 = U1 exact, 1 = U2 batch (default)</span>
-│  ├─ preamble_corr_tern    u_corr     <span style="color:#5b6472">→ §1 — committed source, unmodified</span>
-│  └─ peak_detect_l         u_pd       <span style="color:#5b6472">→ §2 — L=1 instantiates the scalar peak_detector instead</span>
-├─ (inline always block)    scheduler  <span style="color:#5b6472">→ §3 — not a module; same text as the committed top</span>
-├─ cfo_estimator_l          u_est      <span style="color:#5b6472">— CFO-path wrapper; also the top-32 slice of R and step_word = frac_phase ≪ 8</span>
-│  ├─ cfo_cp_autocorr_l     u_ac       <span style="color:#5b6472">→ §4</span>
-│  └─ cordic_atan2          u_cordic   <span style="color:#5b6472">→ §5 — rtl_src/, committed source, unmodified</span>
-└─ cfo_corrector_l          u_corr_rot <span style="color:#5b6472">→ §6</span></pre>
-      <p class="diagram-caption">The hierarchy as instantiated on the branch — the same shape as the committed <code>sync_top_l2</code> (two thin wrappers, inline scheduler), with each leaf one section below (instance names as in the source).</p>
       <div class="diagram-card" style="margin-top:14px;">
         <svg viewBox="-40 -34 940 434" role="img" aria-label="sync_top_l drawn as its sub-blocks: identical shape to the committed sync_top_l2, with L samples per clock; the corr_top_tern_l wrapper holds the unmodified preamble matched filter feeding peak_detect_l; lock and m_start go to the inline scheduler; the cfo_estimator_l wrapper holds the L-lane autocorrelator and the unmodified CORDIC; the corrector delays the input beats and rotates them L lanes at a time; every leaf links to its section">
           <defs><marker id="wbtop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
@@ -198,7 +188,7 @@
           </g>
         </svg>
       </div>
-      <p class="diagram-caption">Figure 1 &mdash; the worst post-route path of the same chain at the same L = 16, on the same proxy device (xczu7ev-ffvc1156-2-e), at the same 122.88 MHz target, in the two floor modes. U1's path starts and ends in <code>floor_r</code> at 81 logic levels with a 21.113 ns data path against the 8.138 ns budget; U2's runs from a lane metric register into the stage-1 prefix scan at 18 levels. Numbers from the stage-6 results document and its <code>report_timing</code> extracts (<code>docs/sync_l16_stage6_results.md</code> on the work branch &mdash; unpublished, not linked).</p>
+      <p class="diagram-caption">Figure 1 &mdash; the worst post-route path of the same chain, same L = 16, same target, in the two floor modes. Numbers from the stage-6 results document and its <code>report_timing</code> extracts (<code>docs/sync_l16_stage6_results.md</code> on the work branch &mdash; unpublished, not linked).</p>
 
       <p>
         <strong>The timing gain is paid for.</strong> U2 is not bit-exact to U1; its equivalence is
@@ -257,7 +247,7 @@
           </g>
         </svg>
       </div>
-      <p class="diagram-caption">Figure 2 &mdash; the verification structure and what each layer rules out. Counts and tools as recorded in the stage-5 results document (1,746 end-to-end runs against the committed golden manifest; mutant sweep 50/55 registered, 50/50 supplementary after the k-induction proof) &mdash; on the work branch, unpublished, not linked.</p>
+      <p class="diagram-caption">Figure 2 &mdash; the verification structure and what each layer rules out. Counts and tools as recorded in the stage-5 results document &mdash; on the work branch, unpublished, not linked.</p>
 
       <p class="result-note">
         <strong>Limits of this story:</strong> the timing numbers are proxy-device results
@@ -527,7 +517,7 @@
       <p>
         A new module generalising the committed two-lane corrector; <code>cfo_corrector.v</code> (L=1) and
         <code>cfo_corrector_l2</code> stay unmodified as references, and the L=1 / L=2 instances are
-        <strong>cycle-exact</strong> against them on all 44 stimuli. Same pipeline: a beat delay FIFO, then
+        <strong>cycle-exact</strong> against them on every stimulus. Same pipeline: a beat delay FIFO, then
         address/phase, BRAM, ROM, multiply, and sum-saturate stages. The parallel-L part is the phase:
       </p>
       <ul>
