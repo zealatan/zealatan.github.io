@@ -43,18 +43,6 @@ export const sections = [
         ],
       },
       {
-        badge: "RFSoC Silicon · RTL",
-        title: "Real-Time FPGA OFDM PHY — ZCU216 RFSoC",
-        result:
-          "Mode-selectable OFDM transceiver, bit-exact to a C/NumPy golden model and running at full sample rate on ZCU216 silicon with zero bit errors.",
-        metrics: ["187.5 MHz silicon, BER 0 (16-QAM)", "post-route Fmax 232 MHz", "LUT 7.5% · DSP 7.8% · 1.27 W"],
-        image: "assets/project-fpga.jpg",
-        imageAlt: "ZCU216 RFSoC evaluation board with RF front-end on the bench",
-        links: [
-          { label: "Project details →", href: "project-ofdm-phy.html" },
-        ],
-      },
-      {
         badge: "RISC-V SoC · HW/SW Split",
         status: "planned",
         title: "RISC-V SoC Architecture — Software Control over a Hardware Sync Chain",
