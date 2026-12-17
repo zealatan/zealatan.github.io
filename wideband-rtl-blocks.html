@@ -123,15 +123,8 @@
         </svg>
       </div>
       <p class="diagram-caption">The same two-wrapper shape as the committed <code>sync_top_l2</code> — every wire name is identical; what changes with L is the bus widths and the leaf internals (the per-beat scan and floor in §2, the Σ tree in §4, the per-lane rotator in §6). At L=1 the scalar <code>peak_detector</code> is instantiated in place of <code>peak_detect_l</code>.</p>
-      <p style="margin:18px 0 6px;"><strong>Every design decision below follows from one distinction:</strong></p>
-      <ul style="margin:0; padding-left:1.2em; display:grid; gap:6px;">
-        <li><strong>Feedforward (no state)</strong> — MF, Σ tree, rotator: L-fold unroll costs <strong>area only</strong>; compare/add depth grows as <strong>log₂L</strong>.</li>
-        <li><strong>Recursive (loop-carried dependency)</strong> — the noise-floor EMA: a one-register feedback loop sets an <strong>iteration bound</strong>; naive unroll stacks L serial updates into one clock.</li>
-        <li><strong>Per-event (once per frame)</strong> — scheduler, CORDIC: not on the sample path, so they stay <strong>scalar</strong> at every L without bounding throughput.</li>
-        <li><strong>The strategy:</strong> move everything possible out of the recursion (§2 stage 1), reduce what remains to <strong>one update per beat</strong> (§2 U2).</li>
-      </ul>
       <div class="detail-links" style="margin:12px 0 0;">
-        <a href="ssr-recursion.html">look-ahead · speculation · batch · sign-off →</a>
+        <a href="ssr-recursion.html">how industry breaks a feedback loop: look-ahead · speculation · batch · sign-off →</a>
       </div>
     </section>
 
@@ -150,11 +143,9 @@
         <strong>U1</strong>, the exact L-step serial chain &mdash; bit-exact to the committed design at every
         L, kept as the functional reference, not a timing implementation &mdash; and <strong>U2</strong> (the
         default), which updates once per beat on the beat aggregate, with a DC term compensating the
-        truncating EMA's equilibrium shift in the commit gate:
+        truncating EMA's equilibrium shift in the commit gate &mdash; the exact update and its DC values
+        are in &sect;2.
       </p>
-      $$ f \;\mathrel{+}=\; \bigl(\textstyle\sum_{\text{valid}} m \;-\; n_v\, f\bigr) \ggg K, \qquad K = 9 $$
-      $$ \text{commit gate:}\quad pk \;\ge\; 4\,(f - DC), \qquad DC = 2^{K-1}\bigl(1 - \tfrac{1}{L}\bigr) $$
-      <p class="result-note">DC = 128 / 192 / 224 / 240 at L = 2 / 4 / 8 / 16 &mdash; the same values as the table in &sect;2.</p>
       <div class="diagram-card">
         <svg viewBox="0 0 900 342" role="img" aria-labelledby="story-fig1-title story-fig1-desc">
           <title id="story-fig1-title">U1 versus U2 worst post-route path at L = 16 on the proxy device</title>
@@ -411,9 +402,8 @@
           and 0.727 (miss). U1 is bit-level L-invariant and its commit stream matches the committed
           <code>peak_detect_l2</code> RTL batch for batch.</li>
         <li><strong>Pre-registered misses stand recorded:</strong> the follow-up campaign formally missed two
-          of its registered criteria (a system-lock cell at L=8, W=1 with CI upper bound +1.04 pp against a
-          ±1 pp margin, and an L=4 false-alarm McNemar p = 0.002 against the 0.0031 Bonferroni threshold).
-          Thresholds were not changed after the fact; U2 stays the default with that miss on record.</li>
+          of its registered criteria &mdash; itemised with their numbers in the design story's cost table
+          above. Thresholds were not changed after the fact; U2 stays the default with that miss on record.</li>
         <li><strong><code>lock</code> is a candidate, not presence detection:</strong> noise alone asserts it at
           the first period boundary in ~71% of runs and within two periods in ~92% — a property of the
           committed design, not of the L extension.</li>
@@ -585,13 +575,9 @@
     <section class="detail-section">
       <h2>Where the evidence lives</h2>
       <p class="result-note">
-        Everything above is simulation on an unpublished local branch: end-to-end, 9 L / floor-mode
-        combinations × 194 stream runs = 1,746 runs with 0 failures against an independent NumPy golden, under
-        a pre-registered plan whose criteria were not changed after the results — including the mutant-gate
-        FAIL (50/55) and the two formally missed campaign cells, which stand as recorded. Stage-6 timing on
-        the proxy device (xczu7ev-ffvc1156-2-e) is measured at L = 1, 2, 4 and 16 and reported in the design
-        story above; the remaining configurations are pending. The logs, vectors and formal-proof sources
-        will be published together with the branch.
+        Everything above is simulation plus out-of-context timing on an unpublished local branch, under a
+        pre-registered plan whose criteria were not changed after the results. The logs, vectors and
+        formal-proof sources will be published together with the branch.
       </p>
       <div class="detail-links">
         <a href="project-zedboard-ofdm.html#wideband">Back to the Wideband tab →</a>
