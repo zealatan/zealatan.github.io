@@ -275,47 +275,44 @@
     <section class="detail-section" id="corr">
       <h2><span class="step-num">1</span><code>preamble_corr_tern</code> — unmodified, proven at every L</h2>
       <p>
-        The ternary matched filter was already written with the lane count as a generate parameter, so the
-        source is <strong>byte-identical to the committed board-tab module</strong> — its internals are on
-        <a href="sync-rtl-blocks.html#corr">the board page, §1</a>. What the parallel-L work adds is evidence
-        that the 4-, 8- and 16-lane instances really compute the same function:
+        The matched filter already took the lane count as a generate parameter, so the source is
+        <strong>byte-identical to the committed board-tab module</strong> (internals:
+        <a href="sync-rtl-blocks.html#corr">board page, §1</a>). The parallel-L work adds evidence that the
+        4-, 8- and 16-lane instances compute the same function:
       </p>
       <ul>
-        <li><strong>Step 0, then bit-for-bit.</strong> An independent NumPy golden must first reproduce the
-          committed SHA-256 of the golden metric stream for all 8 manifest vectors (8/8). The RTL stream at
-          each L must then equal that stream bit for bit — same count, same every value — and for the committed
-          vectors the RTL stream's SHA-256 must equal the committed manifest value at every L, so the L=2
-          regression is a hash match, not only a golden match.</li>
-        <li><strong>12 checks per L, all PASS at L = 1, 2, 4, 8, 16:</strong> the 8 committed vectors
-          (148,608 samples each) plus 4 generated stress streams — full-range random, matched worst-case
-          windows at offsets that are not multiples of 16 (plus a stretch of constant −32768), random idle
-          <code>tvalid</code>, and a mid-stream reset with <code>tvalid</code> held.</li>
+        <li><strong>Step 0, then bit-for-bit.</strong> The independent NumPy golden must first reproduce
+          the committed manifest SHA-256s (8/8 vectors); the RTL stream at each L must then equal it bit for
+          bit, and for the committed vectors hash to the manifest value — a hash match, not only a golden
+          match.</li>
+        <li><strong>12 checks per L, all PASS at L = 1–16:</strong> the 8 committed vectors (148,608
+          samples each) plus 4 stress streams — full-range random, worst-case windows at non-multiple-of-16
+          offsets (with a constant −32768 stretch), random idle <code>tvalid</code>, mid-stream reset.</li>
         <li><strong>The accumulator margin is proven, not assumed.</strong>
           $$ |acc| \;\le\; 2^{WD-1}\,(N_{re}+N_{im}) \;=\; 2^{15}\cdot(33+36) \;=\; 2{,}260{,}992
           \;\Rightarrow\; ACC\_W_{min} = 23 $$
-          The RTL uses ACC_W = 24. The generated <code>worst</code> stream drives the accumulator to
-          2,260,942 — 0.99998 of the bound — while the committed vectors reach only 1.4% of the range, so the
-          generated streams are the <em>only</em> evidence for the width. A deliberately narrowed mutant
-          (ACC_W = 22) fails exactly one stream (<code>worst</code>); ACC_W = 23 survives as the proven minimum.</li>
-        <li><strong>Mutation controls:</strong> 9 injected defects (shift, dropped window, sign flip, lane
-          boundary, reset, width, abs off-by-one, idle accept, tap sign) are all caught at every tested L; two
-          of them (<code>reset</code>-only, <code>worst</code>-only) are caught by exactly one generated stream,
-          which is why those streams stay mandatory. Three argued-equivalent mutants survive as expected.</li>
+          The RTL uses ACC_W = 24. The <code>worst</code> stream drives the accumulator to 2,260,942
+          (0.99998 of the bound) where committed vectors reach 1.4% — so the generated streams are the
+          <em>only</em> evidence for the width: ACC_W = 22 fails exactly that stream, 23 survives as the
+          proven minimum.</li>
+        <li><strong>Mutation controls:</strong> 9 injected defects all caught at every tested L; two
+          (<code>reset</code>-only, <code>worst</code>-only) by exactly one generated stream — those streams
+          stay mandatory. Three argued-equivalent mutants survive as expected.</li>
       </ul>
       <p class="result-note">
-        One recorded test defect: the first stress-stream generator produced +32768, which wraps as int16; the
-        RTL was right and the golden used the unwrapped value. Fixed by clipping and asserting the range —
-        the failure was recorded before the fix, per house rules.
+        One recorded test defect: the first stress generator produced +32768, which wraps as int16 — the
+        RTL was right, the golden was not. Fixed by clipping and asserting the range; recorded before the
+        fix, per house rules.
       </p>
     </section>
 
     <section class="detail-section" id="peak">
       <h2><span class="step-num">2</span><code>peak_detect_l</code> — per-beat scan, one compare of recursion</h2>
       <p>
-        The one block where parallel L forced a redesign. The committed detector updates its leaky noise floor
-        once per sample — a serial feedback chain that cannot be flattened into one clock at L=16 without
-        changing the arithmetic. The L-parameter detector keeps the same three-stage shape but moves everything
-        it can out of the recursion:
+        The one block where parallel L forced a redesign: the committed detector's per-sample noise floor
+        is a serial feedback chain that cannot be flattened into one clock at L=16 without changing the
+        arithmetic. The L-parameter detector keeps the three-stage shape but moves everything it can out of
+        the recursion:
       </p>
       <ul>
         <li><strong>Stage 1 (feedforward):</strong> a valid-aware prefix/suffix-max scan over the beat's L
@@ -385,68 +382,67 @@
         </tbody>
       </table>
       <p>
-        <strong>Two golden redefinitions failed before this one, and both are recorded.</strong> The first U2
-        (per-beat <em>max</em> EMA) inflated the floor ~2.1× and missed 3 of 20 committed vectors — including
-        the real capture — that U1 detects. The second (lowest-lane subsample EMA) shifted the truncation
-        equilibrium by ~240 LSB and halved the false-alarm rate (0.390 vs 0.726 per period, disjoint CIs) —
-        equivalence, not improvement, was the criterion, so it failed too. The final batch-EMA + DC form
-        matches U1 analytically in mean, variance and time constant, and empirically:
+        <strong>Two golden redefinitions failed before this one, both recorded.</strong> A per-beat
+        <em>max</em> EMA inflated the floor ~2.1× and missed 3 of 20 committed vectors (including the real
+        capture); a lowest-lane subsample EMA shifted the truncation equilibrium ~240 LSB and
+        <em>halved</em> the false-alarm rate (0.390 vs 0.726/period, disjoint CIs) — the criterion was
+        equivalence, not improvement. The final batch-EMA + DC form matches U1 in mean, variance and time
+        constant, and empirically:
       </p>
       <ul>
         <li><strong>Block gate:</strong> 1,560 checks over L ∈ {2,4,8,16} × {U1,U2} × periods (including
           non-powers of two) × spike positions × valid patterns, 0 failures; the L=2 instance is DUT-vs-DUT
           bit-exact against the committed <code>peak_detect_l2</code> including the first-lock tick.</li>
         <li><strong>Detection-equivalence campaign (golden-vs-golden, paired):</strong> false alarms
-          0.73447 (U1) vs 0.73568 (U2) per period over 100,009 noise-only periods — mutually inclusive CIs;
-          misses paired-differ ≤ 3/1000 at each tested SNR; held-out seeds at L=16 give McNemar p = 0.851 (FA)
-          and 0.727 (miss). U1 is bit-level L-invariant and its commit stream matches the committed
-          <code>peak_detect_l2</code> RTL batch for batch.</li>
+          0.73447 (U1) vs 0.73568 (U2) per period over 100,009 noise-only periods (mutually inclusive CIs);
+          misses paired-differ ≤ 3/1000 at every tested SNR; held-out seeds at L=16: McNemar p = 0.851 (FA),
+          0.727 (miss). U1 is bit-level L-invariant and matches the committed <code>peak_detect_l2</code>
+          batch for batch.</li>
         <li><strong>Pre-registered misses stand recorded:</strong> the follow-up campaign formally missed two
           of its registered criteria &mdash; itemised with their numbers in the design story's cost table
           above. Thresholds were not changed after the fact; U2 stays the default with that miss on record.</li>
-        <li><strong><code>lock</code> is a candidate, not presence detection:</strong> noise alone asserts it at
-          the first period boundary in ~71% of runs and within two periods in ~92% — a property of the
-          committed design, not of the L extension.</li>
+        <li><strong><code>lock</code> is a candidate, not presence detection:</strong> noise alone asserts
+          it at the first period boundary in ~71% of runs — a property of the committed design, not of the
+          L extension.</li>
       </ul>
     </section>
 
     <section class="detail-section" id="sched">
       <h2><span class="step-num">3</span>scheduler — scalar, with a formally proved redundancy</h2>
       <p>
-        The scheduler is <strong>per-event, not per-sample</strong> — it acts once per frame — so it stays scalar at every L without bounding throughput. Its text does not depend on L: it watches the detector's <code>lock</code>, arms the
-        correction exactly once on the first rising edge, and hands the corrector
-        <code>fstart = m_start + P</code>. Its interest here is a verification story. The end-to-end mutant
-        sweep left exactly one must-catch mutant alive at every L — S2, which deletes the
-        <code>armed_once</code> guard — and the registered rule says survivors are reported, not reclassified,
-        so <strong>the registered mutant-gate line is FAIL (50 of 55)</strong>.
+        The scheduler is <strong>per-event</strong> — once per frame — so it stays scalar at every L. Its
+        text does not depend on L: it watches <code>lock</code>, arms exactly once on the first rising edge,
+        and hands the corrector <code>fstart = m_start + P</code>. Its interest is the verification story:
+        the end-to-end mutant sweep left exactly one must-catch survivor at every L — S2, which deletes the
+        <code>armed_once</code> guard — and the registered rule reports survivors rather than reclassifying
+        them, so <strong>the registered mutant-gate line is FAIL (50 of 55)</strong>.
       </p>
       <p>
-        The survivor was then proved equivalent, after the fact and without touching RTL or criteria:
+        The survivor was then proved equivalent, without touching RTL or criteria:
       </p>
       <ul>
-        <li><strong>Scheduler miter</strong> (Yosys + SymbiYosys, z3, k-induction): the original and the S2
-          variant driven by the same free inputs, asserting every cycle that <code>arm_r</code> and
-          <code>fstart_r</code> — all the outputs the rest of the chain sees — are equal. The induction closes
-          at step 6, and a cover property reaches an arm, so the miter is not vacuous.</li>
-        <li><strong>The proof depends on exactly one thing:</strong> that <code>lock</code> is a latch (stays
-          high until reset, low the cycle after reset). Dropping those assumptions makes the same miter fail
-          with a counterexample. The latch property is itself proved by k-induction on the real detectors —
-          <code>peak_detector</code> at L=1 and <code>peak_detect_l</code> at L = 2…16 in both floor modes,
-          nine configurations — with free inputs and no assumption on the metric.</li>
-        <li><strong>Supplementary line only:</strong> with S2 proved equivalent, 50 of 50 non-equivalent
-          mutants are caught — but the pre-registered FAIL stays the headline number.</li>
+        <li><strong>Scheduler miter</strong> (Yosys + SymbiYosys, z3, k-induction): both variants on the
+          same free inputs, asserting <code>arm_r</code> and <code>fstart_r</code> — everything the chain
+          sees — equal every cycle. Induction closes at step 6; a cover property reaches an arm, so the
+          miter is not vacuous.</li>
+        <li><strong>The proof rests on one assumption</strong> — <code>lock</code> is a latch — without
+          which the same miter fails with a counterexample. The latch property is itself proved by
+          k-induction on the real detectors (all nine L / floor-mode configurations, free inputs, no
+          assumption on the metric).</li>
+        <li><strong>Supplementary line only:</strong> 50 of 50 non-equivalent mutants caught — but the
+          pre-registered FAIL stays the headline number.</li>
       </ul>
     </section>
 
     <section class="detail-section" id="autocorr">
       <h2><span class="step-num">4</span><code>cfo_cp_autocorr_l</code> — L lanes into a registered Σ tree</h2>
       <p>
-        A new module; the committed two-lane <code>cfo_cp_autocorr_l2</code> stays untouched as the regression
-        reference (its hard-coded lane structure cannot be parameterized in place). The estimate itself is
-        unchanged — same CP windows, same R — see <a href="sync-rtl-blocks.html#autocorr">the board page,
-        §4</a> for the math. Per lane, the window test runs on the absolute sample index, so <em>any</em>
-        frame start modulo L works; each lane carries the same 4 multiply-accumulate streams
-        (rr, ii, ri, ir) and a beat delay line of depth N<sub>SC</sub>/L. Two changes make L=16 feasible:
+        A new module; the committed <code>cfo_cp_autocorr_l2</code> stays untouched as the regression
+        reference. The estimate is unchanged — same CP windows, same R
+        (<a href="sync-rtl-blocks.html#autocorr">board page, §4</a>). The window test runs on the absolute
+        sample index, so <em>any</em> frame start modulo L works; each lane carries the same 4
+        multiply-accumulate streams (rr, ii, ri, ir) and a beat delay line of depth N<sub>SC</sub>/L. Two
+        changes make L=16 feasible:
       </p>
       <ul>
         <li><strong>Registered pairwise emit tree.</strong> The L sub-accumulators of each stream are summed by
@@ -502,13 +498,11 @@
         <strong>Width, found the hard way.</strong> The bound is
         $$ |R| \;\le\; M \cdot CP_{LEN} \cdot 2 \cdot 2^{30} \;=\; 128\cdot 2^{31} \;=\; 2^{38}, $$
         reached <em>exactly</em> when every sample is −32768 — and the first mutant run proved the stimuli
-        didn't cover it: a 39-bit accumulator survived, because the existing worst-case stream peaked at
-        2³⁸ − 2²², which fits in 39 bits. The <code>worst_i</code> stream (all-−32768, R_i = 2³⁸ exactly) was
-        added; the 39-bit mutant is then caught by that one stream, and the 40-bit variant correctly survives
-        as the minimum. The RTL keeps ACC_W = 41, one spare bit. The remaining mutants (sign in the combine,
-        window test without the lane offset, dropped popcount lane, short delay line, tree levels dropping a
-        child, misaligned accumulate enable) are all caught; 32 stimuli per L — 11 committed CFO vectors, all
-        16 frame-start residues, and 5 stress streams.
+        didn't cover it: a 39-bit accumulator survived (the worst-case stream peaked at 2³⁸ − 2²², which
+        fits). The <code>worst_i</code> stream (all-−32768, R_i = 2³⁸ exactly) was added; the 39-bit mutant
+        is caught by that one stream, 40 bits survives as the minimum, and the RTL keeps ACC_W = 41. The
+        remaining six mutants are all caught; 32 stimuli per L — 11 committed CFO vectors, all 16 frame-start
+        residues, 5 stress streams.
       </p>
     </section>
 
@@ -555,20 +549,17 @@
         </tbody>
       </table>
       <p class="result-note">
-        The +16 in the depth is a stage-5 find, recorded as a FAIL before the fix: the module-level gate had
-        injected the estimate by hand, and in the integrated chain at L=16 the estimate arrives about 2,140
-        samples after fstart — more than the 2048 the FIFO held. 182 of 192 streams failed; the depth was
-        widened and everything rerun.
+        The +16 is a stage-5 find, recorded as a FAIL before the fix: the module gate injected the estimate
+        by hand; in the integrated chain at L=16 it arrives ~2,140 samples after fstart — more than the 2048
+        the FIFO held. 182 of 192 streams failed; depth widened, everything rerun.
       </p>
       <p>
-        <strong>Gate:</strong> 44 stimuli per L — 19 committed vectors, all 16 frame-start residues, and 9
-        stress streams including full-scale saturation (all four rails), phase-accumulator wrap at three
-        extreme steps, idle, mid-correction reset, and an estimate arriving exactly one beat early
-        (<code>est_jit</code>) or one beat too late (<code>est_late</code>, which must pass through). The gate
-        asserts its own required-stream list: removing any of the 9 stress streams makes it fail, 9/9. Twelve
-        injected defects are caught — four of them each by exactly one stream — and the mid-correction reset
-        stream had to be strengthened before it caught the reset mutants (the original reset fired before the
-        correction had begun; recorded, then fixed).
+        <strong>Gate:</strong> 44 stimuli per L — 19 committed vectors, all 16 frame-start residues, 9
+        stress streams (full-scale saturation on all four rails, phase-accumulator wrap at three extreme
+        steps, idle, mid-correction reset, an estimate one beat early / one beat late). Removing any of the
+        9 stress streams makes the gate fail, 9/9. Twelve injected defects caught — four each by exactly one
+        stream; the reset stream had to be strengthened before it caught the reset mutants (recorded, then
+        fixed).
       </p>
     </section>
 
