@@ -33,7 +33,7 @@ export const sections = [
         metrics: [
           "L=2 front-end: 246 MSPS (RTL only), two-clock 122.88/123 MHz MET (block +0.049)",
           "report_cdc 0 Critical, no waiver · E2E bit-exact at decimation D=1/2/4/8",
-          "SSR parallel-L (1–16): 1,746-run simulation gate, 0 failures · timing in progress",
+          "SSR parallel-L (1–16): 1,746-run simulation gate, 0 failures · L=16 timing closed (OOC, proxy)",
         ],
         image: "assets/zedboard-sync-rtl.png",
         imageAlt:
@@ -63,7 +63,7 @@ export const sections = [
         metrics: [
           "HW/SW split decided: sample-rate sync in RTL, control in SW",
           "Core / bus / target board / numbers: TBD",
-          "Sync chain today: simulation-verified, timing in progress",
+          "Sync chain today: simulation-verified; L=16 timing closed (OOC, proxy)",
         ],
         links: [
           { label: "Project details →", href: "project-riscv-soc.html" },
