@@ -375,7 +375,7 @@
 
     <div class="tab-panel" role="tabpanel" id="panel-wideband" aria-labelledby="tab-wideband" hidden>
       <section class="detail-section">
-        <h2>Wideband &mdash; the sync chain at parallel L (SSR &middot; samples per clock) <span class="status-pill progress">partial results</span></h2>
+        <h2>Wideband &mdash; the sync chain at parallel L (SSR &middot; samples per clock) <span class="status-pill progress">L=16 closed &middot; low-L pending</span></h2>
         <p>
           The synchronization chain of the board tab &mdash; peak detection, preamble correlation, CFO
           autocorrelation estimation and CFO correction &mdash; processing L samples per clock, so that
@@ -430,7 +430,7 @@
               <text x="694" y="141" text-anchor="middle" font-size="9" fill="#5b6472">fstart = m_start + P</text>
               </g></a>
               <line x1="316" y1="124" x2="364" y2="124" stroke="#1c2b4a" stroke-width="3" marker-end="url(#wbarrow)" />
-              <text x="340" y="116" text-anchor="middle" font-size="8.5" fill="#5b6472">L metrics</text>
+              <text x="347" y="116" text-anchor="middle" font-size="7.5" fill="#5b6472">metrics</text>
               <line x1="536" y1="124" x2="604" y2="124" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#wbarrow)" />
               <text x="570" y="116" text-anchor="middle" font-size="9" fill="#5b6472">lock</text>
               <path d="M694,154 V178 H690 V214" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#wbarrow)" />
@@ -478,7 +478,8 @@
               <line x1="516" y1="252" x2="554" y2="252" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#wbarrow)" />
               <text x="535" y="244" text-anchor="middle" font-size="9" fill="#5b6472">&epsilon;&#770;</text>
               <line x1="792" y1="252" x2="872" y2="252" stroke="#1c2b4a" stroke-width="3" marker-end="url(#wbarrow)" />
-              <text x="872" y="243" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, monospace">m_axis &middot; L samples</text>
+              <text x="872" y="234" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, monospace">m_axis</text>
+              <text x="872" y="245" text-anchor="end" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, monospace">L samples</text>
 
               <text x="20" y="360" font-size="9.5" fill="#5b6472"><tspan font-weight="600">stacked blocks</tspan> = generated once per lane (&times; L) &middot; <tspan font-weight="600">flat blocks</tspan> = scalar, one per chain &middot; <tspan font-weight="600">thick arrows</tspan> = L values / clock, thin = scalar</text>
               <text x="20" y="378" font-size="10" fill="#5b6472">outputs: CFO-corrected L-sample beats (m_axis) &middot; lock &middot; m_start &middot; frac_phase &epsilon;&#770; &mdash; bit-exact to the integer golden at every L</text>
