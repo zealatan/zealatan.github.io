@@ -280,34 +280,24 @@
     <section class="detail-section" id="corr">
       <h2><span class="step-num">1</span><code>preamble_corr_tern</code> — unmodified, proven at every L</h2>
       <p>
-        The matched filter already took the lane count as a generate parameter, so the source is
-        <strong>byte-identical to the committed board-tab module</strong> (internals:
-        <a href="sync-rtl-blocks.html#corr">board page, §1</a>). The parallel-L work adds evidence that the
-        4-, 8- and 16-lane instances compute the same function:
+        Source <strong>byte-identical to the committed board-tab module</strong> (internals:
+        <a href="sync-rtl-blocks.html#corr">board page, §1</a>); what is new is the evidence at every L:
       </p>
       <ul>
-        <li><strong>Step 0, then bit-for-bit.</strong> The independent NumPy golden must first reproduce
-          the committed manifest SHA-256s (8/8 vectors); the RTL stream at each L must then equal it bit for
-          bit, and for the committed vectors hash to the manifest value — a hash match, not only a golden
-          match.</li>
-        <li><strong>12 checks per L, all PASS at L = 1–16:</strong> the 8 committed vectors (148,608
-          samples each) plus 4 stress streams — full-range random, worst-case windows at non-multiple-of-16
-          offsets (with a constant −32768 stretch), random idle <code>tvalid</code>, mid-stream reset.</li>
-        <li><strong>The accumulator margin is proven, not assumed.</strong>
-          $$ |acc| \;\le\; 2^{WD-1}\,(N_{re}+N_{im}) \;=\; 2^{15}\cdot(33+36) \;=\; 2{,}260{,}992
-          \;\Rightarrow\; ACC\_W_{min} = 23 $$
-          The RTL uses ACC_W = 24. The <code>worst</code> stream drives the accumulator to 2,260,942
-          (0.99998 of the bound) where committed vectors reach 1.4% — so the generated streams are the
-          <em>only</em> evidence for the width: ACC_W = 22 fails exactly that stream, 23 survives as the
-          proven minimum.</li>
-        <li><strong>Mutation controls:</strong> 9 injected defects all caught at every tested L; two
-          (<code>reset</code>-only, <code>worst</code>-only) by exactly one generated stream — those streams
-          stay mandatory. Three argued-equivalent mutants survive as expected.</li>
+        <li><strong>Bit-for-bit at L = 1–16:</strong> 12 checks per L (8 committed vectors + 4 stress
+          streams), all PASS against the independent golden; committed vectors must also hash to the
+          manifest SHA-256s.</li>
+        <li><strong>Accumulator margin proven:</strong>
+          $$ |acc| \;\le\; 2^{15}\cdot(33+36) \;=\; 2{,}260{,}992 \;\Rightarrow\; ACC\_W_{min} = 23
+          \;\;(\text{RTL: } 24) $$
+          the <code>worst</code> stream reaches 0.99998 of the bound (committed vectors: 1.4%) —
+          ACC_W = 22 fails exactly that stream, 23 survives as the minimum.</li>
+        <li><strong>Mutation controls:</strong> 9 injected defects all caught; two only by a single
+          generated stream — those streams stay mandatory; three argued-equivalent mutants survive.</li>
       </ul>
       <p class="result-note">
-        One recorded test defect: the first stress generator produced +32768, which wraps as int16 — the
-        RTL was right, the golden was not. Fixed by clipping and asserting the range; recorded before the
-        fix, per house rules.
+        One recorded test defect: the first stress generator produced +32768 (wraps as int16) — the RTL
+        was right, the golden was not; fixed, recorded before the fix.
       </p>
     </section>
 
