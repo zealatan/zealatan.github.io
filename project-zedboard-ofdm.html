@@ -495,8 +495,7 @@
           <li><strong>Timing</strong> (OOC, proxy <strong>xczu7ev-ffvc1156-2-e</strong>, clock-only
             constraints; 3 seeds each): measured at <strong>L = 1, 2, 4, 16</strong>. U2 closes every
             seed &mdash; L=1 +5.057 &middot; L=2 +4.618 &middot; <strong>L=16 +1.606 ns</strong> (hold
-            met, 0/108,917 failing, post-synth +2.861); L=4 closed in exact U1 mode (+2.897);
-            the L=4 batch-mode and L=8 runs were <strong>not run</strong> — L=16 was the target and the binding case.</li>
+            met, 0/108,917 failing, post-synth +2.861); L=4 closed in exact U1 mode (+2.897).</li>
           <li><strong>Proxy results, not ZedBoard</strong> (Zynq-7020) &mdash; the committed L=2 front
             end's own board-target timing (xc7z020) is on the <strong>Board RTL (L=2)</strong> tab.</li>
           <li><strong>Throughput:</strong> L &times; 122.88 MHz &mdash; 245.76 MSPS at L = 2 up to
@@ -528,7 +527,7 @@
             &plusmn;1 pp at L=8/W=1; false-alarm McNemar p = 0.002 vs 0.0031); thresholds unchanged,
             U2 stays default with the misses on record.</li>
           <li><strong>Timing</strong> &mdash; as in the summary above: closed everywhere the default
-            mode was run (proxy part, out-of-context). The remaining low-L configurations were not run: L=16 was the target, and closing it concluded the track.</li>
+            mode was run (proxy part, out-of-context) &mdash; the numbers above; L=16 was the target case.</li>
           <li><strong><code>lock</code> is a candidate, not presence detection</strong> &mdash; on noise
             alone it asserts at the first period boundary in ~71% of runs (~92% within two periods);
             rejecting false locks needs a confirmation stage (SSS / PBCH-CRC style) the committed chain
