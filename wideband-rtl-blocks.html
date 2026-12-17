@@ -33,7 +33,7 @@
         <li>One section per module of the <code>sync_top_l</code> chain — <strong>L samples per clock</strong>, L = 1–16; industry term: <strong>SSR (super-sample rate)</strong>.</li>
         <li><code>preamble_corr_tern</code> · <code>cordic_atan2</code>: committed board-tab sources, <strong>unmodified</strong> — new is only the evidence at every L.</li>
         <li>Three new per-lane designs; the scheduler is the <strong>same inline always block</strong> as the committed top.</li>
-        <li><strong>Simulation-verified</strong> on a local, unpublished work branch; stage-6 timing: <strong>L=16 closed</strong> out-of-context on the proxy device (numbers in the design story below), remaining configurations pending.</li>
+        <li><strong>Simulation-verified</strong> on a local, unpublished work branch; stage-6 timing: <strong>L=16 closed</strong> out-of-context on the proxy device — the target case (numbers in the design story below).</li>
         <li>Committed L=2 internals: <a href="sync-rtl-blocks.html">the board-tab block page</a>.</li>
       </ul>
       <pre style="margin:14px 0 0;padding:14px 16px;background:#f8f7f4;border:1px solid #d8dbe2;border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#1c2b4a;overflow-x:auto;">sync_top_l                             <span style="color:#5b6472">— rtl_zedboard/sync_top_l.v · local branch, unpublished</span>
@@ -263,7 +263,7 @@
         <strong>Limits of this story:</strong> the timing numbers are proxy-device results
         (xczu7ev-ffvc1156-2-e), not ZedBoard (xc7z020); out-of-context with clock-only constraints (no
         input/output delays &mdash; every slack is register-to-register); synthesis + P&amp;R of the RTL,
-        never a board run; the branch is unpublished; the L = 4 batch-mode and L = 8 runs are pending; and U2's
+        never a board run; the branch is unpublished; the L = 4 batch-mode and L = 8 runs were not run (L = 16 was the target and the binding case); and U2's
         closure is bought with bit-exactness &mdash; its equivalence is statistical, with the recorded
         false-alarm excess.
       </p>
