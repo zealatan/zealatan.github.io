@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <title>Parallelizing a Feedback Loop — SSR Practice | Bumhee Lee</title>
-  <meta name="description" content="How industry parallelizes a recursion at super-sample rate: the iteration bound, look-ahead transformation, speculation and loop unrolling, batch redefinition of slow adaptation loops, feedforward replacement — and the equivalence sign-off that each path demands. Mapped onto the parallel-L synchronizer." />
+  <meta name="description" content="How industry parallelizes a recursion at super-sample rate: the iteration bound, look-ahead transformation, speculation and loop unrolling, batch redefinition of slow adaptation loops, feedforward replacement — and the equivalence sign-off that each path demands. Background reading for the parallel-L synchronizer." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,17 +25,18 @@
 
   <main class="container">
     <a class="detail-back" href="wideband-rtl-blocks.html">← Back to the parallel-L block page</a>
+    <p class="result-note" style="margin:10px 0 0;"><strong>Background.</strong> General theory only — the
+      project's results and evidence live in the
+      <a href="wideband-rtl-blocks.html#story">design story on the parallel-L block page</a>.</p>
 
     <section class="hero detail-hero">
-      <span class="badge">SSR theory · industry practice</span>
+      <span class="badge">Background · SSR theory</span>
       <h1>Parallelizing a Feedback Loop</h1>
       <p class="tagline">
         SSR (super-sample-rate) processing — L samples per clock — unrolls any feedforward datapath for free.
         It hits a wall at exactly one place: a <strong>recursion</strong>, where the next update needs the last
-        result. This page is the industry playbook for that wall — the four standard moves, what each one
-        costs, and the equivalence sign-off that every non-exact move demands — written as context for the
-        <a href="wideband-rtl-blocks.html">parallel-L synchronizer</a>, whose noise-floor EMA is a textbook
-        instance of the problem.
+        result. This page is background on that wall — the four standard moves, what each one costs, and the
+        equivalence sign-off that every non-exact move requires.
       </p>
     </section>
 
@@ -104,7 +105,7 @@
           </g>
         </svg>
       </div>
-      <p class="diagram-caption">The one distinction that decides everything. Left: a stateless datapath unrolls into L independent copies. Right: a recursion — the register in the loop means the next update cannot start before the last one lands.</p>
+      <p class="diagram-caption">Left: a stateless datapath unrolls into L independent copies. Right: a recursion — the register in the loop means the next update cannot start before the last one lands.</p>
 
       <div class="diagram-card" style="margin-top:14px;">
         <svg viewBox="0 0 900 235" role="img" aria-label="A dashed box representing one clock period. A chain of two serial updates fits comfortably inside it; a chain of sixteen serial updates overflows past the right edge of the box, with the overflowing part drawn in red.">
@@ -141,7 +142,7 @@
           </g>
         </svg>
       </div>
-      <p class="diagram-caption">Why the serial-exact mode stops being an implementation as L grows: the budget is one period, the chain grows linearly. The qualitative picture; the measured numbers belong to the stage-6 results document.</p>
+      <p class="diagram-caption">Why an exact serial update stops being an implementation as L grows: the budget is one period, the chain grows linearly — the qualitative picture; measured numbers live in the <a href="wideband-rtl-blocks.html#story">design story</a>.</p>
     </section>
 
     <section class="detail-section">
@@ -155,7 +156,7 @@
           a², a³, … — precision must be carried exactly.</li>
         <li><strong>Limit:</strong> bit-exact only while the arithmetic is <em>linear</em>. One truncation or
           saturation inside the loop breaks the algebra — the expanded form is a different sequence.</li>
-        <li><strong>Shipped in:</strong> block-IIR filters, pipelined CDR loops — the canonical reference is
+        <li><strong>Used in:</strong> block-IIR filters, pipelined CDR loops — the canonical reference is
           Parhi, <em>VLSI Digital Signal Processing Systems</em>.</li>
       </ul>
       <div class="diagram-card">
@@ -203,7 +204,7 @@
         <li><strong>Compute every possible outcome feedforward, select late:</strong> when the feedback carries
           a small decision (a bit, a carry) rather than a wide value, evaluate all branches in parallel and
           let the previous decision pick one — the loop shrinks to a <strong>mux select</strong>.</li>
-        <li><strong>Shipped in:</strong> the carry-select adder; the unrolled DFE in 56/112G SerDes receivers,
+        <li><strong>Used in:</strong> the carry-select adder; the unrolled DFE in 56/112G SerDes receivers,
           where one decided bit must feed the next decision inside a fraction of a nanosecond.</li>
       </ul>
       <div class="diagram-card">
@@ -246,7 +247,7 @@
       </div>
       <p class="diagram-caption">Speculation on a 1-tap DFE: both hypotheses about the previous bit are computed feedforward; the previous decision only steers a mux. For L lanes the idea compounds — a per-beat prefix structure computes every lane's candidate before the one surviving recursion selects among them.</p>
 
-      <h3 style="margin-top:28px;">c — Batch (block) redefinition <span style="font-weight:400; color:#5b6472;">(not exact — equivalence re-proven)</span></h3>
+      <h3 style="margin-top:28px;">c — Batch (block) redefinition <span style="font-weight:400; color:#5b6472;">(not exact — equivalence must be shown)</span></h3>
       <ul>
         <li><strong>When the loop is slow adaptation</strong> — AGC, DC offset, a noise floor — with time
           constant τ ≫ L, sample order inside a beat is invisible to the dynamics: replace L per-sample
@@ -254,7 +255,7 @@
         <li><strong>The recursion that remains is O(1) in L;</strong> everything else (the aggregate) is a
           feedforward tree.</li>
         <li><strong>The price:</strong> the sequence is no longer bit-equal — equivalence must be
-          <em>re-established</em> in the quantities that matter (means, variances, detection behavior), not
+          <em>shown</em> in the quantities that matter (means, variances, detection behavior), not
           assumed.</li>
       </ul>
       <div class="diagram-card">
@@ -304,7 +305,7 @@
           </g>
         </svg>
       </div>
-      <p class="diagram-caption">Batch redefinition of a slow adaptation loop. The aggregate is exact feedforward; only the update itself recurses, once per beat. This is the <a href="wideband-rtl-blocks.html#peak">U2 floor</a> — including the DC term that compensates the truncating EMA's equilibrium shift.</p>
+      <p class="diagram-caption">Batch redefinition of a slow adaptation loop. The aggregate is exact feedforward; only the update itself recurses, once per beat. This project's instance of the move is the <a href="wideband-rtl-blocks.html#peak">U2 floor, on the block page</a>.</p>
 
       <h3 style="margin-top:28px;">d — Feedforward replacement <span style="font-weight:400; color:#5b6472;">(a different algorithm)</span></h3>
       <ul>
@@ -341,7 +342,7 @@
     <section class="detail-section">
       <h2><span class="step-num">3</span>Sign-off — proving the change didn't change what matters</h2>
       <p>
-        Moves (c) and (d) give up bit-exactness, and industry treats that as a contract, not a shrug. The
+        Moves (c) and (d) give up bit-exactness; the equivalence claim then has to be demonstrated. The
         standard modem flow:
       </p>
       <ul>
@@ -369,7 +370,7 @@
               <text x="385" y="65" text-anchor="middle">golden model — frozen</text>
               <text x="385" y="80" text-anchor="middle" fill="#5b6472">fixed-point C / Python</text>
               <rect x="290" y="195" width="190" height="46" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-              <text x="385" y="215" text-anchor="middle">RTL — every L · both modes</text>
+              <text x="385" y="215" text-anchor="middle">RTL under test</text>
               <text x="385" y="230" text-anchor="middle" fill="#5b6472">same stimuli, lockstep</text>
 
               <path d="M480,68 H520 V120 H558" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#rw7)" />
@@ -397,24 +398,9 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">4</span>Mapped onto the parallel-L synchronizer</h2>
-      <table class="port-table">
-        <thead><tr><th>industry move</th><th>where it appears in this project</th></tr></thead>
-        <tbody>
-          <tr><td>speculation / prefix structure</td><td><a href="wideband-rtl-blocks.html#peak">peak_detect_l stage 1</a> — valid-aware prefix/suffix-max scan computes every lane's candidate feedforward; the surviving recursion is one beat-max compare</td></tr>
-          <tr><td>batch redefinition</td><td><a href="wideband-rtl-blocks.html#peak">the U2 floor</a> — one EMA update per beat with a DC term for the truncation equilibrium; τ = 2⁹ ≫ L</td></tr>
-          <tr><td>look-ahead</td><td><strong>rejected, deliberately</strong> — the committed EMA truncates (≫ 9) every sample, so the linear-algebra identity does not hold; no bit-equal expansion exists</td></tr>
-          <tr><td>exact serial, kept as reference</td><td>U1 (<code>FLOOR_MODE=0</code>) — bit-exact to the committed chain at every L, used as the functional oracle, not as an implementation</td></tr>
-          <tr><td>golden-model lockstep</td><td>the staged gates — block level and the 1,746-run end-to-end sweep against the committed scalar chain</td></tr>
-          <tr><td>pre-registered statistical sign-off</td><td>commit-rate confidence intervals for U1 vs U2, with the one threshold-equality miss <a href="wideband-rtl-blocks.html#peak">kept on record as FAIL</a></td></tr>
-          <tr><td>formal methods for control</td><td><a href="wideband-rtl-blocks.html#sched">the scheduler miter</a> — k-induction equivalence of the surviving mutant, resting on a proved lock-latch property</td></tr>
-        </tbody>
-      </table>
-      <p class="result-note">
-        One chain, every move on the menu — including the two that matter most in review: knowing when a
-        transformation is <em>invalid</em> (look-ahead on a nonlinear loop), and writing down the failure the
-        statistics produced instead of adjusting the criteria.
-      </p>
+      <h2><span class="step-num">4</span>How this project uses these moves</h2>
+      <p>Mapped move-by-move in the <a href="wideband-rtl-blocks.html#story">design story on the parallel-L
+        block page</a>.</p>
       <div class="detail-links">
         <a href="wideband-rtl-blocks.html">The parallel-L blocks in detail →</a>
         <a href="project-zedboard-ofdm.html#wideband">Back to the Wideband tab →</a>

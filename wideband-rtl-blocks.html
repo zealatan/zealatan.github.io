@@ -123,9 +123,6 @@
         </svg>
       </div>
       <p class="diagram-caption">The same two-wrapper shape as the committed <code>sync_top_l2</code> — every wire name is identical; what changes with L is the bus widths and the leaf internals (the per-beat scan and floor in §2, the Σ tree in §4, the per-lane rotator in §6). At L=1 the scalar <code>peak_detector</code> is instantiated in place of <code>peak_detect_l</code>.</p>
-      <div class="detail-links" style="margin:12px 0 0;">
-        <a href="ssr-recursion.html">how industry breaks a feedback loop: look-ahead · speculation · batch · sign-off →</a>
-      </div>
     </section>
 
     <section class="detail-section" id="story">
@@ -270,6 +267,24 @@
         closure is bought with bit-exactness &mdash; its equivalence is statistical, with the recorded
         false-alarm excess.
       </p>
+      <h3 style="margin-top:26px;">The standard moves, mapped</h3>
+      <p>
+        How each move of the general menu appears in this chain &mdash; background:
+        <a href="ssr-recursion.html">iteration bound &middot; look-ahead &middot; speculation &middot; batch
+        &middot; sign-off</a>:
+      </p>
+      <table class="port-table">
+        <thead><tr><th>industry move</th><th>where it appears in this project</th></tr></thead>
+        <tbody>
+          <tr><td>speculation / prefix structure</td><td><a href="#peak">peak_detect_l stage 1</a> — valid-aware prefix/suffix-max scan computes every lane's candidate feedforward; the surviving recursion is one beat-max compare</td></tr>
+          <tr><td>batch redefinition</td><td><a href="#peak">the U2 floor</a> — one EMA update per beat with a DC term for the truncation equilibrium; τ ≫ L</td></tr>
+          <tr><td>look-ahead</td><td><strong>rejected, deliberately</strong> — no bit-equal expansion exists for the truncating EMA (§2)</td></tr>
+          <tr><td>exact serial, kept as reference</td><td>U1 (<code>FLOOR_MODE=0</code>) — the functional reference described above, not an implementation</td></tr>
+          <tr><td>golden-model lockstep</td><td>the staged gates — block level and the end-to-end sweep against the committed scalar chain (counts in Figure 2 above)</td></tr>
+          <tr><td>pre-registered statistical sign-off</td><td>commit-rate confidence intervals for U1 vs U2 — the formal misses kept on record in the cost table above</td></tr>
+          <tr><td>formal methods for control</td><td><a href="#sched">the scheduler miter</a> — k-induction equivalence of the surviving mutant, resting on a proved lock-latch property</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section class="detail-section" id="corr">
@@ -328,7 +343,7 @@
       <ul>
         <li><strong>No exact flatten exists:</strong> look-ahead (the block transform of an IIR) is bit-exact
           only for <em>linear</em> recurrences — this EMA truncates (≫ 9) every sample, so an L-step algebraic
-          expansion cannot be bit-equal — <a href="ssr-recursion.html">the full industry menu for this wall</a>.</li>
+          expansion cannot be bit-equal — background: <a href="ssr-recursion.html">the standard moves for this wall</a>.</li>
         <li><strong>U1 (<code>FLOOR_MODE=0</code>):</strong> the exact L-step serial chain — the functional
           reference, bit-exact at every L, not a timing implementation.</li>
         <li><strong>U2 (<code>FLOOR_MODE=1</code>, default):</strong> one update per beat:</li>
