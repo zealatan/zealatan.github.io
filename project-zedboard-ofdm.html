@@ -513,54 +513,42 @@
           local work branch not yet public &mdash; graded the same way as everything else on this page:
         </p>
         <ul>
-          <li><strong>Simulation gates pass at every L</strong> &mdash; the 1,746-run evidence above;
-            cycle-exactness at L = 1/2 is compared at equal delay-FIFO depth.</li>
-          <li><strong>Mutation testing, by its pre-registered rule: FAIL.</strong> 50 of 55 must-catch
-            mutant runs were caught. The five survivors are one mutant — a redundant arm-once guard — at
-            five L values; it was afterwards proved equivalent by k-induction (Yosys + SymbiYosys, z3),
-            making 50 of 50 non-equivalent mutants caught, but the registered gate line stays FAIL
-            rather than being reclassified after the fact.</li>
-          <li><strong>One block is deliberately not bit-exact.</strong> The peak detector's serial
-            per-sample floor update becomes a 16-deep chained loop at L=16, so a per-beat block-EMA
-            redefinition was adopted and shown detection-equivalent in a paired Monte-Carlo campaign
-            (~100,000 noise periods): a small, consistent false-alarm excess of +0.03 to +0.11 pp
-            against a ~0.73/period rate, with detection unaffected in all 12 SNR cells. Two of the
-            campaign's pre-registered criteria were formally missed: separately, the system-lock cell
-            at L=8, W=1 (CI upper bound +1.04 pp against a ±1 pp margin), and the L=4 false-alarm
-            McNemar p = 0.002 against the Bonferroni threshold 0.0031. The thresholds were not changed
-            after the fact, and the block-EMA variant was kept as the default with that miss on record.</li>
-          <li><strong>Timing &mdash; measured at L = 1, 2, 4 and 16; closed everywhere the default
-            mode was run.</strong> The chain outgrows the ZedBoard's xc7z020, so the runs target
-            122.88 MHz on a proxy UltraScale+ part, out-of-context &mdash; the numbers above. L = 4
-            batch-mode and L = 8 are pending.</li>
-          <li><strong>What <code>lock</code> means — a finding about the committed design itself.</strong>
-            The same campaign measured the chain on noise-only input: it asserts <code>lock</code> at
-            the first period boundary in about 71% of runs and within two periods in about 92%.
-            <code>lock</code> is a timing <em>candidate</em>, not signal-presence detection; rejecting
-            false locks needs a later confirmation stage (an SSS / PBCH-CRC style check), which the
-            committed L=2 chain does not have.</li>
+          <li><strong>Simulation gates pass at every L</strong> &mdash; the 1,746-run evidence above
+            (cycle-exactness compared at equal delay-FIFO depth).</li>
+          <li><strong>Mutation testing: FAIL by its pre-registered rule</strong> &mdash; 50 of 55
+            must-catch runs caught; the 5 survivors are one redundant arm-once guard at five L, later
+            <strong>proved equivalent by k-induction</strong> (Yosys + SymbiYosys, z3) &mdash; 50/50
+            non-equivalent caught, but the registered line stays FAIL.</li>
+          <li><strong>One block is deliberately not bit-exact</strong> &mdash; the serial floor would be
+            a 16-deep loop at L=16, so a per-beat block-EMA replaces it, shown
+            <strong>detection-equivalent</strong> over ~100,000 noise periods: false-alarm excess
+            +0.03&ndash;0.11 pp (vs ~0.73/period), detection unaffected in all 12 SNR cells.
+            <strong>Two pre-registered cells formally missed</strong> (lock CI upper bound +1.04 pp vs
+            &plusmn;1 pp at L=8/W=1; false-alarm McNemar p = 0.002 vs 0.0031); thresholds unchanged,
+            U2 stays default with the misses on record.</li>
+          <li><strong>Timing</strong> &mdash; as in the summary above: closed everywhere the default
+            mode was run (proxy part, out-of-context); L = 4 batch-mode and L = 8 pending.</li>
+          <li><strong><code>lock</code> is a candidate, not presence detection</strong> &mdash; on noise
+            alone it asserts at the first period boundary in ~71% of runs (~92% within two periods);
+            rejecting false locks needs a confirmation stage (SSS / PBCH-CRC style) the committed chain
+            does not have.</li>
         </ul>
       </section>
 
       <section class="detail-section">
         <h2><span class="step-num">2</span>How it is verified</h2>
-        <p>
-          Every gate compares the RTL against an independent NumPy golden that must first reproduce the
-          committed manifest SHA-256s (step 0); the RTL stream must then equal the golden bit for bit
-          at every L. The gates are negatively controlled by mutation testing: injected single-point
-          defects must make the gate fail, equivalent mutants are expected to survive, and the one
-          end-to-end survivor — a redundant arm-once guard — was proved equivalent by k-induction
-          (Yosys + SymbiYosys, z3) rather than reclassified. A required-stream assertion makes the
-          end-to-end gate fail, naming the class, if any of its 14 stimulus classes is removed — four
-          mutants are caught by exactly one stream class, so those streams stay mandatory.
-        </p>
-        <p class="result-note">
-          Pass criteria were pre-registered before the runs and were not changed after seeing the
-          results (the two formal misses above stand as recorded). All inputs are synthetic frames and
-          stress streams &mdash; no over-the-air or board data is involved. The work is not yet
-          published: the results and their logs will be posted together when the repository branch is
-          made public, so this page carries no link to them yet.
-        </p>
+        <ul style="padding-left:1.2em; display:grid; gap:6px;">
+          <li><strong>Independent golden</strong> &mdash; the NumPy reference must first reproduce the
+            committed manifest SHA-256s; the RTL must then match it bit for bit at every L.</li>
+          <li><strong>Negative control</strong> &mdash; injected single-point defects must make the gate
+            fail; the one survivor was proved equivalent, not reclassified.</li>
+          <li><strong>Required streams</strong> &mdash; removing any of the 14 stimulus classes fails the
+            gate by name; four mutants are caught by exactly one class, so those streams stay
+            mandatory.</li>
+          <li><strong>Pre-registration</strong> &mdash; criteria fixed before the runs, never changed
+            after (the two formal misses stand). All inputs are synthetic &mdash; no over-the-air or
+            board data. The branch is unpublished, so this page carries no links to the logs yet.</li>
+        </ul>
       </section>
     </div>
     </div>
