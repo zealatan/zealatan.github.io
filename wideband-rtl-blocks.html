@@ -302,25 +302,22 @@
     <section class="detail-section" id="peak">
       <h2><span class="step-num">2</span><code>peak_detect_l</code> — per-beat scan, one compare of recursion</h2>
       <p>
-        The one block parallel L forced to change: the per-sample noise floor is a serial feedback chain
-        that cannot be flattened into one clock at L=16 without changing the arithmetic. Three stages,
-        everything possible outside the recursion:
+        The one block parallel L forced to change — the per-sample floor is a serial feedback chain,
+        unflattenable at L=16 without changing the arithmetic. Three stages:
       </p>
       <ul>
-        <li><strong>Stage 1 (feedforward):</strong> valid-aware prefix/suffix-max scan over the beat's L
-          metrics — log₂L compare depth, ties earliest-lane-first like the chain oracle — plus a per-lane
-          valid count.</li>
-        <li><strong>Stage 2 (the only recursion):</strong> one beat-max compare per clock; the period
-          boundary and the new period's start come from stage-1 results, so feedback depth does not grow
-          with L.</li>
-        <li><strong>Stage 3:</strong> <code>m_start</code> = (pk_idx − TAP_OFFSET) mod P and the
-          threshold gate.</li>
+        <li><strong>Stage 1 (feedforward):</strong> prefix/suffix-max scan over the beat — log₂L depth,
+          ties earliest-lane-first, plus a per-lane valid count.</li>
+        <li><strong>Stage 2 (the only recursion):</strong> one beat-max compare per clock; boundary and
+          new-period start come from stage 1 — feedback depth independent of L.</li>
+        <li><strong>Stage 3:</strong> <code>m_start</code> = (pk_idx − TAP_OFFSET) mod P, threshold
+          gate.</li>
       </ul>
       <p>
-        The floor has two modes (why — the <a href="#story">design story above</a>):
-        <strong>U1</strong>, the exact serial reference; <strong>U2</strong> (default), one update per
-        beat. No bit-equal flatten exists for this truncating EMA — background:
-        <a href="ssr-recursion.html">the standard moves for this wall</a>.
+        Two floor modes (why — the <a href="#story">design story above</a>): <strong>U1</strong>, exact
+        serial reference; <strong>U2</strong> (default), one update per beat — no bit-equal flatten exists
+        for a truncating EMA (background:
+        <a href="ssr-recursion.html">the standard moves for this wall</a>):
       </p>
       $$ f \;\mathrel{+}=\; \bigl(\textstyle\sum_{\text{valid}} m \;-\; n_v\, f\bigr) \ggg K, \qquad K = 9 $$
       $$ \text{commit gate:}\quad pk \;\ge\; 4\,(f - DC), \qquad DC = 2^{K-1}\bigl(1 - \tfrac{1}{L}\bigr) $$
@@ -361,7 +358,7 @@
           </g>
         </svg>
       </div>
-      <p class="diagram-caption">The U2 floor: the only feedback is one subtract-shift-add per beat; the DC term aligns the effective threshold with the committed design.</p>
+      <p class="diagram-caption">Feedback = one subtract-shift-add per beat; DC aligns the threshold with the committed design.</p>
       <table class="port-table">
         <thead><tr><th></th><th>L = 2</th><th>L = 4</th><th>L = 8</th><th>L = 16</th></tr></thead>
         <tbody>
@@ -371,69 +368,56 @@
         </tbody>
       </table>
       <p>
-        <strong>Two golden redefinitions failed first, both recorded:</strong> a per-beat <em>max</em> EMA
-        (floor ~2.1×, missed 3 of 20 committed vectors) and a subsample EMA (~240 LSB equilibrium shift,
-        <em>halved</em> false alarms, 0.390 vs 0.726/period — the criterion was equivalence, not
-        improvement). The kept form matches U1 in mean, variance and τ, and empirically:
+        <strong>Two failed redefinitions, recorded:</strong> beat-max EMA (floor ~2.1×, missed 3/20
+        committed vectors); subsample EMA (~240 LSB shift, <em>halved</em> false alarms, 0.390 vs
+        0.726/period). Criterion: equivalence, not improvement. The kept form matches U1 in mean, variance
+        and τ:
       </p>
       <ul>
-        <li><strong>Block gate:</strong> 1,560 checks (L × mode × period × spike position × valid pattern),
-          0 failures; the L=2 instance is DUT-vs-DUT bit-exact against the committed
+        <li><strong>Block gate:</strong> 1,560 checks, 0 failures; L=2 DUT-vs-DUT bit-exact vs committed
           <code>peak_detect_l2</code>.</li>
-        <li><strong>Detection equivalence (golden-vs-golden, paired):</strong> false alarms 0.73447 vs
-          0.73568 per period over 100,009 noise-only periods; misses differ ≤ 3/1000 at every tested SNR;
-          held-out L=16 seeds: McNemar p = 0.851 / 0.727. U1 is bit-level L-invariant.</li>
-        <li><strong>Pre-registered misses stand recorded</strong> — two criteria formally missed, numbers
-          in the cost table above; thresholds unchanged, U2 stays the default.</li>
-        <li><strong><code>lock</code> is a candidate, not presence detection</strong> — noise alone asserts
-          it in ~71% of runs; a property of the committed design, not of the L extension.</li>
+        <li><strong>Detection equivalence (paired):</strong> FA 0.73447 vs 0.73568/period over 100,009
+          noise periods; misses ≤ 3/1000 per SNR; held-out L=16: McNemar p 0.851 / 0.727; U1 bit-level
+          L-invariant.</li>
+        <li><strong>Misses recorded</strong> — two pre-registered criteria missed, numbers in the cost
+          table above; thresholds unchanged, U2 stays default.</li>
+        <li><strong><code>lock</code> = candidate, not presence detection</strong> — noise asserts it in
+          ~71% of runs; a committed-design property.</li>
       </ul>
     </section>
 
     <section class="detail-section" id="sched">
       <h2><span class="step-num">3</span>scheduler — scalar, with a formally proved redundancy</h2>
       <p>
-        The scheduler is <strong>per-event</strong> — once per frame — so it stays scalar at every L. Its
-        text does not depend on L: it watches <code>lock</code>, arms exactly once on the first rising edge,
-        and hands the corrector <code>fstart = m_start + P</code>. Its interest is the verification story:
-        the end-to-end mutant sweep left exactly one must-catch survivor at every L — S2, which deletes the
-        <code>armed_once</code> guard — and the registered rule reports survivors rather than reclassifying
-        them, so <strong>the registered mutant-gate line is FAIL (50 of 55)</strong>.
-      </p>
-      <p>
-        The survivor was then proved equivalent, without touching RTL or criteria:
+        <strong>Per-event</strong> — once per frame — so scalar at every L; arms once on the first
+        <code>lock</code> edge, hands <code>fstart = m_start + P</code>. Its interest: the mutant sweep's
+        one survivor at every L (S2, deletes the <code>armed_once</code> guard) →
+        <strong>registered gate line FAIL (50 of 55)</strong> — survivors reported, not reclassified.
+        Then proved equivalent, RTL and criteria untouched:
       </p>
       <ul>
-        <li><strong>Scheduler miter</strong> (Yosys + SymbiYosys, z3, k-induction): both variants on the
-          same free inputs, asserting <code>arm_r</code> and <code>fstart_r</code> — everything the chain
-          sees — equal every cycle. Induction closes at step 6; a cover property reaches an arm, so the
-          miter is not vacuous.</li>
-        <li><strong>The proof rests on one assumption</strong> — <code>lock</code> is a latch — without
-          which the same miter fails with a counterexample. The latch property is itself proved by
-          k-induction on the real detectors (all nine L / floor-mode configurations, free inputs, no
-          assumption on the metric).</li>
-        <li><strong>Supplementary line only:</strong> 50 of 50 non-equivalent mutants caught — but the
-          pre-registered FAIL stays the headline number.</li>
+        <li><strong>Miter</strong> (Yosys + SymbiYosys, z3, k-induction): <code>arm_r</code> and
+          <code>fstart_r</code> equal every cycle on free inputs; closes at step 6; a cover reaches an
+          arm — not vacuous.</li>
+        <li><strong>One assumption</strong> — <code>lock</code> is a latch — without it the miter fails;
+          the latch is itself proved by k-induction on all nine configurations, free inputs.</li>
+        <li><strong>Supplementary only:</strong> 50/50 non-equivalent caught; the registered FAIL
+          stays.</li>
       </ul>
     </section>
 
     <section class="detail-section" id="autocorr">
       <h2><span class="step-num">4</span><code>cfo_cp_autocorr_l</code> — L lanes into a registered Σ tree</h2>
       <p>
-        A new module; the committed <code>cfo_cp_autocorr_l2</code> stays untouched as the regression
-        reference. The estimate is unchanged — same CP windows, same R
-        (<a href="sync-rtl-blocks.html#autocorr">board page, §4</a>). The window test runs on the absolute
-        sample index, so <em>any</em> frame start modulo L works; each lane carries the same 4
-        multiply-accumulate streams (rr, ii, ri, ir) and a beat delay line of depth N<sub>SC</sub>/L. Two
-        changes make L=16 feasible:
+        New module; the committed <code>cfo_cp_autocorr_l2</code> stays as regression reference. Estimate
+        unchanged — same CP windows, same R (<a href="sync-rtl-blocks.html#autocorr">board page, §4</a>);
+        window test on the absolute index → any frame start mod L; 4 MACC streams/lane, delay
+        N<sub>SC</sub>/L. L=16 feasible via:
       </p>
       <ul>
-        <li><strong>Registered pairwise emit tree.</strong> The L sub-accumulators of each stream are summed by
-          a registered pairwise tree of log₂L levels — one adder per level per cycle — then one more stage
-          forms r_i = rr + ii and r_q = ri − ir. An integer sum is order-independent, so R stays
-          <strong>bit-exact</strong> while the combinational depth stays constant.</li>
-        <li><strong>Popcount a stage ahead.</strong> The count of enabled lanes per beat is registered one
-          stage early, so the 16-input popcount is never in series with the count accumulator.</li>
+        <li><strong>Registered pairwise emit tree,</strong> log₂L levels, one adder/level/cycle; an integer
+          sum is order-independent → R <strong>bit-exact</strong>, combinational depth constant.</li>
+        <li><strong>Popcount a stage ahead</strong> — never in series with the count accumulator.</li>
       </ul>
       <div class="diagram-card">
         <svg viewBox="-12 -34 924 259" role="img" aria-label="Emit path of the L-lane autocorrelator: per-lane MACC sub-accumulators feed a registered pairwise summing tree of log2 L levels, then one register stage forms r_i and r_q, giving measured emit latency 3, 4, 5, 6, 7 cycles for L = 1, 2, 4, 8, 16">
@@ -476,44 +460,37 @@
           </g>
         </svg>
       </div>
-      <p class="diagram-caption">The emit path. Accumulation is per lane and feedforward into the tree; the tree adds one cycle per level, which the latency model predicts exactly — a mutant that delays the tag by one cycle (values unchanged) is caught by the latency check alone.</p>
+      <p class="diagram-caption">The tree adds one cycle per level — the latency model predicts it exactly; a tag-delay mutant is caught by the latency check alone.</p>
       <p>
         <strong>Width, found the hard way.</strong> The bound is
         $$ |R| \;\le\; M \cdot CP_{LEN} \cdot 2 \cdot 2^{30} \;=\; 128\cdot 2^{31} \;=\; 2^{38}, $$
-        reached <em>exactly</em> when every sample is −32768 — and the first mutant run proved the stimuli
-        didn't cover it: a 39-bit accumulator survived (the worst-case stream peaked at 2³⁸ − 2²², which
-        fits). The <code>worst_i</code> stream (all-−32768, R_i = 2³⁸ exactly) was added; the 39-bit mutant
-        is caught by that one stream, 40 bits survives as the minimum, and the RTL keeps ACC_W = 41. The
-        remaining six mutants are all caught; 32 stimuli per L — 11 committed CFO vectors, all 16 frame-start
-        residues, 5 stress streams.
+        reached <em>exactly</em> at all-−32768 — and the first mutant run showed the stimuli missed it:
+        a 39-bit accumulator survived (old worst peaked at 2³⁸ − 2²²). <code>worst_i</code> added
+        (R_i = 2³⁸ exactly): 39 bits caught, 40 the minimum, RTL keeps 41. Remaining six mutants caught;
+        32 stimuli per L (11 committed vectors, 16 residues, 5 stress).
       </p>
     </section>
 
     <section class="detail-section" id="cordic">
       <h2><span class="step-num">5</span><code>cordic_atan2</code> — unchanged and scalar</h2>
       <p>
-        The CORDIC is untouched: one estimate per frame, so nothing about it scales with L. Its internals,
-        number formats and the ε̂ = arg R / 2π output are on
-        <a href="sync-rtl-blocks.html#cordic">the board page, §5</a>. In the end-to-end gate it is exercised
-        through the chain (exactly one <code>est_valid</code> per run on all 1,746 runs), and estimator
-        mutants (a wrong shift, <code>frac_phase_valid</code> tied low) are caught by the matrix streams.
+        Untouched — one estimate per frame, nothing scales with L (internals:
+        <a href="sync-rtl-blocks.html#cordic">board page, §5</a>). Exercised through the chain: exactly one
+        <code>est_valid</code> on all 1,746 runs; estimator mutants caught by the matrix streams.
       </p>
     </section>
 
     <section class="detail-section" id="corrector">
       <h2><span class="step-num">6</span><code>cfo_corrector_l</code> — one rotation, L lanes at a time</h2>
       <p>
-        A new module generalising the committed two-lane corrector; <code>cfo_corrector.v</code> (L=1) and
-        <code>cfo_corrector_l2</code> stay unmodified as references, and the L=1 / L=2 instances are
-        <strong>cycle-exact</strong> against them on every stimulus. Same pipeline: a beat delay FIFO, then
-        address/phase, BRAM, ROM, multiply, and sum-saturate stages. The parallel-L part is the phase:
+        New module; <code>cfo_corrector.v</code> (L=1) and <code>cfo_corrector_l2</code> stay as
+        references — L=1 / L=2 <strong>cycle-exact</strong> on every stimulus. Same pipeline; the
+        parallel-L part is the phase:
       </p>
       <ul>
-        <li><strong>Per-lane phase = one mux + one add.</strong> Lane l of an output beat is sample L·b + l.
-          The frame origin lands in the beat at lane k = fstart − base; lanes below k bypass, lanes at or above
-          k rotate by (l − k)·step plus the running <code>phase_acc</code>. The multiples m·step for m = 0…L
-          are registered once, when the estimate arrives — so no per-lane multiplier ever enters the phase
-          path, and any fstart mod L works.</li>
+        <li><strong>Per-lane phase = one mux + one add.</strong> Lane k = fstart − base splits
+          bypass / rotate; the multiples m·step (m = 0…L) are registered once at estimate arrival — no
+          per-lane multiplier, any fstart mod L works.</li>
         <li><strong>One sin/cos ROM copy and 4 multipliers per lane;</strong> <code>phase_acc</code> advances by
           L·step per beat, modulo 2³², and only the top 8 bits index the NCO.</li>
         <li><strong>Saturation is required, not optional:</strong> after the ≫15 the exact full-scale maximum
@@ -532,16 +509,15 @@
         </tbody>
       </table>
       <p class="result-note">
-        The +16 is a stage-5 find, recorded as a FAIL before the fix: the module gate injected the estimate
-        by hand; in the integrated chain at L=16 it arrives ~2,140 samples after fstart — more than the 2048
-        the FIFO held. 182 of 192 streams failed; depth widened, everything rerun.
+        The +16: a stage-5 find, FAIL recorded first — in the integrated chain at L=16 the estimate
+        arrives ~2,140 samples after fstart, more than the 2048 held; 182/192 streams failed; widened,
+        rerun.
       </p>
       <p>
-        <strong>Gate:</strong> 44 stimuli per L — 19 committed vectors, all 16 frame-start residues, 9
-        stress streams (full-scale saturation on all four rails, phase-accumulator wrap at three extreme
-        steps, idle, mid-correction reset, an estimate one beat early / one beat late). Removing any of the
-        9 stress streams makes the gate fail, 9/9. Twelve injected defects caught — four each by exactly one
-        stream; the reset stream had to be strengthened before it caught the reset mutants (recorded, then
+        <strong>Gate:</strong> 44 stimuli per L (19 committed vectors, 16 residues, 9 stress: saturation
+        on all four rails, acc wrap at three extreme steps, idle, mid-correction reset, estimate one beat
+        early / late). Any stress stream removed → gate fails, 9/9. Twelve defects caught, four each by one
+        stream; the reset stream was strengthened before it caught the reset mutants (recorded, then
         fixed).
       </p>
     </section>
