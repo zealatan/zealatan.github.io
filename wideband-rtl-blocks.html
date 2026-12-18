@@ -280,24 +280,22 @@
     <section class="detail-section" id="corr">
       <h2><span class="step-num">1</span><code>preamble_corr_tern</code> — unmodified, proven at every L</h2>
       <p>
-        Source <strong>byte-identical to the committed board-tab module</strong> (internals:
-        <a href="sync-rtl-blocks.html#corr">board page, §1</a>); what is new is the evidence at every L:
+        <strong>Byte-identical to the committed board-tab source</strong>
+        (<a href="sync-rtl-blocks.html#corr">board page, §1</a>) — only the evidence is new:
       </p>
       <ul>
-        <li><strong>Bit-for-bit at L = 1–16:</strong> 12 checks per L (8 committed vectors + 4 stress
-          streams), all PASS against the independent golden; committed vectors must also hash to the
-          manifest SHA-256s.</li>
-        <li><strong>Accumulator margin proven:</strong>
+        <li><strong>Bit-for-bit, L = 1–16:</strong> 12 checks per L (8 committed vectors + 4 stress
+          streams), all PASS; committed vectors also hash-match the manifest.</li>
+        <li><strong>Width proven:</strong>
           $$ |acc| \;\le\; 2^{15}\cdot(33+36) \;=\; 2{,}260{,}992 \;\Rightarrow\; ACC\_W_{min} = 23
           \;\;(\text{RTL: } 24) $$
-          the <code>worst</code> stream reaches 0.99998 of the bound (committed vectors: 1.4%) —
-          ACC_W = 22 fails exactly that stream, 23 survives as the minimum.</li>
-        <li><strong>Mutation controls:</strong> 9 injected defects all caught; two only by a single
-          generated stream — those streams stay mandatory; three argued-equivalent mutants survive.</li>
+          the <code>worst</code> stream hits 0.99998 of the bound — ACC_W 22 fails, 23 is the minimum.</li>
+        <li><strong>Mutation:</strong> 9 defects caught, two by a single stream (kept mandatory);
+          3 equivalent mutants survive.</li>
       </ul>
       <p class="result-note">
-        One recorded test defect: the first stress generator produced +32768 (wraps as int16) — the RTL
-        was right, the golden was not; fixed, recorded before the fix.
+        Recorded test defect: +32768 wrapped as int16 — RTL right, golden wrong; fixed, FAIL recorded
+        first.
       </p>
     </section>
 
