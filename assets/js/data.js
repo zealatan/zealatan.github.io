@@ -81,6 +81,8 @@ export const sections = [
         links: [
           { label: "NTN NR UL E2E — algorithm & block diagram →", href: "nr-ul-e2e/theory.html" },
           { label: "Live UL simulator →", href: "nr-ul-e2e/index.html" },
+          { label: "Open E2E Simulator →", href: "ofdm-e2e/index.html" },
+          { label: "Open Live Dashboard →", href: "ofdm-sim/index.html" },
         ],
       },
       {
@@ -93,7 +95,6 @@ export const sections = [
         imageAlt: "28 GHz mmWave MU-MIMO testbed",
         links: [
           { label: "IEEE Paper →", href: "https://ieeexplore.ieee.org/document/10978370" },
-          { label: "Project details →", href: "project-mmwave-mimo.html" },
           { label: "Demo →", href: "demos.html" },
         ],
       },
@@ -106,18 +107,6 @@ export const sections = [
         image: "assets/project-ber.jpg",
         imageAlt: "Measured BER-vs-SNR comparison from the AI synchronizer",
         links: [{ label: "Demo →", href: "demos.html" }],
-      },
-      {
-        badge: "Browser E2E Transceiver",
-        title: "OFDM E2E Live Simulator — Sample-Level Transceiver",
-        result:
-          "A true end-to-end OFDM transceiver on complex IQ samples — modulation, channel impairments, synchronization, channel estimation and equalization — running entirely in the browser.",
-        metrics: ["32-check numerical test suite", "Monte-Carlo BER/EVM in a worker", "versioned IQ test-vector export"],
-        links: [
-          { label: "Open E2E Simulator →", href: "ofdm-e2e/index.html" },
-          { label: "Open Live Dashboard →", href: "ofdm-sim/index.html" },
-          { label: "Open NTN NR UL E2E →", href: "nr-ul-e2e/theory.html" },
-        ],
       },
     ],
   },
