@@ -565,7 +565,7 @@
           <tr><td>in</td><td><code>aclk / aresetn</code></td><td>1 / 1</td><td>123 MHz · active-low reset</td></tr>
           <tr><td>in</td><td><code>s_axis_cartesian_tdata</code></td><td>2 × 32</td><td>{Q, I} — the top-32-bit slice of R</td></tr>
           <tr><td>in</td><td><code>s_axis_cartesian_tvalid</code></td><td>1</td><td>starts one conversion (<code>tready</code> returned)</td></tr>
-          <tr><td>out</td><td><code>m_axis_dout_tdata</code></td><td>16</td><td>frac_phase: ε̂ in Q1.15 turns (value / 2¹⁶ subcarrier spacings)</td></tr>
+          <tr><td>out</td><td><code>m_axis_dout_tdata</code></td><td>16</td><td>frac_phase: Q1.15 phase, 0x7FFF = +π; ε̂ = value / 2¹⁶ subcarrier spacings</td></tr>
           <tr><td>out</td><td><code>m_axis_dout_tvalid</code></td><td>1</td><td>asserted 15 clocks after the input</td></tr>
         </tbody>
       </table>

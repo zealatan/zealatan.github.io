@@ -367,6 +367,7 @@
       <p class="result-note">
         The source and full evidence set (logs, reports, captures, design notes) are in the public repository
         <a href="https://github.com/zealatan/zedboard-ad9361-ofdm-loopback">zealatan/zedboard-ad9361-ofdm-loopback</a>.
+        In that repository: the L=1/L=2 RTL, test vectors, capture data, timing and utilization logs, and the ISAC code and captures. Not in it: the parallel-L RTL and the formal-proof sources (private).
       </p>
       <div class="detail-links">
         <a href="project-cdc-fifo.html">CDC FIFO details →</a>
@@ -377,7 +378,7 @@
 
     <div class="tab-panel" role="tabpanel" id="panel-wideband" aria-labelledby="tab-wideband" hidden>
       <section class="detail-section">
-        <h2>Wideband &mdash; the sync chain at parallel L (SSR &middot; samples per clock) <span class="status-pill">L=16 closed</span></h2>
+        <h2>Wideband &mdash; the sync chain at parallel L (SSR &middot; samples per clock) <span class="status-pill">L=16 timing closed &middot; OOC, proxy device</span></h2>
         <p>
           The synchronization chain of the board tab &mdash; peak detection, preamble correlation, CFO
           autocorrelation estimation and CFO correction &mdash; processing L samples per clock, so that
@@ -497,7 +498,8 @@
           <li><strong>Timing</strong> (OOC, proxy <strong>xczu7ev-ffvc1156-2-e</strong>, clock-only
             constraints; 3 seeds each): measured at <strong>L = 1, 2, 4, 16</strong>. The default-mode chain closes
             every seed &mdash; L=1 +5.057 &middot; L=2 +4.618 &middot; <strong>L=16 +1.606 ns</strong> (hold
-            met, 0/108,917 failing, post-synth +2.861); L=4 closed in exact U1 mode (+2.897).</li>
+            met, 0/108,917 failing, post-synth +2.861); L=4 closed in exact U1 mode (+2.897).
+            L=4 batch mode (U2) and both L=8 modes were not measured: L=16 closed, so they were not needed.</li>
           <li><strong>Proxy results, not ZedBoard</strong> (Zynq-7020) &mdash; the committed L=2 front
             end's own board-target timing (xc7z020) is on the <strong>Board RTL (L=2)</strong> tab.</li>
           <li><strong>Throughput:</strong> L &times; 122.88 MHz &mdash; 245.76 MSPS at L = 2 up to the
@@ -577,6 +579,7 @@
           page images of 3GPP TS 38.211 V17.5.0 &sect;5.3&ndash;5.4, &sect;7.4.2&ndash;7.4.3 and TS 36.211 V16.2.0
           &sect;6.6, &sect;6.11&ndash;6.13.
         </p>
+        <p class="result-note"><strong>Code location:</strong> the DL golden model and its test vectors are in a private repository, available on request; they are not in the public repository linked on the other tab.</p>
 
         <h3>Two waveforms on this page</h3>
         <table class="port-table">
@@ -976,7 +979,7 @@
 
       <section class="detail-section">
         <h2><span class="step-num">4</span>Synchronization golden results</h2>
-        <p class="result-note"><strong>State: golden model complete; RTL at the planning stage (not implemented).</strong> All numbers below are Python simulation; nothing here has run on silicon or on the board.</p>
+        <p class="result-note"><strong>State: golden model complete; RTL at the planning stage (not implemented).</strong> All numbers below are Python simulation; nothing here has run on silicon or on the board. The golden model and vectors are in a private repository, available on request (not the public repository).</p>
 
         <h3>Synchronization receiver (floating point)</h3>
         <p>

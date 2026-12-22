@@ -49,7 +49,7 @@
           <span class="label">No waiver needed in the block-RAM configuration.</span>
         </div>
         <div class="result-stat">
-          <span class="value">20 SVA · 1M soak · 18 mutants</span>
+          <span class="value">23 SVA · 1M soak · 18 mutants</span>
           <span class="label">Simulation and P&amp;R verification layers, each catching what the other cannot.</span>
         </div>
       </div>
@@ -102,7 +102,7 @@
             <a href="cdc-functional.html" style="cursor:pointer">
               <rect x="40" y="228" width="260" height="106" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
               <text x="170" y="248" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">layer 1 — functional</text>
-              <text x="170" y="265" text-anchor="middle" font-size="9" fill="#5b6472">20 bound SVA properties · 10⁶-word soak</text>
+              <text x="170" y="265" text-anchor="middle" font-size="9" fill="#5b6472">23 bound SVA properties · 10⁶-word soak</text>
               <text x="170" y="279" text-anchor="middle" font-size="9" fill="#5b6472">proves: no loss · no duplication · order kept</text>
               <text x="170" y="296" text-anchor="middle" font-size="9" font-weight="600" fill="#2c3e63">blind to: real silicon timing</text>
               <rect x="137" y="306" width="66" height="15" rx="7.5" fill="#2c3e63" />
@@ -479,8 +479,9 @@
         gate scripts, so every number above is regenerable from a single command.
       </p>
       <p class="result-note">
-        The source and the full evidence set (reports, logs, mutation tables, design note) live in a private
-        repository; access available on request.
+        The source and the full evidence set (reports, logs, mutation tables, design note) are in the public repository
+        <a href="https://github.com/zealatan/zedboard-ad9361-ofdm-loopback" target="_blank" rel="noopener noreferrer">zealatan/zedboard-ad9361-ofdm-loopback</a>
+        (<code>rtl_zedboard/</code>, <code>docs/cdc_async_fifo_design.md</code>). In that repository: the L=1/L=2 RTL, test vectors, capture data, timing and utilization logs, and the ISAC code and captures. Not in it: the parallel-L RTL and the formal-proof sources (private).
       </p>
       <div class="detail-links">
         <a href="index.html#fpga">Back to Projects →</a>

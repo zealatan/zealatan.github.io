@@ -4,19 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>Bumhee Lee | Wireless PHY Engineer — Algorithm to Verified Silicon</title>
-  <meta name="description" content="Wireless PHY engineer — RF/DSP algorithm design (sync, channel estimation, radar sensing), real-time FPGA/RFSoC implementation, and bit-exact hardware verification. Portfolio of Bumhee Lee." />
+  <title>Bumhee Lee | Wireless PHY Engineer — Algorithm to FPGA RTL and Over-the-air Measurement</title>
+  <meta name="description" content="Wireless PHY engineer — RF/DSP algorithm design (sync, channel estimation, radar sensing), FPGA RTL and verification, and over-the-air measurement. Portfolio of Bumhee Lee." />
 
   <!-- Open Graph / Twitter (LinkedIn & social link previews) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Bumhee Lee — Portfolio" />
-  <meta property="og:title" content="Bumhee Lee — Wireless PHY Engineer (Algorithm to Verified Silicon)" />
-  <meta property="og:description" content="RF/DSP algorithm design (sync, channel estimation, OFDM radar sensing), real-time FPGA/RFSoC implementation, and bit-exact hardware verification." />
+  <meta property="og:title" content="Bumhee Lee — Wireless PHY Engineer (Algorithm to FPGA RTL and Over-the-air Measurement)" />
+  <meta property="og:description" content="RF/DSP algorithm design (sync, channel estimation, OFDM radar sensing), FPGA RTL and verification, and over-the-air measurement." />
   <meta property="og:url" content="https://zealatan.github.io/" />
   <meta property="og:image" content="https://zealatan.github.io/assets/photo.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Bumhee Lee — Wireless PHY Engineer (Algorithm to Verified Silicon)" />
-  <meta name="twitter:description" content="RF/DSP algorithm design, real-time FPGA/RFSoC implementation, and bit-exact hardware verification." />
+  <meta name="twitter:title" content="Bumhee Lee — Wireless PHY Engineer (Algorithm to FPGA RTL and Over-the-air Measurement)" />
+  <meta name="twitter:description" content="RF/DSP algorithm design, FPGA RTL and verification, and over-the-air measurement." />
   <meta name="twitter:image" content="https://zealatan.github.io/assets/photo.jpg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,9 +45,9 @@
       <div class="hero-main">
         <div class="hero-text" id="hero-text"><!--pr:hero-text:start-->
     <h1>Bumhee Lee</h1>
-    <p class="subtitle">Wireless PHY Engineer — Algorithm to Verified Silicon</p>
-    <p class="tagline">RF/DSP Algorithm Design · FPGA/RFSoC Implementation · Bit-Exact Hardware Verification</p>
-    <p class="intro">I take wireless PHY from DSP algorithm to verified silicon — backed by industry experience in FPGA-based SoC validation and cellular modems.</p>
+    <p class="subtitle">Wireless PHY Engineer — Algorithm to FPGA RTL and Over-the-air Measurement</p>
+    <p class="tagline">RF/DSP Algorithm Design · FPGA RTL & Verification · Over-the-air Measurement</p>
+    <p class="intro">I take wireless PHY from DSP algorithm to simulation-verified FPGA RTL and over-the-air measurement — backed by industry experience in FPGA-based SoC validation and cellular modems.</p>
     <div class="links">
       <a href="#projects">↓ View Projects</a>
       <a href="mailto:zealatan@gmail.com">✉ zealatan@gmail.com</a>
@@ -64,8 +64,23 @@
     <section id="projects"><!--pr:projects:start-->
     <div class="portfolio-section" id="fpga">
       <h2 class="section-title">FPGA</h2>
-      <p class="section-intro">FPGA/RFSoC Implementation · Bit-Exact Hardware Verification</p>
+      <p class="section-intro">FPGA RTL & Verification · Over-the-air Measurement</p>
       <div class="portfolio-grid">
+    <article class="card portfolio-card card-with-image">
+      <div class="portfolio-card-body">
+        <span class="badge">ZedBoard + AD9361 · ISAC<span class="status-pill">measured</span></span>
+        <h3>ISAC Sensing: Range-Doppler Walking-Human Detection (ZedBoard + AD9361, over-the-air)</h3>
+        <p class="card-result">The communication OFDM waveform is reused unchanged as the radar illuminator: reciprocal filtering divides out the data symbols and a 2-D FFT forms the Range-Doppler map. Measured over the air with antennas on the AD9361 (TX1A/RX1A): a live walking person stands +15.9 dB above a 4-capture static control.</p>
+        <div class="metric-row"><span class="metric">Walking human: +15.9 dB at +1.6 m/s over the 4-static control (measured)</span><span class="metric">Real AD9361 captures, antennas on TX1A/RX1A</span><span class="metric">Re-running needs the external py_ofdm_sim, which is not in the repository</span></div>
+        
+        
+        
+        <div class="card-link-row"><a class="card-link" href="https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/tree/main/isac_rd" target="_blank" rel="noopener noreferrer">Repository: isac_rd/ →</a></div>
+      </div>
+      <img class="portfolio-card-image" src="assets/isac-walking-detection.png" alt="Measured walking-human detection: Doppler margin of a live walking person over the 4-capture static control" />
+    </article>
+  
+
     <article class="card portfolio-card card-with-image">
       <div class="portfolio-card-body">
         <span class="badge">ZedBoard + AD9361 · RF → RTL<span class="status-pill">ongoing</span></span>

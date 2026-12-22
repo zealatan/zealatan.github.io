@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>L=2 Multirate OFDM Receiver Front-End | Bumhee Lee</title>
+  <title>L=2 OFDM Receiver Front-End | Bumhee Lee</title>
   <meta name="description" content="A 2-samples-per-clock OFDM receiver front-end in Verilog on xc7z020: async-FIFO clock crossing, runtime ÷1/2/4/8 rate conversion, and the synchronization chain — integrated, timing-closed as one two-clock top, and bit-exact to a golden model." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,7 +28,7 @@
 
     <section class="hero detail-hero">
       <span class="badge">ZedBoard xc7z020 · CDC → Rate → Sync</span>
-      <h1>L=2 Multirate OFDM Receiver Front-End</h1>
+      <h1>L=2 OFDM Receiver Front-End</h1>
       <p class="tagline">
         A receiver front-end designed and verified end-to-end in Verilog on the ZedBoard's xc7z020:
         clock-domain crossing, runtime-selectable rate conversion (÷1/2/4/8), and 2-samples-per-clock
@@ -76,13 +76,13 @@
 
             <rect x="130" y="130" width="120" height="70" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
             <text x="190" y="158" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">halfband ÷2</text>
-            <text x="190" y="176" text-anchor="middle" font-size="9" fill="#5b6472">u_s1 · 9 DSP48</text>
+            <text x="190" y="176" text-anchor="middle" font-size="9" fill="#5b6472">u_s1 · 20 DSP48</text>
             <rect x="310" y="130" width="120" height="70" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
             <text x="370" y="158" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">halfband ÷2</text>
-            <text x="370" y="176" text-anchor="middle" font-size="9" fill="#5b6472">u_s2 · 9 DSP48</text>
+            <text x="370" y="176" text-anchor="middle" font-size="9" fill="#5b6472">u_s2 · 20 DSP48</text>
             <rect x="490" y="130" width="120" height="70" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
             <text x="550" y="158" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">halfband ÷2</text>
-            <text x="550" y="176" text-anchor="middle" font-size="9" fill="#5b6472">u_s3 · 9 DSP48</text>
+            <text x="550" y="176" text-anchor="middle" font-size="9" fill="#5b6472">u_s3 · 20 DSP48</text>
 
             <text x="190" y="215" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">en: tvalid ∧ d_q≠00</text>
             <text x="370" y="215" text-anchor="middle" font-size="8" fill="#2c3e63" font-family="ui-monospace, Menlo, Consolas, monospace">en: s1_v ∧ d_q[1]</text>
@@ -347,7 +347,7 @@
         </div>
         <div class="result-stat">
           <span class="value">Block-level evidence</span>
-          <span class="label">20 bound SVA properties (all exercised, 0 violations), a 144/144 functional suite at 65-bit/123 MHz, million-word soaks, 17-mutant injection (16/16 caught), and P&amp;R negative controls.</span>
+          <span class="label">23 bound SVA properties (all exercised, 0 violations), a 144/144 functional suite at 65-bit/123 MHz, million-word soaks, 18-mutant injection (17/17 genuine defects caught, the safe-direction mutant correctly not flagged), and P&amp;R negative controls.</span>
         </div>
         <div class="result-stat">
           <span class="value">What the gates caught</span>
@@ -390,8 +390,9 @@
     <section class="detail-section">
       <h2><span class="step-num">6</span>Source</h2>
       <p>
-        The RTL, testbenches, golden models, gate runners and committed reports live in a private
-        repository — access available on request.
+        The RTL, testbenches, golden models, gate runners and committed reports are in the public repository
+        <a href="https://github.com/zealatan/zedboard-ad9361-ofdm-loopback" target="_blank" rel="noopener noreferrer">zealatan/zedboard-ad9361-ofdm-loopback</a>
+        (<code>rtl_zedboard/</code>). In that repository: the L=1/L=2 RTL, test vectors, capture data, timing and utilization logs, and the ISAC code and captures. Not in it: the parallel-L RTL and the formal-proof sources (private).
       </p>
       <div class="detail-links">
         <a href="project-zedboard-ofdm.html">ZedBoard + AD9361 project →</a>
