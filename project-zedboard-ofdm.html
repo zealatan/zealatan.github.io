@@ -335,6 +335,7 @@
     <section class="detail-section">
       <h2><span class="step-num">3</span>Limitations — stated, not hidden</h2>
       <ul>
+        <li><strong>The waveform of this RTL is not standard LTE/NR but specific to this project.</strong> Standard waveforms: see the <a href="#multirat">Multi RAT tab</a>.</li>
         <li><strong>RTL has not run on the board</strong></li>
         <li><strong>No I/O timing</strong></li>
         <li><strong>Throughput never measured</strong></li>
@@ -566,8 +567,8 @@
         </p>
         <p class="result-note">
           <strong>Status:</strong> the waveform layer and the PSS/SSS sequences are written and gated; the synchronization
-          receiver is in progress; PBCH has not started. Everything is floating-point simulation &mdash; no fixed point,
-          no RTL and no measurement yet. The waveform layer matches a separate direct-sum implementation of the
+          receiver and a fixed-point PSS correlator are done as golden models (&sect;4); PBCH has not started. RTL for
+          LTE/NR is at the planning stage &mdash; not implemented &mdash; and nothing has been measured on hardware. The waveform layer matches a separate direct-sum implementation of the
           specification equations and the srsRAN modulator/demodulator (executed; srsRAN covers LTE and NR &mu;=0 only); 15 of 15 injected faults are caught,
           plus one argued-equivalent fault that cannot be caught. The PSS/SSS sequences and their resource-element positions
           match py3gpp and srsRAN bit for bit for all 1008 NR cell IDs, and srsRAN for all 504 LTE cell IDs &mdash; for
@@ -575,6 +576,18 @@
           page images of 3GPP TS 38.211 V17.5.0 &sect;5.3&ndash;5.4, &sect;7.4.2&ndash;7.4.3 and TS 36.211 V16.2.0
           &sect;6.6, &sect;6.11&ndash;6.13.
         </p>
+
+        <h3>Two waveforms on this page</h3>
+        <table class="port-table">
+          <thead><tr><th></th><th>Project waveform &mdash; processed by the board RTL</th><th>Standard LTE / NR &mdash; Python golden only</th></tr></thead>
+          <tbody>
+            <tr><td>Defined by</td><td>this project (<code>sync_top_l2.v</code> / <code>sync_top_l.v</code>, CFO micro-architecture note)</td><td>TS 36.211 / TS 38.211</td></tr>
+            <tr><td>OFDM geometry</td><td>256 subcarriers, CP 32, symbol 288 samples, fixed for every symbol</td><td>LTE 15 kHz normal and extended CP; NR &mu;=0&ndash;3 normal CP; CP length varies by symbol (longer first symbol)</td></tr>
+            <tr><td>Frame</td><td>period 74,304 samples (2 preamble + 256 data symbols)</td><td>10 ms radio frames</td></tr>
+            <tr><td>Synchronization reference</td><td>64-tap preamble (ternary matched filter)</td><td>PSS / SSS</td></tr>
+          </tbody>
+        </table>
+        <p class="result-note"><strong>The current RTL does not process the second waveform. Processing it would need a newly designed correlator.</strong></p>
 
         <h3>Done and not done</h3>
         <table class="port-table">
@@ -585,9 +598,10 @@
             <tr><td>Waveform layer: LTE normal and extended CP, NR &mu;=0&ndash;3 normal CP, whole frames</td><td><strong>done</strong> (gated; NR extended CP not yet)</td></tr>
             <tr><td>PSS and SSS sequences and positions, NR and LTE, all cell IDs</td><td><strong>done</strong> (gated)</td></tr>
             <tr><td>Channel model: whole-sample timing offset, carrier-frequency offset, noise</td><td><strong>done</strong></td></tr>
-            <tr><td>Synchronization receiver: frequency offset, timing, cell ID (LTE also frame timing)</td><td>in progress &mdash; pass criteria fixed before the code</td></tr>
+            <tr><td>Synchronization receiver: frequency offset, timing, cell ID (LTE also frame timing)</td><td><strong>done</strong> (golden model; gate <strong>FAIL</strong> on two pre-registered rows (LTE &minus;9 dB), kept as FAIL &mdash; &sect;4)</td></tr>
+            <tr><td>Fixed-point PSS correlator</td><td><strong>done</strong> (golden model &mdash; &sect;4)</td></tr>
             <tr><td>PBCH (NR SS/PBCH cases A&ndash;C, then D; LTE PBCH over 4 frames)</td><td>planned &mdash; no code</td></tr>
-            <tr><td>Cross-check against an independent open-source receiver; fixed-point golden; RTL</td><td>planned &mdash; later stages</td></tr>
+            <tr><td>Cross-check against an independent open-source receiver; RTL</td><td>planned &mdash; RTL not implemented</td></tr>
           </tbody>
         </table>
 
@@ -823,6 +837,14 @@
           </tbody>
         </table>
         <p class="result-note">From TS 38.213 &sect;4.1 (unlicensed-spectrum variants left out). The block-index bits that depend on the number of candidates are fixed when the SS/PBCH step is written.</p>
+
+        <h3>Verification scope and limits of the waveform layer</h3>
+        <ul>
+          <li><strong>Compared by execution:</strong> srsRAN_4G for LTE and NR &mu;=0; py3gpp for NR &mu;=0/1 (where its conventions coincide with the specification).</li>
+          <li><strong>Not compared by execution:</strong> OAI was read as source only, not built or run; no comparison against MATLAB; NR &mu;=2/3 are checked only against an independent implementation of the specification equations, not against any external implementation.</li>
+          <li><strong>Injected faults:</strong> 15 of 16 caught; the remaining one (E1) is equivalent &mdash; the receiver dividing by the unit-modulus phase term instead of multiplying by its conjugate changes the result by one rounding (~1e-16), so no input separates it at the 1e-12 tolerance.</li>
+          <li><strong>Not implemented:</strong> NR extended CP; LTE with a carrier-phase frequency f<sub>0</sub> &ne; 0; fractional-sample delay in the channel model (whole-sample delay only).</li>
+        </ul>
       </section>
 
       <section class="detail-section">
@@ -948,6 +970,46 @@
           <li><strong>Scope:</strong> the waveform layer for LTE and for NR numerologies 0&ndash;3 (built; NR extended CP still open), working on whole 10&nbsp;ms frames (four for the LTE PBCH), with normal and extended CP; the signals and channels in the table, with NR SS/PBCH cases A&ndash;C first and D after; and a channel with noise, timing offset and carrier-frequency offset.</li>
           <li><strong>Out:</strong> transmit filters, symbol windowing and sample-rate conversion (the specification does not define them, so they would make an implementation choice the reference), data and control channels, multi-numerology carriers, numerologies above 120&nbsp;kHz, multi-antenna reception.</li>
           <li><strong>Method:</strong> written from the specifications; the open-source LTE/NR stacks are used only as independent references to compare outputs against, with integer quantities (cyclic-prefix lengths, sample counts, bit sequences) compared exactly and complex samples compared within a stated tolerance.</li>
+        </ul>
+      </section>
+
+      <section class="detail-section">
+        <h2><span class="step-num">4</span>Synchronization golden results</h2>
+        <p class="result-note"><strong>State: golden model complete; RTL at the planning stage (not implemented).</strong> All numbers below are Python simulation; nothing here has run on silicon or on the board.</p>
+
+        <h3>Synchronization receiver (floating point)</h3>
+        <p>
+          LTE at 1.92 MSPS (6 RB, 128-point FFT) and NR &mu;=0 at 3.84 MSPS (20 RB, 256-point FFT): carrier-frequency
+          offset from the cyclic prefix, then PSS (timing and cell ID part 2), then SSS (cell ID, and for LTE the 10 ms
+          frame start). Noise-free, N = 1000 per case, with and without frequency offset: <strong>timing and cell ID
+          correct 1000/1000</strong> in all four LTE/NR cases. With noise (N = 1000 per cell; P<sub>D</sub> = fraction
+          correct; &ldquo;wrong&rdquo; = detected but timing or ID wrong; frequency offset random / zero):
+        </p>
+        <table class="port-table">
+          <thead><tr><th>SNR</th><th>LTE P<sub>D</sub></th><th>LTE wrong</th><th>NR P<sub>D</sub></th><th>NR wrong</th></tr></thead>
+          <tbody>
+            <tr><td>0 dB</td><td>1.000 / 1.000</td><td>0 / 0</td><td>1.000 / 1.000</td><td>0 / 0</td></tr>
+            <tr><td>&minus;3 dB</td><td>0.998 / 0.997</td><td>0 / 0</td><td>1.000 / 1.000</td><td>0 / 0</td></tr>
+            <tr><td>&minus;6 dB</td><td>0.680 / 0.669</td><td>1 / 1</td><td>0.901 / 0.894</td><td>0 / 0</td></tr>
+            <tr><td>&minus;9 dB</td><td>0.141 / 0.120</td><td><strong>6 / 10 &mdash; FAIL</strong> (limit &le; 5)</td><td>0.250 / 0.257</td><td>5 / 5 (at the limit)</td></tr>
+          </tbody>
+        </table>
+        <p class="result-note">The receiver gate is <strong>FAIL</strong> on the two LTE &minus;9 dB rows and stays FAIL. The pre-registered limit on wrong detections counted only threshold false alarms; it did not include SSS errors, which make up 15 of the 16 LTE wrong detections.</p>
+
+        <h3>Fixed-point PSS correlator</h3>
+        <p>
+          Input quantised to 8-bit I/Q, integer correlation with 4-bit PSS coefficients for the three roots, maximum
+          over roots and timing &mdash; the selected configuration <strong>in8/c4</strong>. Loss against the floating-point
+          correlator at the 1&nbsp;% miss point: <strong>LTE +0.053 dB, NR +0.068 dB</strong>. The criterion,
+          loss &le; 0.5 dB, is judged on the upper end of the 95&nbsp;% confidence interval (0.091 dB LTE, 0.109 dB NR).
+          A first declaration (v1) passed only marginally because of a flaw in the declaration itself &mdash; the three
+          roots&rsquo; coefficient sets had unequal energy &mdash; and was re-declared as v2 before this run. Injected
+          faults: 6 of 6 caught, none equivalent.
+        </p>
+        <ul>
+          <li><strong>Assumptions:</strong> ideal block AGC (signal power measured over the whole block); the frequency
+            offset is corrected <em>before</em> the correlation (the golden&rsquo;s order); NR sends one SS/PBCH block every
+            20 ms.</li>
         </ul>
       </section>
     </div>
