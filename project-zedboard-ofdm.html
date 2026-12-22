@@ -24,7 +24,7 @@
 
     <div class="tab-bar" role="tablist" aria-label="Waveform tracks">
       <button class="tab-btn is-active" role="tab" id="tab-generic" aria-controls="panel-generic" aria-selected="true" data-tab="generic">Generic OFDM</button>
-      <button class="tab-btn" role="tab" id="tab-multirat" aria-controls="panel-multirat" aria-selected="false" data-tab="multirat" tabindex="-1">Multi RAT &mdash; 4G/5G + 6G</button>
+      <button class="tab-btn" role="tab" id="tab-multirat" aria-controls="panel-multirat" aria-selected="false" data-tab="multirat" tabindex="-1">Multi RAT &mdash; LTE / NR</button>
     </div>
 
     <div class="tab-panel" role="tabpanel" id="panel-generic" aria-labelledby="tab-generic">
@@ -36,7 +36,8 @@
           chain, its receive path hardened into timing-closed, golden-verified synchronization RTL behind
           a custom clock-domain-crossing FIFO.</li>
         <li>The end goal is an <strong>FR3 receiver covering 200 / 400 MHz — 245.76 / 491.52 MSPS</strong>
-          of complex samples.</li>
+          of complex samples &mdash; FR3-class sample rates for this project&rsquo;s own waveform, not a standard NR FR3
+          carrier.</li>
         <li>The AD9361 caps the bench at 61.44 MSPS, so the design scales by
           <strong>sample-parallelism (SSR)</strong>, not clock speed.</li>
         <li>The committed L=2 front-end sustains 2 × 123 MHz = <strong>246 MSPS</strong> (simulation +
