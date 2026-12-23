@@ -577,7 +577,11 @@
           match py3gpp and srsRAN bit for bit for all 1008 NR cell IDs, and srsRAN for all 504 LTE cell IDs &mdash; for
           LTE that is a single external reference. 12 of 12 injected faults are caught. Quantities below are read from
           page images of 3GPP TS 38.211 V17.5.0 &sect;5.3&ndash;5.4, &sect;7.4.2&ndash;7.4.3 and TS 36.211 V16.2.0
-          &sect;6.6, &sect;6.11&ndash;6.13.
+          &sect;6.6, &sect;6.11&ndash;6.13; the SS/PBCH block positions in time are from TS 38.213 V17.5.0 &sect;4.1.
+          PBCH: the scrambling, QPSK, NR 864 coded bits (432 data resource elements, Table 7.4.3.1-1) and LTE 1920 bits
+          over 40 ms (normal CP) are in TS 38.211 / 36.211. The NR 56 bits (32 payload + 24 CRC) and polar code, and the
+          LTE 24 bits + 16-bit CRC and rate-1/3 tail-biting convolutional code, are TS 38.212 / 36.212 quantities,
+          <strong>not yet checked against the specification text</strong>.
         </p>
         <p class="result-note"><strong>Code location:</strong> the DL golden model and its test vectors are in a private repository, available on request; they are not in the public repository linked on the other tab.</p>
 
@@ -1205,9 +1209,11 @@
           over roots and timing &mdash; the selected configuration <strong>in8/c4</strong>. Loss against the floating-point
           correlator at the 1&nbsp;% miss point: <strong>LTE +0.053 dB, NR +0.068 dB</strong>. The criterion,
           loss &le; 0.5 dB, is judged on the upper end of the 95&nbsp;% confidence interval (0.091 dB LTE, 0.109 dB NR).
-          A first declaration (v1) passed only marginally because of a flaw in the declaration itself &mdash; the three
-          roots&rsquo; coefficient sets had unequal energy &mdash; and was re-declared as v2 before this run. Injected
-          faults: 6 of 6 caught, none equivalent.
+          The first declaration (v1) passed the loss criterion only marginally (in8/c4: LTE +0.47 dB, NR +0.36 dB,
+          CI upper ends 0.84 / 0.97 dB) and its fault gate was <strong>FAIL</strong>: 4 of 5 injected faults caught.
+          v1 also had a flaw in the declaration itself &mdash; the three roots&rsquo; coefficient sets had unequal energy.
+          v2 was re-declared before this run with a stricter rule: the CI upper end, not the point estimate, must be
+          &le; 0.5 dB (v1&rsquo;s in8/c4 fails it). v2 injected faults: 6 of 6 caught, none equivalent.
         </p>
         <ul>
           <li><strong>Assumptions:</strong> ideal block AGC (signal power measured over the whole block); the frequency
