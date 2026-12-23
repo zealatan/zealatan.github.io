@@ -569,8 +569,9 @@
         </p>
         <p class="result-note">
           <strong>Status:</strong> the waveform layer and the PSS/SSS sequences are written and gated; the synchronization
-          receiver and a fixed-point PSS correlator are done as golden models (&sect;4); PBCH has not started. RTL for
-          LTE/NR is at the planning stage &mdash; not implemented &mdash; and nothing has been measured on hardware. The waveform layer matches a separate direct-sum implementation of the
+          receiver and a fixed-point PSS correlator are done as golden models (&sect;4); PBCH has not started. The PSS
+          correlator with its peak statistics is also done as RTL &mdash; bit-exact to the golden on Verilator and xsim,
+          out-of-context timing met on xc7z020 (&sect;5); it has not run on the board, and nothing has been measured on hardware. The waveform layer matches a separate direct-sum implementation of the
           specification equations and the srsRAN modulator/demodulator (executed; srsRAN covers LTE and NR &mu;=0 only); 15 of 15 injected faults are caught,
           plus one argued-equivalent fault that cannot be caught. The PSS/SSS sequences and their resource-element positions
           match py3gpp and srsRAN bit for bit for all 1008 NR cell IDs, and srsRAN for all 504 LTE cell IDs &mdash; for
@@ -582,7 +583,7 @@
 
         <h3>Two waveforms on this page</h3>
         <table class="port-table">
-          <thead><tr><th></th><th>Project waveform &mdash; processed by the board RTL</th><th>Standard LTE / NR &mdash; Python golden only</th></tr></thead>
+          <thead><tr><th></th><th>Project waveform &mdash; processed by the board RTL</th><th>Standard LTE / NR &mdash; Python golden; PSS correlator RTL (&sect;5)</th></tr></thead>
           <tbody>
             <tr><td>Defined by</td><td>this project (<code>sync_top_l2.v</code> / <code>sync_top_l.v</code>, CFO micro-architecture note)</td><td>TS 36.211 / TS 38.211</td></tr>
             <tr><td>OFDM geometry</td><td>256 subcarriers, CP 32, symbol 288 samples, fixed for every symbol</td><td>LTE 15 kHz normal and extended CP; NR &mu;=0&ndash;3 normal CP; CP length varies by symbol (longer first symbol)</td></tr>
@@ -590,7 +591,7 @@
             <tr><td>Synchronization reference</td><td>64-tap preamble (ternary matched filter)</td><td>PSS / SSS</td></tr>
           </tbody>
         </table>
-        <p class="result-note"><strong>The current RTL does not process the second waveform. Processing it would need a newly designed correlator.</strong></p>
+        <p class="result-note"><strong>The board RTL does not process the second waveform; a separate PSS correlator RTL now does (&sect;5), but CFO, SSS and a shared LTE/NR engine are not implemented in RTL.</strong></p>
 
         <h3>Done and not done</h3>
         <table class="port-table">
@@ -604,7 +605,9 @@
             <tr><td>Synchronization receiver: frequency offset, timing, cell ID (LTE also frame timing)</td><td><strong>done</strong> (golden model; gate <strong>FAIL</strong> on two pre-registered rows (LTE &minus;9 dB), kept as FAIL &mdash; &sect;4)</td></tr>
             <tr><td>Fixed-point PSS correlator</td><td><strong>done</strong> (golden model &mdash; &sect;4)</td></tr>
             <tr><td>PBCH (NR SS/PBCH cases A&ndash;C, then D; LTE PBCH over 4 frames)</td><td>planned &mdash; no code</td></tr>
-            <tr><td>Cross-check against an independent open-source receiver; RTL</td><td>planned &mdash; RTL not implemented</td></tr>
+            <tr><td>PSS correlator and peak statistics RTL, one RAT per build</td><td><strong>done</strong> (Verilator and xsim bit-exact to the golden, OOC timing met; not run on the board &mdash; &sect;5)</td></tr>
+            <tr><td>RTL for CFO, SSS and a shared LTE/NR engine</td><td>planned &mdash; not implemented</td></tr>
+            <tr><td>Cross-check against an independent open-source receiver</td><td>planned</td></tr>
           </tbody>
         </table>
 
@@ -978,7 +981,7 @@
 
       <section class="detail-section">
         <h2><span class="step-num">4</span>Synchronization golden results</h2>
-        <p class="result-note"><strong>State: golden model complete; RTL at the planning stage (not implemented).</strong> All numbers below are Python simulation; nothing here has run on silicon or on the board. The golden model and vectors are in a private repository, available on request (not the public repository).</p>
+        <p class="result-note"><strong>State: golden model complete; the PSS correlator RTL is in &sect;5, other RTL is not implemented.</strong> All numbers below are Python simulation; nothing here has run on silicon or on the board. The golden model and vectors are in a private repository, available on request (not the public repository).</p>
 
         <h3>Synchronization receiver (floating point)</h3>
         <p>
@@ -1013,6 +1016,64 @@
           <li><strong>Assumptions:</strong> ideal block AGC (signal power measured over the whole block); the frequency
             offset is corrected <em>before</em> the correlation (the golden&rsquo;s order); NR sends one SS/PBCH block every
             20 ms.</li>
+        </ul>
+      </section>
+
+      <section class="detail-section">
+        <h2><span class="step-num">5</span>PSS correlator RTL</h2>
+        <p class="result-note"><strong>State: golden model complete; correlator and peak statistics RTL complete
+          (Verilator and xsim bit-exact to the golden, xc7z020 out-of-context timing met); not run on the board.</strong>
+          The RTL is in a private repository, available on request; it is not in the public repository linked on the
+          other tab.</p>
+        <p>
+          <strong>Scope.</strong> The RTL implements the fixed-point correlator of &sect;4 (in8/c4): 8-bit I/Q samples in,
+          4-bit coefficients for the three PSS roots. It outputs the correlation value (Re, Im) and power for every root
+          and timing, and once per window the peak position and root, the peak power, &Sigma;P and the largest accumulator
+          magnitude. The detection threshold is not in the RTL: the peak power and &Sigma;P are output exactly, so the
+          threshold test runs in software without loss. One build serves one RAT &mdash; LTE with 128 taps, NR with 256.
+        </p>
+        <p>
+          <strong>Verification.</strong> The pass criteria were fixed before the RTL was written. Checks R-1 to R-6
+          (coefficient ROM and impulse response, per-window outputs and the full power stream on 100 streams per RAT,
+          gapped input, back-to-back windows and reset, six corner vectors) and R-8 (clock cycles per window) pass on
+          Verilator for both RATs, bit-exact to the golden. On Vivado xsim, 10 of 10 streams per RAT give the same
+          results as Verilator and the golden. Injected faults: 13 of 13 caught per RAT. Three further faults are
+          equivalent &mdash; a proof shows they cannot change any output &mdash; and are listed separately, not counted
+          as caught.
+        </p>
+        <p>
+          <strong>Timing and resources.</strong> xc7z020, out of context, 122.88 MHz, post-route; TNS 0 and hold met in
+          every run. Vivado 2024.2 has no placement seed, so the three &ldquo;seeds&rdquo; are clock periods of 8.138,
+          8.139 and 8.140 ns, with the slack referred back to 8.138 ns. Only the clock is constrained and there are no
+          input/output delays: the numbers are register-to-register slack of the block alone, not of an integrated
+          design. The NR worst case, +0.097 ns, is a thin margin.
+        </p>
+        <table class="port-table">
+          <thead><tr><th></th><th>LTE (128 taps)</th><th>NR (256 taps)</th></tr></thead>
+          <tbody>
+            <tr><td>WNS, worst of 3 seeds</td><td>+0.556 ns</td><td>+0.097 ns</td></tr>
+            <tr><td>WHS, worst of 3 seeds</td><td>+0.049 ns</td><td>+0.096 ns</td></tr>
+            <tr><td>LUT / FF (seed 0)</td><td>4,150 / 3,795</td><td>9,607 / 7,421</td></tr>
+            <tr><td>DSP48 / BRAM (seed 0)</td><td>6 / 0</td><td>6 / 0</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Vivado built all correlator multiplications in LUTs; the six DSP48 slices are the six squares (Re&sup2; and
+          Im&sup2; for three roots). This differs from the plan, which estimated DSP48 slices for the multiplications
+          &mdash; about 24 for LTE and 96 for NR (about 48 with packing). Forcing them onto DSP48 was not tried, since
+          the LUT mapping meets timing and fits.
+        </p>
+        <p>
+          <strong>Record.</strong> The first design (rev 1) failed timing &mdash; LTE WNS about &minus;7.7 ns on all three
+          seeds; the NR run stopped before a result &mdash; and it needed G + 5 clock cycles per sample against a budget
+          of G (64 for LTE, 32 for NR), which no rev 1 check measured. The criteria were not changed: the design was
+          revised (rev 2), a cycle-count check (R-8) was added, and rev 2 passes. The rev 1 results are kept, marked
+          superseded.
+        </p>
+        <ul>
+          <li><strong>Limits:</strong> ideal block AGC (input scaling computed over the whole block in Python, before
+            the RTL); the frequency offset is corrected in floating point before quantisation, and the RTL has no CFO
+            path; nothing has run on the board; SSS, a shared LTE/NR engine and a register wrapper are not implemented.</li>
         </ul>
       </section>
     </div>
