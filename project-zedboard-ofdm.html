@@ -582,51 +582,201 @@
         <p class="result-note"><strong>Code location:</strong> the DL golden model and its test vectors are in a private repository, available on request; they are not in the public repository linked on the other tab.</p>
 
         <div class="diagram-card">
-          <svg viewBox="0 0 900 250" role="img" aria-labelledby="multirat-arch-title">
-            <title id="multirat-arch-title">Multi RAT architecture: Python golden model (tx and channel, CFO correction and AGC, fixed-point PSS correlator, threshold and SSS) with the PSS correlator also as RTL — bit-exact to the golden, not run on the board</title>
-            <defs>
-              <marker id="mrarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
-              </marker>
-            </defs>
+          <svg viewBox="0 0 1000 708" role="img" aria-labelledby="multirat-arch-title">
+            <title id="multirat-arch-title">Multi RAT architecture: Python golden TX, channel and RX chain; the PSS correlator RTL pipeline (ring buffer, coefficient ROM, products, adder tree, accumulators, squares, update, window output and P stream) with its parameters per RAT; and the verification flow</title>
+            <defs><marker id="mrarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
             <g font-family="IBM Plex Sans, sans-serif">
-            <rect x="14" y="34" width="872" height="94" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
-            <text x="450" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472">Python golden model (SW)</text>
-            <rect x="30" y="62" width="190" height="50" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="125" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">tx · chan</text>
-            <text x="125" y="100" text-anchor="middle" font-size="10" fill="#5b6472">LTE / NR frames · delay, CFO, noise</text>
-            <rect x="246" y="62" width="190" height="50" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="341" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">CFO fix · AGC</text>
-            <text x="341" y="100" text-anchor="middle" font-size="10" fill="#5b6472">float, then 8-bit I/Q</text>
-            <rect x="462" y="62" width="190" height="50" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="557" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">PSS correlator</text>
-            <text x="557" y="100" text-anchor="middle" font-size="10" fill="#5b6472">fixed point in8/c4 · 3 roots</text>
-            <rect x="678" y="62" width="190" height="50" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="773" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">threshold · SSS</text>
-            <text x="773" y="100" text-anchor="middle" font-size="10" fill="#5b6472">timing · cell ID</text>
-            <line x1="220" y1="87" x2="244" y2="87" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
-            <line x1="436" y1="87" x2="460" y2="87" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
-            <line x1="652" y1="87" x2="676" y2="87" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
-
-            <rect x="246" y="152" width="622" height="62" rx="8" fill="#c3d0ea" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <rect x="252" y="158" width="610" height="50" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="557" y="179" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">PSS correlator RTL — one RAT per build (LTE 128 / NR 256 taps), 122.88 MHz</text>
-            <text x="557" y="195" text-anchor="middle" font-size="10" fill="#5b6472">sample ring buffer → MAC, 3 roots (LUTs) → Re² + Im² (6 DSP48) → peak · ΣP per window</text>
-            <line x1="341" y1="112" x2="341" y2="156" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
-            <text x="347" y="138" font-size="9" fill="#5b6472">8-bit I/Q</text>
-            <line x1="557" y1="112" x2="557" y2="156" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="3 3" />
-            <text x="563" y="138" font-size="9" fill="#2c3e63">bit-exact (Verilator · xsim)</text>
-            <line x1="773" y1="156" x2="773" y2="114" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
-            <text x="779" y="138" font-size="9" fill="#5b6472">peak · ΣP</text>
-
-            <rect x="30" y="228" width="12" height="12" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="48" y="238" font-size="10" fill="#5b6472">SW — Python golden</text>
-            <rect x="246" y="228" width="12" height="12" fill="#c3d0ea" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="4 3" />
-            <text x="264" y="238" font-size="10" fill="#5b6472">custom RTL — verified, not on board</text>
+            <rect x="8" y="8" width="984" height="268" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
+            <text x="22" y="28" text-anchor="start" font-size="10" font-weight="600" fill="#5b6472">PYTHON GOLDEN MODEL (SW) — tx / chan / rx / dump</text>
+            <text x="22" y="48" text-anchor="start" font-size="9" font-weight="600" fill="#5b6472">TX · CHANNEL</text>
+            <rect x="22" y="54" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="84.0" y="76.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">resource grid</text>
+            <text x="84.0" y="89.5" text-anchor="middle" font-size="9" fill="#5b6472">PSS · SSS on a[k,l]</text>
+            <rect x="160" y="54" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="222.0" y="70.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">IFFT + CP</text>
+            <text x="222.0" y="83.0" text-anchor="middle" font-size="9" fill="#5b6472">LTE N_fft 128</text>
+            <text x="222.0" y="96.0" text-anchor="middle" font-size="9" fill="#5b6472">NR N_fft 256</text>
+            <rect x="298" y="54" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="360.0" y="76.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">NR phase term</text>
+            <text x="360.0" y="89.5" text-anchor="middle" font-size="9" fill="#5b6472">per symbol (NR only)</text>
+            <rect x="436" y="54" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="498.0" y="70.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">samples</text>
+            <text x="498.0" y="83.0" text-anchor="middle" font-size="9" fill="#5b6472">LTE 1.92 MSPS</text>
+            <text x="498.0" y="96.0" text-anchor="middle" font-size="9" fill="#5b6472">NR 3.84 MSPS</text>
+            <rect x="574" y="54" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="636.0" y="76.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">integer delay</text>
+            <text x="636.0" y="89.5" text-anchor="middle" font-size="9" fill="#5b6472">whole-sample</text>
+            <rect x="712" y="54" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="774.0" y="76.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">CFO</text>
+            <text x="774.0" y="89.5" text-anchor="middle" font-size="9" fill="#5b6472">carrier offset</text>
+            <rect x="850" y="54" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="912.0" y="76.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">AWGN</text>
+            <text x="912.0" y="89.5" text-anchor="middle" font-size="9" fill="#5b6472">SNR sweep</text>
+            <path d="M146,79.0 H158" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M284,79.0 H296" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M422,79.0 H434" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M560,79.0 H572" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M698,79.0 H710" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M836,79.0 H848" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <text x="22" y="128" text-anchor="start" font-size="9" font-weight="600" fill="#5b6472">RX (GOLDEN)</text>
+            <rect x="22" y="134" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="84.0" y="156.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">CFO estimate</text>
+            <text x="84.0" y="169.5" text-anchor="middle" font-size="9" fill="#5b6472">from the CP</text>
+            <rect x="160" y="134" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="222.0" y="156.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">CFO correct</text>
+            <text x="222.0" y="169.5" text-anchor="middle" font-size="9" fill="#5b6472">floating point</text>
+            <rect x="298" y="134" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="360.0" y="156.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">block AGC</text>
+            <text x="360.0" y="169.5" text-anchor="middle" font-size="9" fill="#5b6472">σ over the block</text>
+            <rect x="436" y="134" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="498.0" y="156.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">quantise</text>
+            <text x="498.0" y="169.5" text-anchor="middle" font-size="9" fill="#5b6472">S8 I/Q</text>
+            <rect x="574" y="134" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#2c3e63" stroke-width="2" />
+            <text x="636.0" y="150.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">PSS correlator</text>
+            <text x="636.0" y="163.0" text-anchor="middle" font-size="9" fill="#5b6472">in8/c4 · 3 roots</text>
+            <text x="636.0" y="176.0" text-anchor="middle" font-size="9" fill="#5b6472">h: S4 in [−7, 7]</text>
+            <rect x="712" y="134" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="774.0" y="156.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">detect</text>
+            <text x="774.0" y="169.5" text-anchor="middle" font-size="9" fill="#5b6472">p_peak·3W > γ·ΣP</text>
+            <rect x="850" y="134" width="124" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="912.0" y="150.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">SSS</text>
+            <text x="912.0" y="163.0" text-anchor="middle" font-size="9" fill="#5b6472">cell ID</text>
+            <text x="912.0" y="176.0" text-anchor="middle" font-size="9" fill="#5b6472">LTE: frame start</text>
+            <path d="M146,159 H158" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M284,159 H296" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M422,159 H434" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M560,159 H572" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M698,159 H710" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M836,159 H848" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M912.0,104 V116 H126 V132" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <rect x="436" y="212" width="262" height="48" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="567.0" y="227.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">dump — test vectors</text>
+            <text x="567.0" y="240.0" text-anchor="middle" font-size="9" fill="#5b6472">100 streams + 6 corners per RAT</text>
+            <text x="567.0" y="253.0" text-anchor="middle" font-size="9" fill="#5b6472">in · P stream · expected · sha256 manifest</text>
+            <path d="M498.0,184 V210" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M636.0,184 V210" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <text x="712" y="228" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">not in RTL: CFO, AGC,</text>
+            <text x="712" y="241" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">detect threshold, SSS —</text>
+            <text x="712" y="254" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">these stay in software</text>
+            <rect x="8" y="296" width="984" height="266" rx="8" fill="#c3d0ea" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="22" y="316" text-anchor="start" font-size="10" font-weight="600" fill="#1c2b4a">pss_corr_fxp — PSS CORRELATOR RTL (rev 2) · one RAT per build · 122.88 MHz · G = N / P_T cycles per sample</text>
+            <rect x="22.0" y="334" width="106" height="62" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="75.0" y="356.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">input</text>
+            <text x="75.0" y="369.0" text-anchor="middle" font-size="9" fill="#5b6472">s_i, s_q: S8</text>
+            <text x="75.0" y="382.0" text-anchor="middle" font-size="9" fill="#5b6472">s_valid / s_ready</text>
+            <rect x="143.4" y="334" width="106" height="62" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="196.4" y="356.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">ring buffer</text>
+            <text x="196.4" y="369.0" text-anchor="middle" font-size="9" fill="#5b6472">N samples I/Q</text>
+            <text x="196.4" y="382.0" text-anchor="middle" font-size="9" fill="#5b6472">rotate P_T / cycle</text>
+            <rect x="264.8" y="334" width="106" height="62" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="317.8" y="356.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">A: head group</text>
+            <text x="317.8" y="369.0" text-anchor="middle" font-size="9" fill="#5b6472">P_T samples +</text>
+            <text x="317.8" y="382.0" text-anchor="middle" font-size="9" fill="#5b6472">coef ROM[g]</text>
+            <rect x="386.20000000000005" y="334" width="106" height="62" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="439.20000000000005" y="356.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">B: products</text>
+            <text x="439.20000000000005" y="369.0" text-anchor="middle" font-size="9" fill="#5b6472">3 roots × P_T</text>
+            <text x="439.20000000000005" y="382.0" text-anchor="middle" font-size="9" fill="#5b6472">8×4 bit, LUTs</text>
+            <rect x="507.6" y="334" width="106" height="62" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="560.6" y="356.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">C1 / C2</text>
+            <text x="560.6" y="369.0" text-anchor="middle" font-size="9" fill="#5b6472">adder tree</text>
+            <text x="560.6" y="382.0" text-anchor="middle" font-size="9" fill="#5b6472">per root, Re / Im</text>
+            <rect x="629.0" y="334" width="106" height="62" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="682.0" y="356.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">D: accumulate</text>
+            <text x="682.0" y="369.0" text-anchor="middle" font-size="9" fill="#5b6472">Re, Im over g</text>
+            <text x="682.0" y="382.0" text-anchor="middle" font-size="9" fill="#5b6472">S20 / S21</text>
+            <rect x="750.4000000000001" y="334" width="106" height="62" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="803.4000000000001" y="356.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">E: square</text>
+            <text x="803.4000000000001" y="369.0" text-anchor="middle" font-size="9" fill="#5b6472">P = Re² + Im²</text>
+            <text x="803.4000000000001" y="382.0" text-anchor="middle" font-size="9" fill="#5b6472">6 DSP48</text>
+            <rect x="871.8000000000001" y="334" width="106" height="62" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="924.8000000000001" y="356.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">U: update</text>
+            <text x="924.8000000000001" y="369.0" text-anchor="middle" font-size="9" fill="#5b6472">3 cycles, roots 0–2</text>
+            <text x="924.8000000000001" y="382.0" text-anchor="middle" font-size="9" fill="#5b6472">max P, tie rule</text>
+            <path d="M128.0,365.0 H141.4" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M249.4,365.0 H262.8" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M370.8,365.0 H384.20000000000005" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M492.20000000000005,365.0 H505.6" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M613.6,365.0 H627.0" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M735.0,365.0 H748.4000000000001" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M856.4000000000001,365.0 H869.8000000000001" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <rect x="264.8" y="420" width="106" height="46" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="317.8" y="440.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">coef ROM</text>
+            <text x="317.8" y="453.5" text-anchor="middle" font-size="9" fill="#5b6472">3 × N × S4 I/Q</text>
+            <path d="M317.8,420 V398" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <rect x="22.0" y="420" width="227.4" height="46" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="135.7" y="434.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">control</text>
+            <text x="135.7" y="447.0" text-anchor="middle" font-size="9" fill="#5b6472">group g = 0 … G−1 · t = 0 … W−1</text>
+            <text x="135.7" y="460.0" text-anchor="middle" font-size="9" fill="#5b6472">window = W + N − 1 samples</text>
+            <path d="M196.4,420 V398" fill="none" stroke="#1c2b4a" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#mrarrow)" />
+            <path d="M249.4,443 H262.8" fill="none" stroke="#1c2b4a" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#mrarrow)" />
+            <rect x="507.6" y="420" width="227.4" height="46" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="621.3000000000001" y="434.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">window output (o_valid)</text>
+            <text x="621.3000000000001" y="447.0" text-anchor="middle" font-size="9" fill="#5b6472">peak_t · peak_root · p_peak</text>
+            <text x="621.3000000000001" y="460.0" text-anchor="middle" font-size="9" fill="#5b6472">sum_p (ΣP) · acc_max</text>
+            <rect x="750.4000000000001" y="420" width="227.4" height="46" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="864.1000000000001" y="434.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">P stream (p_valid)</text>
+            <text x="864.1000000000001" y="447.0" text-anchor="middle" font-size="9" fill="#5b6472">root · t · P · Re · Im</text>
+            <text x="864.1000000000001" y="460.0" text-anchor="middle" font-size="9" fill="#5b6472">every (root, t)</text>
+            <path d="M944.8000000000001,396 V418" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <path d="M885.8000000000001,396 V406 H621.6 V418" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <text x="22" y="486" text-anchor="start" font-size="9" font-weight="600" fill="#1c2b4a">RAT</text>
+            <text x="68" y="486" text-anchor="start" font-size="9" font-weight="600" fill="#1c2b4a">N</text>
+            <text x="110" y="486" text-anchor="start" font-size="9" font-weight="600" fill="#1c2b4a">W</text>
+            <text x="162" y="486" text-anchor="start" font-size="9" font-weight="600" fill="#1c2b4a">P_T</text>
+            <text x="200" y="486" text-anchor="start" font-size="9" font-weight="600" fill="#1c2b4a">G</text>
+            <text x="236" y="486" text-anchor="start" font-size="9" font-weight="600" fill="#1c2b4a">W_acc</text>
+            <text x="284" y="486" text-anchor="start" font-size="9" font-weight="600" fill="#1c2b4a">ΣP</text>
+            <text x="22" y="501" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">LTE</text>
+            <text x="68" y="501" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">128</text>
+            <text x="110" y="501" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">9600</text>
+            <text x="162" y="501" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">2</text>
+            <text x="200" y="501" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">64</text>
+            <text x="236" y="501" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">20</text>
+            <text x="284" y="501" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">55 b</text>
+            <text x="22" y="516" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">NR</text>
+            <text x="68" y="516" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">256</text>
+            <text x="110" y="516" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">76800</text>
+            <text x="162" y="516" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">8</text>
+            <text x="200" y="516" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">32</text>
+            <text x="236" y="516" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">21</text>
+            <text x="284" y="516" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">60 b</text>
+            <text x="22" y="536" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">G = cycles per sample: 64 × 1.92 MSPS = 32 × 3.84 MSPS = 122.88 MHz</text>
+            <text x="22" y="549" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">measured: N − 1 + W·G + 13 cycles per window (R-8)</text>
+            <text x="520" y="486" text-anchor="start" font-size="9" font-weight="600" fill="#1c2b4a">T-1 · xc7z020 OOC, post-route, 3 seeds</text>
+            <text x="520" y="501" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">LTE  WNS ≥ +0.556 ns · LUT 4,150 · FF 3,795 · DSP 6</text>
+            <text x="520" y="516" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">NR   WNS ≥ +0.097 ns · LUT 9,607 · FF 7,421 · DSP 6</text>
+            <text x="520" y="531" text-anchor="start" font-size="9" font-weight="400" fill="#5b6472">register-to-register, clock only</text>
+            <path d="M636.0,184 C636.0,200 980,200 980,230 V286" fill="none" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#mrarrow)" />
+            <text x="976" y="292" text-anchor="end" font-size="9" font-weight="600" fill="#2c3e63">bit-exact</text>
+            <rect x="8" y="578" width="984" height="92" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
+            <text x="22" y="598" text-anchor="start" font-size="10" font-weight="600" fill="#5b6472">VERIFICATION — criteria fixed before the RTL</text>
+            <rect x="22.0" y="608" width="230" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="137.0" y="630.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">Verilator 5.044</text>
+            <text x="137.0" y="643.5" text-anchor="middle" font-size="9" fill="#5b6472">R-1 … R-6, R-8: all pass, LTE and NR</text>
+            <rect x="266.7" y="608" width="230" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="381.7" y="630.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">Vivado xsim</text>
+            <text x="381.7" y="643.5" text-anchor="middle" font-size="9" fill="#5b6472">R-7: 10 / 10 streams = Verilator = golden</text>
+            <rect x="511.4" y="608" width="230" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="626.4" y="624.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">injected faults</text>
+            <text x="626.4" y="637.0" text-anchor="middle" font-size="9" fill="#5b6472">13 / 13 caught per RAT</text>
+            <text x="626.4" y="650.0" text-anchor="middle" font-size="9" fill="#5b6472">+ 3 proven equivalent, not counted</text>
+            <rect x="756.0999999999999" y="608" width="230" height="50" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="871.0999999999999" y="624.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">Vivado 2024.2, OOC</text>
+            <text x="871.0999999999999" y="637.0" text-anchor="middle" font-size="9" fill="#5b6472">T-1: WNS ≥ 0, TNS 0, hold met</text>
+            <text x="871.0999999999999" y="650.0" text-anchor="middle" font-size="9" fill="#5b6472">not run on the board</text>
+            <path d="M436,236 H14 V633 H20.0" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#mrarrow)" />
+            <text x="430" y="231" text-anchor="end" font-size="9" font-weight="400" fill="#5b6472">vectors to the testbenches</text>
+            <rect x="22" y="688" width="12" height="12" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="40" y="698" text-anchor="start" font-size="10" font-weight="400" fill="#5b6472">SW — Python golden</text>
+            <rect x="192" y="688" width="12" height="12" fill="#f3f1ec" stroke="#2c3e63" stroke-width="2" />
+            <text x="210" y="698" text-anchor="start" font-size="10" font-weight="400" fill="#5b6472">golden block the RTL reproduces</text>
+            <rect x="422" y="688" width="12" height="12" fill="#c3d0ea" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="4 3" />
+            <text x="440" y="698" text-anchor="start" font-size="10" font-weight="400" fill="#5b6472">custom RTL — verified, not on board</text>
             </g>
           </svg>
         </div>
-        <p class="diagram-caption">The golden model runs end to end in Python; only the PSS correlator is also RTL (§5). CFO, AGC, threshold and SSS stay in software.</p>
+
+        <p class="diagram-caption">Only the PSS correlator is RTL; everything else is the Python golden.</p>
 
         <h3>Two waveforms on this page</h3>
         <table class="port-table">
@@ -1068,33 +1218,9 @@
 
       <section class="detail-section">
         <h2><span class="step-num">5</span>PSS correlator RTL</h2>
-        <p class="result-note"><strong>State: golden model complete; correlator and peak statistics RTL complete
-          (Verilator and xsim bit-exact to the golden, xc7z020 out-of-context timing met); not run on the board.</strong>
-          The RTL is in a private repository, available on request; it is not in the public repository linked on the
-          other tab.</p>
-        <p>
-          <strong>Scope.</strong> The RTL implements the fixed-point correlator of &sect;4 (in8/c4): 8-bit I/Q samples in,
-          4-bit coefficients for the three PSS roots. It outputs the correlation value (Re, Im) and power for every root
-          and timing, and once per window the peak position and root, the peak power, &Sigma;P and the largest accumulator
-          magnitude. The detection threshold is not in the RTL: the peak power and &Sigma;P are output exactly, so the
-          threshold test runs in software without loss. One build serves one RAT &mdash; LTE with 128 taps, NR with 256.
-        </p>
-        <p>
-          <strong>Verification.</strong> The pass criteria were fixed before the RTL was written. Checks R-1 to R-6
-          (coefficient ROM and impulse response, per-window outputs and the full power stream on 100 streams per RAT,
-          gapped input, back-to-back windows and reset, six corner vectors) and R-8 (clock cycles per window) pass on
-          Verilator for both RATs, bit-exact to the golden. On Vivado xsim, 10 of 10 streams per RAT give the same
-          results as Verilator and the golden. Injected faults: 13 of 13 caught per RAT. Three further faults are
-          equivalent &mdash; a proof shows they cannot change any output &mdash; and are listed separately, not counted
-          as caught.
-        </p>
-        <p>
-          <strong>Timing and resources.</strong> xc7z020, out of context, 122.88 MHz, post-route; TNS 0 and hold met in
-          every run. Vivado 2024.2 has no placement seed, so the three &ldquo;seeds&rdquo; are clock periods of 8.138,
-          8.139 and 8.140 ns, with the slack referred back to 8.138 ns. Only the clock is constrained and there are no
-          input/output delays: the numbers are register-to-register slack of the block alone, not of an integrated
-          design. The NR worst case, +0.097 ns, is a thin margin.
-        </p>
+        <p class="result-note"><strong>State: correlator and peak statistics RTL complete &mdash; Verilator and xsim
+          bit-exact to the golden, xc7z020 OOC timing met; not run on the board.</strong> Code: private repository,
+          available on request (not the public one). Structure: figure above.</p>
         <table class="port-table">
           <thead><tr><th></th><th>LTE (128 taps)</th><th>NR (256 taps)</th></tr></thead>
           <tbody>
@@ -1104,23 +1230,16 @@
             <tr><td>DSP48 / BRAM (seed 0)</td><td>6 / 0</td><td>6 / 0</td></tr>
           </tbody>
         </table>
-        <p>
-          Vivado built all correlator multiplications in LUTs; the six DSP48 slices are the six squares (Re&sup2; and
-          Im&sup2; for three roots). This differs from the plan, which estimated DSP48 slices for the multiplications
-          &mdash; about 24 for LTE and 96 for NR (about 48 with packing). Forcing them onto DSP48 was not tried, since
-          the LUT mapping meets timing and fits.
-        </p>
-        <p>
-          <strong>Record.</strong> The first design (rev 1) failed timing &mdash; LTE WNS about &minus;7.7 ns on all three
-          seeds; the NR run stopped before a result &mdash; and it needed G + 5 clock cycles per sample against a budget
-          of G (64 for LTE, 32 for NR), which no rev 1 check measured. The criteria were not changed: the design was
-          revised (rev 2), a cycle-count check (R-8) was added, and rev 2 passes. The rev 1 results are kept, marked
-          superseded.
-        </p>
         <ul>
-          <li><strong>Limits:</strong> ideal block AGC (input scaling computed over the whole block in Python, before
-            the RTL); the frequency offset is corrected in floating point before quantisation, and the RTL has no CFO
-            path; nothing has run on the board; SSS, a shared LTE/NR engine and a register wrapper are not implemented.</li>
+          <li><strong>Timing:</strong> 122.88 MHz, post-route, TNS 0. Seeds = clock periods 8.138 / 8.139 / 8.140 ns
+            (no placement seed in Vivado 2024.2). OOC, clock only, no I/O delays: register-to-register. NR +0.097 ns is
+            a thin margin.</li>
+          <li><strong>Resources:</strong> multiplications in LUTs; the 6 DSP48 are the squares. The plan had estimated
+            24 (LTE) / 96 (NR) DSP48 for the multiplications.</li>
+          <li><strong>Record:</strong> rev 1 failed timing (LTE WNS &asymp; &minus;7.7 ns) and missed the cycle budget
+            (G + 5 per sample). Criteria unchanged; design revised to rev 2. Rev 1 results kept.</li>
+          <li><strong>Limits:</strong> ideal block AGC; CFO corrected in float before quantisation, no CFO path in RTL;
+            no board run; no SSS, shared LTE/NR engine or register wrapper.</li>
         </ul>
       </section>
     </div>
