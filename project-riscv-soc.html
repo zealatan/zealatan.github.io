@@ -163,8 +163,163 @@
       </p>
     </section>
 
+    <section class="detail-section" id="lanes">
+      <h2><span class="step-num">4</span>Three Lanes: Fixed-Function, Vector, Scalar <span class="status-pill">planned</span></h2>
+      <p>
+        The two-way split above becomes three lanes once LTE and NR share one SoC: fixed-function blocks for
+        work done on every sample, a vector (SIMD) engine for work done once per period, and the scalar core
+        for decisions. The lane is set by the work rate, not by the RAT — LTE and NR differ only in length,
+        tables, and program.
+      </p>
+      <div class="diagram-card">
+        <svg viewBox="0 0 900 640" role="img" aria-labelledby="lane-diagram-title lane-diagram-desc">
+          <title id="lane-diagram-title">Planned three-lane partition for the multi-RAT sync</title>
+          <desc id="lane-diagram-desc">Samples enter a fixed-function lane holding CP autocorrelation, CFO correction, a sample buffer, the PSS correlator with an LTE and NR coefficient bank, and peak statistics. A vector engine lane holds shared primitives and per-period programs. A scalar RISC-V lane holds angle and step computation, hypothesis search, threshold decision and RAT selection. A lower panel lists the work rate that places each task in its lane.</desc>
+          <defs>
+            <marker id="lanearrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
+            </marker>
+          </defs>
+          <g font-family="IBM Plex Sans, sans-serif">
+            <!-- lane 1: fixed function -->
+            <rect x="20" y="36" width="860" height="176" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
+            <text x="34" y="56" font-size="11" font-weight="600" fill="#5b6472">LANE 1 — FIXED-FUNCTION BLOCKS · every sample · one NR-sized datapath, RAT select register</text>
+
+            <text x="60" y="26" font-size="9.5" fill="#5b6472">samples in — LTE 1.92 MSPS · NR 3.84 MSPS (8-bit I/Q)</text>
+            <path d="M48,14 V100 H68" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#lanearrow)" />
+            <path d="M48,100 V139 H232 V100 H248" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#lanearrow)" />
+
+            <rect x="70" y="72" width="150" height="56" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" stroke-dasharray="5 4" />
+            <text x="145" y="94" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">CP autocorrelation</text>
+            <text x="145" y="109" text-anchor="middle" font-size="9.5" fill="#5b6472">delay N · fold over slots</text>
+            <text x="145" y="121" text-anchor="middle" font-size="9.5" fill="#5b6472">1 complex mult / sample</text>
+
+            <rect x="250" y="72" width="150" height="56" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" stroke-dasharray="5 4" />
+            <text x="325" y="94" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">CFO correction (NCO)</text>
+            <text x="325" y="109" text-anchor="middle" font-size="9.5" fill="#5b6472">step from the scalar core</text>
+            <text x="325" y="121" text-anchor="middle" font-size="9.5" fill="#5b6472">1 complex mult / sample</text>
+
+            <rect x="440" y="72" width="110" height="56" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" stroke-dasharray="5 4" />
+            <text x="495" y="94" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">sample buffer</text>
+            <text x="495" y="109" text-anchor="middle" font-size="9.5" fill="#5b6472">last N samples</text>
+            <text x="495" y="121" text-anchor="middle" font-size="9.5" fill="#5b6472">N = 128 | 256</text>
+
+            <rect x="590" y="72" width="150" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="665" y="94" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">PSS correlator</text>
+            <text x="665" y="109" text-anchor="middle" font-size="9.5" fill="#5b6472">3 roots × N taps, exact power</text>
+            <text x="665" y="121" text-anchor="middle" font-size="9.5" fill="#5b6472">LTE 384 · NR 768 MAC / sample</text>
+
+            <rect x="770" y="72" width="92" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="816" y="94" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">peak · ΣP</text>
+            <text x="816" y="109" text-anchor="middle" font-size="9.5" fill="#5b6472">timing, root,</text>
+            <text x="816" y="121" text-anchor="middle" font-size="9.5" fill="#5b6472">statistics</text>
+
+            <rect x="590" y="150" width="150" height="44" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" stroke-dasharray="5 4" />
+            <text x="665" y="169" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">coefficient bank</text>
+            <text x="665" y="184" text-anchor="middle" font-size="9.5" fill="#5b6472">LTE | NR · selected between windows</text>
+
+            <rect x="350" y="150" width="210" height="50" rx="6" fill="#ffffff" stroke="#9aa3b2" stroke-width="1" />
+            <text x="455" y="165" text-anchor="middle" font-size="9.5" fill="#5b6472">shared by size: registers and memories</text>
+            <text x="455" y="178" text-anchor="middle" font-size="9.5" fill="#5b6472">at the NR widths; LTE runs the same</text>
+            <text x="455" y="191" text-anchor="middle" font-size="9.5" fill="#5b6472">MAC array at a quarter of the duty</text>
+
+            <line x1="400" y1="100" x2="438" y2="100" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#lanearrow)" />
+            <line x1="550" y1="100" x2="588" y2="100" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#lanearrow)" />
+            <line x1="740" y1="100" x2="768" y2="100" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#lanearrow)" />
+            <line x1="665" y1="150" x2="665" y2="130" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#lanearrow)" />
+
+            <!-- lane 2: vector engine -->
+            <rect x="20" y="252" width="540" height="190" rx="8" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="34" y="272" font-size="11" font-weight="600" fill="#5b6472">LANE 2 — VECTOR (SIMD) ENGINE · once per period or window</text>
+
+            <text x="34" y="294" font-size="9.5" fill="#5b6472">primitives — one set for both RATs</text>
+            <rect x="34" y="302" width="96" height="34" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="82" y="323" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">complex dot</text>
+            <rect x="138" y="302" width="96" height="34" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="186" y="323" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">element-wise ×</text>
+            <rect x="242" y="302" width="96" height="34" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="290" y="323" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">conj × + acc</text>
+            <rect x="346" y="302" width="96" height="34" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="394" y="323" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">|x|² · argmax</text>
+            <rect x="450" y="302" width="96" height="34" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="498" y="323" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">FFT</text>
+
+            <text x="34" y="362" font-size="9.5" fill="#5b6472">programs — LTE and NR differ in length N, tables, and schedule</text>
+            <rect x="34" y="370" width="122" height="54" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="95" y="393" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">PSS tracking</text>
+            <text x="95" y="408" text-anchor="middle" font-size="9.5" fill="#5b6472">narrow window</text>
+            <rect x="164" y="370" width="122" height="54" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="225" y="393" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">SSS detection</text>
+            <text x="225" y="408" text-anchor="middle" font-size="9.5" fill="#5b6472">cell ID, frame timing</text>
+            <rect x="294" y="370" width="122" height="54" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="355" y="393" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">CP timing check</text>
+            <text x="355" y="408" text-anchor="middle" font-size="9.5" fill="#5b6472">per CFO hypothesis</text>
+            <rect x="424" y="370" width="122" height="54" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="485" y="393" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">channel estimate</text>
+            <text x="485" y="408" text-anchor="middle" font-size="9.5" fill="#5b6472">FFT + reference signals</text>
+
+            <!-- lane 3: scalar core -->
+            <rect x="590" y="252" width="290" height="190" rx="8" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="604" y="272" font-size="11" font-weight="600" fill="#5b6472">LANE 3 — SCALAR RISC-V CORE · per event</text>
+            <rect x="606" y="286" width="258" height="30" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="735" y="305" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">angle → NCO step (integer)</text>
+            <rect x="606" y="322" width="258" height="30" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="735" y="341" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">CFO hypothesis search · selection</text>
+            <rect x="606" y="358" width="258" height="30" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="735" y="377" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">threshold decision</text>
+            <rect x="606" y="394" width="258" height="30" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
+            <text x="735" y="413" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">RAT select · radio rate · sequencing</text>
+
+            <!-- flows between lanes -->
+            <path d="M570,112 V250" fill="none" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#lanearrow)" />
+            <text x="564" y="244" text-anchor="end" font-size="9.5" fill="#5b6472">sample window</text>
+            <path d="M816,128 V250" fill="none" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#lanearrow)" />
+            <text x="810" y="234" text-anchor="end" font-size="9.5" fill="#5b6472">results (registers)</text>
+            <path d="M620,252 V226 H300 V130" fill="none" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#lanearrow)" />
+            <text x="310" y="221" font-size="9.5" fill="#5b6472">step · start · RAT select</text>
+            <line x1="590" y1="330" x2="562" y2="330" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#lanearrow)" />
+            <text x="575" y="322" text-anchor="middle" font-size="8.5" fill="#5b6472">run</text>
+            <text x="575" y="392" text-anchor="middle" font-size="8.5" fill="#5b6472">out</text>
+            <line x1="560" y1="400" x2="588" y2="400" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#lanearrow)" />
+
+            <!-- work-rate panel -->
+            <rect x="20" y="466" width="860" height="160" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
+            <text x="34" y="486" font-size="11" font-weight="600" fill="#5b6472">WHAT SETS THE LANE — work rate (arithmetic from N, 3 roots, and the sample rate; not measured)</text>
+
+            <text x="34" y="512" font-size="10" fill="#1c2b4a">PSS search, NR</text>
+            <rect x="170" y="502" width="420" height="13" rx="2" fill="#1c2b4a" />
+            <text x="598" y="513" font-size="10" fill="#1c2b4a">768 × 3.84 MSPS = 2.95 G MAC/s</text>
+            <text x="866" y="513" text-anchor="end" font-size="10" font-weight="600" fill="#1c2b4a">lane 1</text>
+
+            <text x="34" y="536" font-size="10" fill="#1c2b4a">PSS search, LTE</text>
+            <rect x="170" y="526" width="105" height="13" rx="2" fill="#1c2b4a" />
+            <text x="283" y="537" font-size="10" fill="#1c2b4a">384 × 1.92 MSPS = 0.74 G MAC/s</text>
+            <text x="866" y="537" text-anchor="end" font-size="10" font-weight="600" fill="#1c2b4a">lane 1</text>
+
+            <text x="34" y="560" font-size="10" fill="#1c2b4a">CP autocorr, NCO</text>
+            <rect x="170" y="550" width="2" height="13" fill="#1c2b4a" />
+            <text x="180" y="561" font-size="10" fill="#1c2b4a">1 complex mult × 3.84 MSPS each — small in either lane</text>
+            <text x="866" y="561" text-anchor="end" font-size="10" font-weight="600" fill="#1c2b4a">lane 1 or 2</text>
+
+            <text x="34" y="584" font-size="10" fill="#1c2b4a">per-period work</text>
+            <text x="180" y="585" font-size="10" fill="#5b6472">once per 5 ms (LTE) / 20 ms (NR) search period — rate not yet profiled</text>
+            <text x="866" y="585" text-anchor="end" font-size="10" font-weight="600" fill="#1c2b4a">lane 2</text>
+
+            <text x="34" y="608" font-size="10" fill="#1c2b4a">decisions</text>
+            <text x="180" y="609" font-size="10" fill="#5b6472">a few values per period — angle, step, selection, threshold</text>
+            <text x="866" y="609" text-anchor="end" font-size="10" font-weight="600" fill="#1c2b4a">lane 3</text>
+          </g>
+        </svg>
+      </div>
+      <p class="diagram-caption">
+        Planned three-lane partition — not implemented. Solid blocks exist as RTL built for one RAT at a time
+        (PSS correlator and peak statistics, simulation-verified); dashed blocks, the vector engine, the RAT
+        select, and every arrow between lanes are planned. The two PSS bars are to scale; the figures are arithmetic.
+      </p>
+    </section>
+
     <section class="detail-section">
-      <h2><span class="step-num">4</span>Roadmap <span class="status-pill">planned</span></h2>
+      <h2><span class="step-num">5</span>Roadmap <span class="status-pill">planned</span></h2>
       <div class="diagram-card">
         <svg viewBox="0 0 900 190" role="img" aria-labelledby="roadmap-diagram-title roadmap-diagram-desc">
           <title id="roadmap-diagram-title">Roadmap order and dependencies</title>
@@ -227,7 +382,7 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">5</span>What Exists Today</h2>
+      <h2><span class="step-num">6</span>What Exists Today</h2>
       <p>
         Two pieces of evidence exist now; everything else on this page is plan.
       </p>
@@ -318,7 +473,7 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">6</span>Limitations &amp; Open Items</h2>
+      <h2><span class="step-num">7</span>Limitations &amp; Open Items</h2>
       <p>Stated plainly, so this page cannot be read as more than it is:</p>
       <ul>
         <li><strong>Target board — undecided.</strong> Whether the planned SoC fits the board that is
@@ -327,6 +482,8 @@
         <li><strong>Bus and memory map — undecided.</strong> Drawn as "TBD" above on purpose.</li>
         <li><strong>No performance numbers.</strong> Nothing of the SoC itself is implemented, so there is
           nothing to measure; the only computed figures on this page are labeled as arithmetic.</li>
+        <li><strong>Vector engine — undecided.</strong> No core with a vector unit has been selected, and
+          the primitive list and the lane of each task are a plan; nothing has been profiled.</li>
         <li><strong>NPU — no justified workload yet.</strong> It enters the roadmap only if a concrete PHY
           workload for it is identified, and may be dropped.</li>
         <li><strong>The sync chain itself</strong> is simulation-verified, with L=16 timing closed out-of-context on a proxy device; it is
