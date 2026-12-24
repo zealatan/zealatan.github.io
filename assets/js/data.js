@@ -25,24 +25,6 @@ export const sections = [
     layout: "grid",
     cards: [
       {
-        badge: "ZedBoard + AD9361 · ISAC",
-        status: "measured",
-        title: "ISAC Sensing: Range-Doppler Walking-Human Detection (ZedBoard + AD9361, over-the-air)",
-        result:
-          "The communication OFDM waveform is reused unchanged as the radar illuminator: reciprocal filtering divides out the data symbols and a 2-D FFT forms the Range-Doppler map. Measured over the air with antennas on the AD9361 (TX1A/RX1A): a live walking person stands +15.9 dB above a 4-capture static control.",
-        metrics: [
-          "Walking human: +15.9 dB at +1.6 m/s over the 4-static control (measured)",
-          "Real AD9361 captures, antennas on TX1A/RX1A",
-          "Re-running needs the external py_ofdm_sim, which is not in the repository",
-        ],
-        image: "assets/isac-walking-detection.png",
-        imageAlt:
-          "Measured walking-human detection: Doppler margin of a live walking person over the 4-capture static control",
-        links: [
-          { label: "Repository: isac_rd/ →", href: "https://github.com/zealatan/zedboard-ad9361-ofdm-loopback/tree/main/isac_rd" },
-        ],
-      },
-      {
         badge: "ZedBoard + AD9361 · RF → RTL",
         status: "ongoing",
         title: "ZedBoard + AD9361 — OFDM Radio, Sync RTL",
