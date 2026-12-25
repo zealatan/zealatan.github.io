@@ -570,7 +570,7 @@
         <p class="result-note">
           <strong>Status:</strong> the waveform layer and the PSS/SSS sequences are written and gated; the synchronization
           receiver and a fixed-point PSS correlator are done as golden models (&sect;4); PBCH has not started. A CFO path
-          is done as a fixed-point golden; its RTL is bit-exact but <strong>failed timing</strong> in rev 1 and is in revision (&sect;6). The PSS
+          is done as a fixed-point golden; its RTL (rev 2) is bit-exact with out-of-context timing met; rev 1 <strong>failed timing</strong> (&sect;6); it is not connected to the PSS correlator. The PSS
           correlator with its peak statistics is also done as RTL &mdash; bit-exact to the golden on Verilator and xsim,
           out-of-context timing met on xc7z020 (&sect;5); it has not run on the board, and nothing has been measured on hardware. The waveform layer matches a separate direct-sum implementation of the
           specification equations and the srsRAN modulator/demodulator (executed; srsRAN covers LTE and NR &mu;=0 only); 15 of 15 injected faults are caught,
@@ -793,7 +793,7 @@
             <tr><td>Synchronization reference</td><td>64-tap preamble (ternary matched filter)</td><td>PSS / SSS</td></tr>
           </tbody>
         </table>
-        <p class="result-note"><strong>The board RTL does not process the second waveform; a separate PSS correlator RTL now does (&sect;5); the CFO path RTL is in revision (&sect;6); SSS and a shared LTE/NR engine are not implemented in RTL.</strong></p>
+        <p class="result-note"><strong>The board RTL does not process the second waveform; a separate PSS correlator RTL now does (&sect;5); the CFO path RTL is verified separately and not connected (&sect;6); SSS and a shared LTE/NR engine are not implemented in RTL.</strong></p>
 
         <h3>Done and not done</h3>
         <table class="port-table">
@@ -809,7 +809,7 @@
             <tr><td>PBCH (NR SS/PBCH cases A&ndash;C, then D; LTE PBCH over 4 frames)</td><td>planned &mdash; no code</td></tr>
             <tr><td>PSS correlator and peak statistics RTL, one RAT per build</td><td><strong>done</strong> (Verilator and xsim bit-exact to the golden, OOC timing met; not run on the board &mdash; &sect;5)</td></tr>
             <tr><td>CFO path, fixed-point golden (CP autocorrelation, integer angle, NCO, 5-hypothesis search)</td><td><strong>done</strong> (golden model; first declaration <strong>FAIL</strong>, kept &mdash; &sect;6)</td></tr>
-            <tr><td>CFO path RTL: CP accumulator and NCO, one RAT per build</td><td>in progress &mdash; rev 1 bit-exact, timing <strong>FAIL</strong>; rev 2 not yet run (&sect;6)</td></tr>
+            <tr><td>CFO path RTL: CP accumulator and NCO, one RAT per build</td><td><strong>done</strong> (rev 2: Verilator and xsim bit-exact, OOC timing met; rev 1 timing <strong>FAIL</strong>, kept; not connected, not run on the board &mdash; &sect;6)</td></tr>
             <tr><td>RTL for SSS and a shared LTE/NR engine</td><td>planned &mdash; not implemented</td></tr>
             <tr><td>Cross-check against an independent open-source receiver</td><td>planned</td></tr>
           </tbody>
@@ -1253,9 +1253,9 @@
       </section>
 
       <section class="detail-section">
-        <h2><span class="step-num">6</span>CFO path <span class="status-pill">RTL in revision</span></h2>
-        <p class="result-note"><strong>State: fixed-point golden complete; RTL rev 1 is bit-exact to the golden but
-          failed timing; rev 2 is declared and not yet run.</strong> Simulation and out-of-context implementation only;
+        <h2><span class="step-num">6</span>CFO path <span class="status-pill">RTL verified &middot; OOC timing met</span></h2>
+        <p class="result-note"><strong>State: fixed-point golden complete; RTL rev 2 is bit-exact to the golden and meets
+          out-of-context timing (rev 1 failed timing, kept in the record).</strong> Simulation and out-of-context implementation only;
           not connected to the PSS correlator, not run on the board. Code: private repository, available on request.</p>
         <div class="diagram-card">
 <svg viewBox="0 0 1000 516" role="img" aria-labelledby="cfo-arch-title">
@@ -1263,7 +1263,7 @@
 <defs><marker id="cfo-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
 <g font-family="IBM Plex Sans, sans-serif">
 <rect x="8" y="8" width="984" height="250" rx="8" fill="#c3d0ea" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-<text x="22" y="28" text-anchor="start" font-size="10" font-weight="600" fill="#1c2b4a">CFO PATH RTL &mdash; rev 1 bit-exact, timing FAIL; rev 2 in revision &middot; one RAT per build &middot; 122.88 MHz &middot; LTE 64 / NR 32 clock cycles per sample</text>
+<text x="22" y="28" text-anchor="start" font-size="10" font-weight="600" fill="#1c2b4a">CFO PATH RTL &mdash; rev 2 bit-exact, OOC timing met (rev 1: timing FAIL) &middot; one RAT per build &middot; 122.88 MHz &middot; LTE 64 / NR 32 clock cycles per sample</text>
 <rect x="22" y="60" width="110" height="56" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
 <text x="77.0" y="79.0" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">input</text>
 <text x="77.0" y="92.0" text-anchor="middle" font-size="9" fill="#5b6472">8-bit I/Q</text>
@@ -1374,32 +1374,34 @@
             the cost of searching five hypotheses.</li>
         </ul>
 
-        <h3>RTL rev 1</h3>
+        <h3>RTL rev 2</h3>
         <table class="port-table">
           <thead><tr><th></th><th>LTE</th><th>NR</th></tr></thead>
           <tbody>
             <tr><td>Bit-exact to the golden (Verilator)</td><td>all 6 checks pass</td><td>all 6 checks pass</td></tr>
-            <tr><td>Injected faults caught</td><td>18 of 18</td><td>18 of 18</td></tr>
-            <tr><td>Clock cycles per sample (budget 16)</td><td>14</td><td>14</td></tr>
-            <tr><td>WNS, worst of 3 clock periods</td><td><strong>&minus;0.287 ns &mdash; FAIL</strong></td><td><strong>&minus;0.229 ns &mdash; FAIL</strong></td></tr>
-            <tr><td>WHS, worst of 3</td><td>+0.093 ns</td><td>+0.049 ns</td></tr>
-            <tr><td>LUT / FF</td><td>2,682 / 1,232</td><td>4,433 / 1,519</td></tr>
+            <tr><td>Injected faults caught</td><td>21 of 21</td><td>21 of 21</td></tr>
+            <tr><td>Clock cycles per sample (budget 16)</td><td>15</td><td>15</td></tr>
+            <tr><td>WNS, worst of 3 clock periods</td><td>+0.907 ns</td><td>+0.504 ns</td></tr>
+            <tr><td>WHS, worst of 3</td><td>+0.090 ns</td><td>+0.052 ns</td></tr>
+            <tr><td>xsim cross-check</td><td>22 of 22</td><td>22 of 22</td></tr>
+            <tr><td>LUT / FF</td><td>2,523 / 1,279</td><td>4,322 / 1,489</td></tr>
             <tr><td>DSP48 / BRAM</td><td>6 / 1.5</td><td>6 / 1.5</td></tr>
           </tbody>
         </table>
         <ul>
-          <li><strong>Timing:</strong> xc7z020, out-of-context, 122.88 MHz, post-route. One of the three clock periods
-            met timing for each RAT; the criterion needs all three.</li>
-          <li><strong>Failing paths:</strong> the NCO&rsquo;s same-cycle write bypass, and the delay-line RAM read
-            without an output register.</li>
-          <li><strong>Rev 2 (declared, not yet run):</strong> the write decision is registered one cycle early, a late
-            write is dropped and sets a flag software can read and clear; one register on the RAM output. Criteria
+          <li><strong>Timing:</strong> xc7z020, out-of-context, 122.88 MHz, post-route, TNS 0 at all three clock
+            periods.</li>
+          <li><strong>Rev 2 change:</strong> the NCO write decision is registered one cycle early; a late write is
+            dropped and sets a flag software can read and clear; one register on the delay-line RAM output. Criteria
             unchanged.</li>
+          <li><strong>Record &mdash; rev 1 FAIL, kept:</strong> bit-exact, 18 of 18 faults caught, but timing failed:
+            WNS <strong>&minus;0.287 ns</strong> (LTE) / <strong>&minus;0.229 ns</strong> (NR), on the NCO&rsquo;s
+            same-cycle write bypass and the unregistered RAM read.</li>
           <li><strong>Record:</strong> an earlier gate run was <strong>FAIL</strong> on two corner streams whose input
             held +128, outside the 8-bit range; the vectors were regenerated with saturation and an input-range check
             added. The old vectors and the FAIL are kept.</li>
-          <li><strong>Limits:</strong> no board run; software steps exist only as an integer golden model; the xsim
-            cross-check (22 of 22 per RAT) ran after the timing FAIL and is a record only.</li>
+          <li><strong>Limits:</strong> not connected to the PSS correlator yet; no board run; software steps exist only
+            as an integer golden model.</li>
         </ul>
       </section>
     </div>
