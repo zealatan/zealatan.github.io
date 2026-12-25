@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <title>RISC-V SoC Architecture | Bumhee Lee</title>
-  <meta name="description" content="Planned RISC-V SoC around the existing parallel-L synchronization chain: sample-rate sync stays in hardware, a RISC-V core takes association, pruning, and control. Core, bus, board, and numbers are TBD." />
+  <meta name="description" content="Planned RISC-V SoC around the existing parallel-L synchronization chain: sample-rate sync stays in hardware, a RISC-V core takes association, pruning, and control. A first simulation milestone uses NEORV32 over AXI4-Lite; memory map, final board, and numbers are TBD." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,8 +28,9 @@
       <p class="tagline">
         A planned SoC built around the synchronization RTL that already exists in this portfolio: the
         sample-rate path stays in hardware, and a RISC-V core takes the software side — hypothesis
-        association, pruning, and control. The core choice, bus, target board, and all performance numbers
-        are not yet decided; nothing on this page is implemented unless explicitly marked otherwise.
+        association, pruning, and control. A first simulation milestone uses NEORV32 and AXI4-Lite (&sect;2); the memory map, the board for
+        the full SoC, and all performance numbers are not yet decided; nothing on this page is implemented
+        unless explicitly marked otherwise.
       </p>
     </section>
 
@@ -40,15 +41,15 @@
         the synchronization chain of preamble correlation, peak detection, CFO estimation, and CFO
         correction — stays in dedicated hardware, and everything that runs per detection event — associating
         candidate peaks into hypotheses, pruning them, and controlling the chain — moves to software on a
-        RISC-V core. Which RISC-V core, which bus, which board, and whether the whole thing fits are open
-        questions the first roadmap phase exists to answer.
+        RISC-V core. The first simulation milestone uses NEORV32 and AXI4-Lite (&sect;2); the memory map, the board
+        for the full SoC, and whether the whole thing fits are open questions.
       </p>
     </section>
 
     <section class="detail-section">
       <h2><span class="step-num">2</span>What runs today</h2>
       <p>
-        Two pieces of evidence exist now; everything else on this page is plan.
+        Four items exist now; everything else on this page is plan.
       </p>
       <div class="results-grid">
         <div class="result-stat">
@@ -56,8 +57,16 @@
           <span class="label">Simulation-verified; L=16 timing closed out-of-context on a proxy device (the target case). Details on the <a href="project-zedboard-ofdm.html">ZedBoard project page</a>.</span>
         </div>
         <div class="result-stat">
+          <span class="value">L=2 sync chain &mdash; ZedBoard <span class="status-pill done">timing closed</span></span>
+          <span class="label">The chain roadmap phase 2 starts from: timing closed for the ZedBoard device (Zynq-7020) at 122.88 / 123 MHz, bit-exact to its integer golden. Details on the <a href="project-zedboard-ofdm.html">ZedBoard project page</a>.</span>
+        </div>
+        <div class="result-stat">
+          <span class="value">Milestone 1 &mdash; firmware reads the PSS correlator <span class="status-pill progress">sim &middot; fault gate FAIL</span></span>
+          <span class="label">NEORV32 v1.14.0 (converted to Verilog) and an AXI4-Lite register wrapper around the LTE / NR PSS correlator, simulation only. Wrapper checks pass for both RATs (100 streams equal to the golden). Fault gate <strong>FAIL</strong>: 9 of 11 injected faults caught, one argued equivalent, one survived &mdash; a test gap (no samples sent outside a run). Core integration and the firmware run have not been executed.</span>
+        </div>
+        <div class="result-stat">
           <span class="value">Multi-RAT golden — stage 1a <span class="status-pill done">done</span></span>
-          <span class="label">OFDM modulator and demodulator for NR &mu;=0..3 (normal CP) and LTE 15 kHz (normal and extended CP); its gate suite is ALL PASS — verified against an independent spec-equation reference and against executed srsRAN and py3gpp oracles (srsRAN covers LTE and NR &mu;=0 only; OAI is source-read only, not executed). Stage 1b is not started. Source in a private repository.</span>
+          <span class="label">OFDM modulator and demodulator for NR &mu;=0..3 (normal CP) and LTE 15 kHz (normal and extended CP); its gate suite is ALL PASS — verified against an independent spec-equation reference and against executed srsRAN and py3gpp oracles (srsRAN covers LTE and NR &mu;=0 only; OAI is source-read only, not executed). Later stages (PSS / SSS, synchronization, PSS correlator RTL, CFO path) are on the <a href="project-zedboard-ofdm.html#multirat">Multi RAT tab</a>. Source in a private repository.</span>
         </div>
       </div>
 
@@ -150,8 +159,8 @@
           <g font-family="IBM Plex Sans, sans-serif">
             <!-- RISC-V core (planned) -->
             <rect x="60" y="30" width="250" height="84" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="185" y="58" text-anchor="middle" font-size="13" font-weight="600" fill="#1c2b4a">RISC-V core — TBD</text>
-            <text x="185" y="76" text-anchor="middle" font-size="10.5" fill="#5b6472">core choice undecided</text>
+            <text x="185" y="58" text-anchor="middle" font-size="13" font-weight="600" fill="#1c2b4a">RISC-V core</text>
+            <text x="185" y="76" text-anchor="middle" font-size="10.5" fill="#5b6472">NEORV32 in milestone 1 (simulation only)</text>
             <text x="185" y="91" text-anchor="middle" font-size="10.5" fill="#5b6472">association · pruning · control (SW)</text>
 
             <!-- Memory (planned) -->
@@ -162,7 +171,7 @@
 
             <!-- Bus (planned) -->
             <rect x="60" y="164" width="780" height="46" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="450" y="192" text-anchor="middle" font-size="13" font-weight="600" fill="#2c3e63">System bus — TBD</text>
+            <text x="450" y="192" text-anchor="middle" font-size="13" font-weight="600" fill="#2c3e63">System bus — AXI4-Lite in milestone 1 · memory map TBD</text>
 
             <line x1="185" y1="114" x2="185" y2="162" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#socarrow)" marker-end="url(#socarrow)" />
             <line x1="715" y1="114" x2="715" y2="162" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#socarrow)" marker-end="url(#socarrow)" />
@@ -191,8 +200,8 @@
       </div>
       <p class="diagram-caption">
         Diagram of planned architecture — not implemented. The only solid block is the existing sync-chain
-        RTL (simulation-verified); every dashed block, including the core, bus, and memory, is planned and
-        undecided.
+        RTL (simulation-verified); every dashed block is planned. The core and bus are chosen for
+        milestone 1 only, in simulation; memory is undecided.
       </p>
     </section>
 
@@ -459,7 +468,7 @@
         </div>
         <div class="result-stat">
           <span class="value">Phase 2 — Minimal link <span class="status-pill">planned</span></span>
-          <span class="label">Connect the L=2 sync chain, already timing-closed on the ZedBoard (Zynq-7020), to a soft RISC-V core in the PL (candidates: PicoRV32 or Ibex) over AXI-Lite. The L=16 SoC follows on a larger board as the next step.</span>
+          <span class="label">Connect the L=2 sync chain, already timing-closed on the ZedBoard (Zynq-7020), to a soft RISC-V core in the PL (NEORV32, the core of the simulation milestone) over AXI-Lite. The L=16 SoC follows on a larger board as the next step.</span>
         </div>
         <div class="result-stat">
           <span class="value">Phase 3 — Multi-RAT PHY <span class="status-pill">planned</span></span>
@@ -476,10 +485,10 @@
       <h2><span class="step-num">7</span>Limitations &amp; Open Items</h2>
       <p>Stated plainly, so this page cannot be read as more than it is:</p>
       <ul>
-        <li><strong>Target board — undecided.</strong> Whether the planned SoC fits the board that is
+        <li><strong>Target board for the full SoC — undecided.</strong> Phase 2 targets the ZedBoard; whether the planned SoC fits the board that is
           eventually chosen (LUT/BRAM/DSP budget) is unknown; no sizing has been done.</li>
-        <li><strong>RISC-V core — undecided.</strong> No core has been selected or evaluated.</li>
-        <li><strong>Bus and memory map — undecided.</strong> Drawn as "TBD" above on purpose.</li>
+        <li><strong>RISC-V core — NEORV32 for milestone 1 only.</strong> Simulation; no other core evaluated, no synthesis, no board run.</li>
+        <li><strong>Bus — AXI4-Lite for milestone 1; memory map undecided.</strong></li>
         <li><strong>No performance numbers.</strong> Nothing of the SoC itself is implemented, so there is
           nothing to measure; the only computed figures on this page are labeled as arithmetic.</li>
         <li><strong>Vector engine — undecided.</strong> No core with a vector unit has been selected, and
