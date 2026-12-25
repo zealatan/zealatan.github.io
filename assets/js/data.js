@@ -44,14 +44,14 @@ export const sections = [
       },
       {
         badge: "RISC-V SoC · HW/SW Split",
-        status: "planned",
+        status: "in progress",
         title: "RISC-V SoC Architecture — Software Control over a Hardware Sync Chain",
         result:
-          "A planned SoC around the existing parallel-L synchronization chain: the sample-rate path (preamble correlation, peak detection, CFO estimation and correction) stays in hardware, and a RISC-V core takes the software side — hypothesis association, pruning, and control. Core, bus, target board, and performance numbers are not yet decided.",
+          "NEORV32 firmware controls the LTE / NR PSS correlator through registers and reads the same results as the golden model, in simulation.",
         metrics: [
-          "HW/SW split decided: sample-rate sync in RTL, control in SW",
-          "Core / bus / target board / numbers: TBD",
-          "Sync chain today: simulation-verified; L=16 timing closed (OOC, proxy)",
+          "xsim: firmware outputs equal the golden, LTE 10/10 and NR 10/10 streams",
+          "Core: open-source NEORV32 v1.14.0 (not designed here), AXI4-Lite registers",
+          "Simulation only: no SoC synthesis or timing, no board run",
         ],
         links: [
           { label: "Project details →", href: "project-riscv-soc.html" },

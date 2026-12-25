@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <title>RISC-V SoC Architecture | Bumhee Lee</title>
-  <meta name="description" content="Planned RISC-V SoC around the existing parallel-L synchronization chain: sample-rate sync stays in hardware, a RISC-V core takes association, pruning, and control. A first simulation milestone uses NEORV32 over AXI4-Lite; memory map, final board, and numbers are TBD." />
+  <meta name="description" content="RISC-V SoC around the LTE / NR synchronization RTL: NEORV32 firmware controls the PSS correlator through registers and matches the golden model in simulation. Simulation only; no SoC synthesis, no board." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,480 +23,166 @@
     <a class="detail-back" href="index.html#fpga">← Back to Projects</a>
 
     <section class="hero detail-hero">
-      <span class="badge">RISC-V SoC · HW/SW Split<span class="status-pill">planned</span></span>
+      <span class="badge">RISC-V SoC · HW/SW Split<span class="status-pill progress">in progress</span></span>
       <h1>RISC-V SoC Architecture</h1>
       <p class="tagline">
-        A planned SoC built around the synchronization RTL that already exists in this portfolio: the
-        sample-rate path stays in hardware, and a RISC-V core takes the software side — hypothesis
-        association, pruning, and control. A first simulation milestone uses NEORV32 and AXI4-Lite (&sect;2); the memory map, the board for
-        the full SoC, and all performance numbers are not yet decided; nothing on this page is implemented
-        unless explicitly marked otherwise.
+        NEORV32 firmware controls the LTE / NR PSS correlator through registers and reads the same results as the
+        golden model, in simulation. Simulation only: nothing here has been synthesized as a SoC or run on a board.
       </p>
     </section>
 
     <section class="detail-section">
       <h2><span class="step-num">1</span>Overview</h2>
       <p>
-        The one decision that <em>is</em> made is the HW/SW split: everything that runs at the sample rate —
-        the synchronization chain of preamble correlation, peak detection, CFO estimation, and CFO
-        correction — stays in dedicated hardware, and everything that runs per detection event — associating
-        candidate peaks into hypotheses, pruning them, and controlling the chain — moves to software on a
-        RISC-V core. The first simulation milestone uses NEORV32 and AXI4-Lite (&sect;2); the memory map, the board
-        for the full SoC, and whether the whole thing fits are open questions.
+        The split: work at the sample rate stays in dedicated hardware; work per detection event moves to software on
+        a RISC-V core. The first milestone connects one hardware block, the PSS correlator, to the core. The CP
+        estimator and the NCO exist as verified RTL blocks but are not connected yet.
       </p>
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">2</span>What runs today</h2>
-      <p>
-        Four items exist now; everything else on this page is plan.
-      </p>
-      <div class="results-grid">
-        <div class="result-stat">
-          <span class="value">sync-l16 — parallel-L sync chain <span class="status-pill progress">sim</span></span>
-          <span class="label">Simulation-verified; L=16 timing closed out-of-context on a proxy device (the target case). Details on the <a href="project-zedboard-ofdm.html">ZedBoard project page</a>.</span>
-        </div>
-        <div class="result-stat">
-          <span class="value">L=2 sync chain &mdash; ZedBoard <span class="status-pill done">timing closed</span></span>
-          <span class="label">The chain roadmap phase 2 starts from: timing closed for the ZedBoard device (Zynq-7020) at 122.88 / 123 MHz, bit-exact to its integer golden. Details on the <a href="project-zedboard-ofdm.html">ZedBoard project page</a>.</span>
-        </div>
-        <div class="result-stat">
-          <span class="value">Milestone 1 &mdash; firmware reads the PSS correlator <span class="status-pill progress">sim &middot; fault gate FAIL</span></span>
-          <span class="label">NEORV32 v1.14.0 (converted to Verilog) and an AXI4-Lite register wrapper around the LTE / NR PSS correlator, simulation only. Wrapper checks pass for both RATs (100 streams equal to the golden). Fault gate <strong>FAIL</strong>: 9 of 11 injected faults caught, one argued equivalent, one survived &mdash; a test gap (no samples sent outside a run). Core integration and the firmware run have not been executed.</span>
-        </div>
-        <div class="result-stat">
-          <span class="value">Multi-RAT golden — stage 1a <span class="status-pill done">done</span></span>
-          <span class="label">OFDM modulator and demodulator for NR &mu;=0..3 (normal CP) and LTE 15 kHz (normal and extended CP); its gate suite is ALL PASS — verified against an independent spec-equation reference and against executed srsRAN and py3gpp oracles (srsRAN covers LTE and NR &mu;=0 only; OAI is source-read only, not executed). Later stages (PSS / SSS, synchronization, PSS correlator RTL, CFO path) are on the <a href="project-zedboard-ofdm.html#multirat">Multi RAT tab</a>. Source in a private repository.</span>
-        </div>
-      </div>
-
-      <h3 class="subsection-title" style="margin-top:28px;">The sync pipeline the SoC is built around</h3>
+      <h2><span class="step-num">2</span>Block diagram <span class="status-pill progress">simulated</span></h2>
       <div class="diagram-card">
-        <svg viewBox="0 0 900 150" role="img" aria-labelledby="pipe-diagram-title pipe-diagram-desc">
-          <title id="pipe-diagram-title">Four-stage parallel-L sync pipeline</title>
-          <desc id="pipe-diagram-desc">IQ samples, L per clock, flow through preamble correlation, peak detection, CFO estimation, and CFO correction to a corrected stream with candidate detections.</desc>
-          <defs>
-            <marker id="piparrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
-            </marker>
-          </defs>
-          <g font-family="IBM Plex Sans, sans-serif">
-            <text x="20" y="60" font-size="9.5" fill="#5b6472">IQ samples</text>
-            <text x="20" y="72" font-size="9.5" fill="#5b6472">L per clock</text>
-            <line x1="20" y1="90" x2="98" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#piparrow)" />
-            <rect x="100" y="60" width="160" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="180" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">preamble corr</text>
-            <text x="180" y="103" text-anchor="middle" font-size="10" fill="#5b6472">parallel L</text>
-            <rect x="290" y="60" width="160" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="370" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">peak detect</text>
-            <text x="370" y="103" text-anchor="middle" font-size="10" fill="#5b6472">candidates</text>
-            <rect x="480" y="60" width="160" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="560" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">CFO estimate</text>
-            <rect x="670" y="60" width="160" height="60" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="750" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">CFO correct</text>
-            <line x1="260" y1="90" x2="288" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#piparrow)" />
-            <line x1="450" y1="90" x2="478" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#piparrow)" />
-            <line x1="640" y1="90" x2="668" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#piparrow)" />
-            <line x1="830" y1="90" x2="880" y2="90" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#piparrow)" />
-            <text x="450" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472" letter-spacing="0.04em">SYNC CHAIN — 4-STAGE PIPELINE, L SAMPLES PER CLOCK</text>
-          </g>
-        </svg>
+<svg viewBox="0 0 1000 504" role="img" aria-labelledby="m1-diagram-title">
+<title id="m1-diagram-title">SoC as simulated: NEORV32 firmware, XBUS to AXI4-Lite bridge, register wrapper and PSS correlator are connected; CP estimator, NCO and the remaining software steps are not connected yet</title>
+<defs><marker id="m1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
+<g font-family="IBM Plex Sans, sans-serif">
+<rect x="8" y="8" width="984" height="170" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
+<text x="22" y="28" text-anchor="start" font-size="10" font-weight="600" fill="#5b6472">SOFTWARE &mdash; firmware on the core (C, RV32IMC, 2,312 bytes)</text>
+<rect x="22" y="42" width="210" height="58" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.3" />
+<text x="127.0" y="62.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">control</text>
+<text x="127.0" y="75.0" text-anchor="middle" font-size="9.5" fill="#5b6472">START &rarr; poll DONE &rarr; read &rarr; CLEAR</text>
+<text x="127.0" y="88.0" text-anchor="middle" font-size="9.5" fill="#5b6472">through registers</text>
+<rect x="250" y="42" width="210" height="58" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.3" />
+<text x="355.0" y="62.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">threshold decision</text>
+<text x="355.0" y="75.0" text-anchor="middle" font-size="9.5" fill="#5b6472">p_peak &middot; 3W &middot; 2&sup1;&#8310; &gt; G16 &middot; &Sigma;P</text>
+<text x="355.0" y="88.0" text-anchor="middle" font-size="9.5" fill="#5b6472">integer, no floating point</text>
+<rect x="478" y="42" width="150" height="58" rx="5" fill="#ffffff" stroke="#5b6472" stroke-width="1.3" stroke-dasharray="5 4" />
+<text x="553.0" y="68.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#5b6472">CFO angle, step</text>
+<text x="553.0" y="81.5" text-anchor="middle" font-size="9.5" fill="#5b6472">planned</text>
+<rect x="642" y="42" width="160" height="58" rx="5" fill="#ffffff" stroke="#5b6472" stroke-width="1.3" stroke-dasharray="5 4" />
+<text x="722.0" y="68.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#5b6472">hypothesis selection</text>
+<text x="722.0" y="81.5" text-anchor="middle" font-size="9.5" fill="#5b6472">planned</text>
+<rect x="816" y="42" width="162" height="58" rx="5" fill="#ffffff" stroke="#5b6472" stroke-width="1.3" stroke-dasharray="5 4" />
+<text x="897.0" y="68.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#5b6472">SSS, cell ID</text>
+<text x="897.0" y="81.5" text-anchor="middle" font-size="9.5" fill="#5b6472">planned</text>
+<rect x="22" y="114" width="956" height="50" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
+<text x="500.0" y="136.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">NEORV32 v1.14.0 &mdash; open-source RISC-V core (not designed here)</text>
+<text x="500.0" y="149.5" text-anchor="middle" font-size="9.5" fill="#5b6472">RV32IMC + Zicsr + Zicntr &middot; internal instruction and data memory &middot; UART0 for the printed results &middot; simulated as GHDL-generated Verilog</text>
+<path d="M500,164 V196" fill="none" stroke="#1c2b4a" stroke-width="1.3" marker-start="url(#m1-arrow)" marker-end="url(#m1-arrow)" />
+<rect x="250" y="198" width="500" height="40" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
+<text x="500.0" y="215.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">XBUS &rarr; AXI4-Lite bridge (SystemVerilog, this project)</text>
+<text x="500.0" y="228.5" text-anchor="middle" font-size="9.5" fill="#5b6472">single beats, error answers forwarded</text>
+<path d="M500,238 V266" fill="none" stroke="#1c2b4a" stroke-width="1.3" marker-start="url(#m1-arrow)" marker-end="url(#m1-arrow)" />
+<rect x="8" y="256" width="984" height="208" rx="8" fill="#c3d0ea" stroke="#2c3e63" stroke-width="1.4" />
+<text x="22" y="276" text-anchor="start" font-size="10" font-weight="600" fill="#1c2b4a">HARDWARE &mdash; sample-rate domain, 122.88 MHz, one RAT per build</text>
+<rect x="300" y="286" width="400" height="62" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
+<text x="500.0" y="308.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">AXI4-Lite register wrapper</text>
+<text x="500.0" y="321.0" text-anchor="middle" font-size="9.5" fill="#5b6472">CTRL: START, CLEAR &middot; STATUS: BUSY, DONE, PENDING</text>
+<text x="500.0" y="334.0" text-anchor="middle" font-size="9.5" fill="#5b6472">result bank frozen while DONE, a later result waits in a pending bank</text>
+<path d="M500,348 V378" fill="none" stroke="#1c2b4a" stroke-width="1.3" marker-start="url(#m1-arrow)" marker-end="url(#m1-arrow)" />
+<rect x="300" y="380" width="400" height="70" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
+<text x="500.0" y="406.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">PSS correlator (unchanged RTL)</text>
+<text x="500.0" y="419.0" text-anchor="middle" font-size="9.5" fill="#5b6472">3 PSS &times; 128 taps (LTE) / 256 taps (NR)</text>
+<text x="500.0" y="432.0" text-anchor="middle" font-size="9.5" fill="#5b6472">peak timing, root, peak power, &Sigma;P, max |acc|</text>
+<rect x="22" y="380" width="130" height="70" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
+<text x="87.0" y="406.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">samples</text>
+<text x="87.0" y="419.0" text-anchor="middle" font-size="9.5" fill="#5b6472">8-bit I/Q</text>
+<text x="87.0" y="432.0" text-anchor="middle" font-size="9.5" fill="#5b6472">from the testbench</text>
+<path d="M152,415 H298" fill="none" stroke="#1c2b4a" stroke-width="1.3" marker-end="url(#m1-arrow)" />
+<text x="160" y="408" text-anchor="start" font-size="9.5" font-weight="400" fill="#5b6472">gated: accepted only</text>
+<text x="160" y="432" text-anchor="start" font-size="9.5" font-weight="400" fill="#5b6472">while running</text>
+<rect x="22" y="290" width="170" height="58" rx="5" fill="#ffffff" stroke="#5b6472" stroke-width="1.3" stroke-dasharray="5 4" />
+<text x="107.0" y="310.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#5b6472">CP estimator</text>
+<text x="107.0" y="323.0" text-anchor="middle" font-size="9.5" fill="#5b6472">verified separately</text>
+<text x="107.0" y="336.0" text-anchor="middle" font-size="9.5" fill="#5b6472">not connected</text>
+<rect x="800" y="380" width="178" height="70" rx="5" fill="#ffffff" stroke="#5b6472" stroke-width="1.3" stroke-dasharray="5 4" />
+<text x="889.0" y="406.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#5b6472">NCO correction</text>
+<text x="889.0" y="419.0" text-anchor="middle" font-size="9.5" fill="#5b6472">verified separately</text>
+<text x="889.0" y="432.0" text-anchor="middle" font-size="9.5" fill="#5b6472">not connected</text>
+<path d="M87,380 V350" fill="none" stroke="#5b6472" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#m1-arrow)" />
+<path d="M798,415 H702" fill="none" stroke="#5b6472" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#m1-arrow)" />
+<rect x="800" y="290" width="178" height="58" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
+<text x="889.0" y="310.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">UART0 TX</text>
+<text x="889.0" y="323.0" text-anchor="middle" font-size="9.5" fill="#5b6472">decoded by the testbench</text>
+<text x="889.0" y="336.0" text-anchor="middle" font-size="9.5" fill="#5b6472">compared with the golden</text>
+<path d="M889,164 V288" fill="none" stroke="#1c2b4a" stroke-width="1.3" marker-end="url(#m1-arrow)" />
+<rect x="22" y="480" width="12" height="12" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
+<text x="40" y="490" text-anchor="start" font-size="10" font-weight="400" fill="#5b6472">connected and simulated (xsim)</text>
+<rect x="262" y="480" width="12" height="12" fill="#ffffff" stroke="#5b6472" stroke-width="1.3" stroke-dasharray="4 3" />
+<text x="280" y="490" text-anchor="start" font-size="10" font-weight="400" fill="#5b6472">not connected yet / planned</text>
+<rect x="492" y="480" width="12" height="12" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.3" />
+<text x="510" y="490" text-anchor="start" font-size="10" font-weight="400" fill="#5b6472">firmware function, runs in simulation</text>
+</g>
+</svg>
       </div>
-      <p class="diagram-caption">
-        The existing four-stage parallel-L sync pipeline (simulation-verified; L=16 timing closed out-of-context on a proxy device) — the
-        hardware side of the planned partition.
-      </p>
-
-      <h3 class="subsection-title" style="margin-top:28px;">What parallel L is worth — as arithmetic</h3>
-      <div class="diagram-card">
-        <svg viewBox="0 0 900 320" role="img" aria-labelledby="msps-chart-title msps-chart-desc">
-          <title id="msps-chart-title">Computed throughput versus parallelism L</title>
-          <desc id="msps-chart-desc">Bar chart of L times 122.88 megahertz for L equal to 2, 4, 8, and 16, giving 245.76, 491.52, 983.04, and 1966.08 mega-samples per second. These are computed values, not timing results.</desc>
-          <g font-family="IBM Plex Sans, sans-serif">
-            <!-- axis -->
-            <line x1="80" y1="260" x2="860" y2="260" stroke="#5b6472" stroke-width="1.2" />
-            <line x1="80" y1="260" x2="80" y2="30" stroke="#5b6472" stroke-width="1.2" />
-            <text x="40" y="150" text-anchor="middle" font-size="10.5" fill="#5b6472" transform="rotate(-90 40 150)">MSPS = L × 122.88 MHz</text>
-
-            <!-- bars: scale 200px = 1966.08 MSPS -->
-            <rect x="140" y="235" width="120" height="25" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="200" y="226" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">245.76</text>
-            <text x="200" y="280" text-anchor="middle" font-size="11" fill="#5b6472">L=2</text>
-
-            <rect x="330" y="210" width="120" height="50" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="390" y="201" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">491.52</text>
-            <text x="390" y="280" text-anchor="middle" font-size="11" fill="#5b6472">L=4</text>
-
-            <rect x="520" y="160" width="120" height="100" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="580" y="151" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">983.04</text>
-            <text x="580" y="280" text-anchor="middle" font-size="11" fill="#5b6472">L=8</text>
-
-            <rect x="710" y="60" width="120" height="200" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="770" y="51" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">1,966.08</text>
-            <text x="770" y="280" text-anchor="middle" font-size="11" fill="#5b6472">L=16</text>
-
-            <text x="470" y="308" text-anchor="middle" font-size="10.5" fill="#5b6472">computed: L × 122.88 MHz — not a timing result; L=16 timing closed (OOC, proxy)</text>
-          </g>
-        </svg>
-      </div>
-      <p class="diagram-caption">
-        Throughput computed from L × 122.88 MHz — arithmetic, not a timing result. L=16 closes timing
-        out-of-context on a proxy device — the target case.
-      </p>
+      <p class="diagram-caption">Solid: connected and simulated. Dashed: not connected yet, or planned.</p>
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">3</span>Target SoC Block Diagram <span class="status-pill">planned</span></h2>
-      <div class="diagram-card">
-        <svg viewBox="0 0 900 424" role="img" aria-labelledby="soc-diagram-title soc-diagram-desc">
-          <title id="soc-diagram-title">Planned RISC-V SoC block diagram</title>
-          <desc id="soc-diagram-desc">A dashed RISC-V core and dashed memory above a dashed system bus, with the existing simulation-verified sync-chain accelerator drawn solid below the bus and a dashed TBD expansion area beside it. A legend distinguishes existing blocks from planned ones.</desc>
-          <defs>
-            <marker id="socarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
-            </marker>
-          </defs>
-          <g font-family="IBM Plex Sans, sans-serif">
-            <!-- RISC-V core (planned) -->
-            <rect x="60" y="30" width="250" height="84" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="185" y="58" text-anchor="middle" font-size="13" font-weight="600" fill="#1c2b4a">RISC-V core</text>
-            <text x="185" y="76" text-anchor="middle" font-size="10.5" fill="#5b6472">NEORV32 in milestone 1 (simulation only)</text>
-            <text x="185" y="91" text-anchor="middle" font-size="10.5" fill="#5b6472">association · pruning · control (SW)</text>
-
-            <!-- Memory (planned) -->
-            <rect x="590" y="30" width="250" height="84" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="715" y="58" text-anchor="middle" font-size="13" font-weight="600" fill="#1c2b4a">Memory — TBD</text>
-            <text x="715" y="76" text-anchor="middle" font-size="10.5" fill="#5b6472">sizes and memory map undecided</text>
-            <text x="715" y="91" text-anchor="middle" font-size="10.5" fill="#5b6472">(BRAM / DDR split: TBD)</text>
-
-            <!-- Bus (planned) -->
-            <rect x="60" y="164" width="780" height="46" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="450" y="192" text-anchor="middle" font-size="13" font-weight="600" fill="#2c3e63">System bus — AXI4-Lite in milestone 1 · memory map TBD</text>
-
-            <line x1="185" y1="114" x2="185" y2="162" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#socarrow)" marker-end="url(#socarrow)" />
-            <line x1="715" y1="114" x2="715" y2="162" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#socarrow)" marker-end="url(#socarrow)" />
-
-            <!-- Sync chain accelerator (exists) -->
-            <rect x="60" y="256" width="360" height="84" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.4" />
-            <text x="240" y="284" text-anchor="middle" font-size="13" font-weight="600" fill="#1c2b4a">Sync-chain accelerator (sync-l16)</text>
-            <text x="240" y="302" text-anchor="middle" font-size="10.5" fill="#5b6472">preamble corr · peak detect · CFO est · CFO corr</text>
-            <text x="240" y="317" text-anchor="middle" font-size="10.5" fill="#5b6472">exists as RTL — simulation-verified; L=16 timing closed (OOC, proxy)</text>
-
-            <!-- TBD expansion (planned) -->
-            <rect x="480" y="256" width="360" height="84" rx="6" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="5 4" />
-            <text x="660" y="292" text-anchor="middle" font-size="13" font-weight="600" fill="#5b6472">TBD</text>
-            <text x="660" y="310" text-anchor="middle" font-size="10.5" fill="#5b6472">later roadmap phases — undecided</text>
-
-            <line x1="240" y1="210" x2="240" y2="254" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#socarrow)" marker-end="url(#socarrow)" />
-            <line x1="660" y1="210" x2="660" y2="254" stroke="#1c2b4a" stroke-width="1.2" marker-start="url(#socarrow)" marker-end="url(#socarrow)" />
-
-            <!-- Legend -->
-            <rect x="60" y="368" width="12" height="12" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.4" />
-            <text x="80" y="378" font-size="10.5" fill="#5b6472">exists today — simulation-verified RTL · L=16 timing closed (OOC, proxy device)</text>
-            <rect x="60" y="392" width="12" height="12" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="4 3" />
-            <text x="80" y="402" font-size="10.5" fill="#5b6472">planned — not implemented, details TBD</text>
-          </g>
-        </svg>
-      </div>
-      <p class="diagram-caption">
-        Diagram of planned architecture — not implemented. The only solid block is the existing sync-chain
-        RTL (simulation-verified); every dashed block is planned. The core and bus are chosen for
-        milestone 1 only, in simulation; memory is undecided.
-      </p>
+      <h2><span class="step-num">3</span>HW/SW partition</h2>
+      <table class="port-table">
+        <thead><tr><th>side</th><th>task</th><th>state</th></tr></thead>
+        <tbody>
+          <tr><td>HW</td><td>PSS correlation (3 PSS &times; 128 / 256 taps) and peak statistics</td><td><strong>done</strong> &mdash; connected to the core, simulated</td></tr>
+          <tr><td>HW</td><td>CP autocorrelation (CFO estimate, real and imaginary sums)</td><td><strong>done</strong> as a block &mdash; not connected</td></tr>
+          <tr><td>HW</td><td>NCO correction</td><td><strong>done</strong> as a block &mdash; not connected</td></tr>
+          <tr><td>SW</td><td>Threshold decision (integer)</td><td><strong>done</strong> &mdash; firmware, simulated</td></tr>
+          <tr><td>SW</td><td>CFO angle and NCO step</td><td>planned (integer golden model exists)</td></tr>
+          <tr><td>SW</td><td>Hypothesis selection (multiples of 15 kHz)</td><td>planned (integer golden model exists)</td></tr>
+          <tr><td>SW</td><td>SSS</td><td>planned</td></tr>
+          <tr><td>SW</td><td>Cell ID</td><td>planned</td></tr>
+        </tbody>
+      </table>
+      <p class="result-note">The hardware blocks are described on the
+        <a href="project-zedboard-ofdm.html#multirat">Multi RAT tab of the ZedBoard page</a>.</p>
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">4</span>HW/SW Partition</h2>
-      <p>
-        The split follows the data rate. The sync chain sees every sample and must be hardware; what it
-        produces — a sparse stream of candidate detections — arrives at event rate, which is where software
-        is the right tool: associating candidates into hypotheses, pruning them, and steering the chain.
-      </p>
-      <div class="diagram-card">
-        <svg viewBox="0 0 900 300" role="img" aria-labelledby="split-diagram-title split-diagram-desc">
-          <title id="split-diagram-title">Planned HW/SW partition</title>
-          <desc id="split-diagram-desc">A sample stream enters a hardware region holding the four-stage sync chain; candidate detections flow to a software region on the RISC-V core holding hypothesis association, pruning, and control; a dashed control arrow returns to the hardware region.</desc>
-          <defs>
-            <marker id="splarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
-            </marker>
-          </defs>
-          <g font-family="IBM Plex Sans, sans-serif">
-            <!-- HW region -->
-            <rect x="120" y="30" width="360" height="210" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
-            <text x="300" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472">HW — sample-rate domain (exists: sync-l16)</text>
-            <rect x="140" y="66" width="150" height="40" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="215" y="90" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">preamble corr</text>
-            <rect x="310" y="66" width="150" height="40" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="385" y="90" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">peak detect</text>
-            <rect x="140" y="156" width="150" height="40" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="215" y="180" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">CFO estimate</text>
-            <rect x="310" y="156" width="150" height="40" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="385" y="180" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">CFO correct</text>
-            <line x1="290" y1="86" x2="308" y2="86" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#splarrow)" />
-            <path d="M385,106 V131 H215 V154" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#splarrow)" />
-            <line x1="290" y1="176" x2="308" y2="176" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#splarrow)" />
-
-            <!-- SW region (planned) -->
-            <rect x="560" y="30" width="300" height="210" rx="8" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="710" y="52" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6472">SW — RISC-V core (planned)</text>
-            <rect x="585" y="66" width="250" height="40" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="710" y="90" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">hypothesis association</text>
-            <rect x="585" y="120" width="250" height="40" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="710" y="144" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">pruning</text>
-            <rect x="585" y="174" width="250" height="40" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="710" y="198" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">control</text>
-
-            <!-- flows -->
-            <line x1="20" y1="135" x2="118" y2="135" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#splarrow)" />
-            <text x="68" y="125" text-anchor="middle" font-size="9.5" fill="#5b6472">sample stream</text>
-            <line x1="480" y1="110" x2="558" y2="110" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#splarrow)" />
-            <text x="519" y="100" text-anchor="middle" font-size="9.5" fill="#5b6472">candidates</text>
-            <path d="M560,200 H520 V260 H300 V242" fill="none" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#splarrow)" />
-            <text x="430" y="276" text-anchor="middle" font-size="9.5" fill="#5b6472">control (planned)</text>
-          </g>
-        </svg>
-      </div>
-      <p class="diagram-caption">
-        Planned HW/SW partition — not implemented. The hardware region is the existing sync chain; the
-        software region and the control path are planned.
-      </p>
-    </section>
-
-    <section class="detail-section" id="lanes">
-      <h2><span class="step-num">5</span>Three Lanes: Fixed-Function, Vector, Scalar <span class="status-pill">planned</span></h2>
-      <p>
-        The two-way split above becomes three lanes once LTE and NR share one SoC: fixed-function blocks for
-        work done on every sample, a vector (SIMD) engine for work done once per period, and the scalar core
-        for decisions. The lane is set by the work rate, not by the RAT — LTE and NR differ only in length,
-        tables, and program.
-      </p>
-      <div class="diagram-card">
-        <svg viewBox="0 0 900 640" role="img" aria-labelledby="lane-diagram-title lane-diagram-desc">
-          <title id="lane-diagram-title">Planned three-lane partition for the multi-RAT sync</title>
-          <desc id="lane-diagram-desc">Samples enter a fixed-function lane holding CP autocorrelation, CFO correction, a sample buffer, the PSS correlator with an LTE and NR coefficient bank, and peak statistics. A vector engine lane holds shared primitives and per-period programs. A scalar RISC-V lane holds angle and step computation, hypothesis search, threshold decision and RAT selection. A lower panel lists the work rate that places each task in its lane.</desc>
-          <defs>
-            <marker id="lanearrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
-            </marker>
-          </defs>
-          <g font-family="IBM Plex Sans, sans-serif">
-            <!-- lane 1: fixed function -->
-            <rect x="20" y="36" width="860" height="176" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
-            <text x="34" y="56" font-size="11" font-weight="600" fill="#5b6472">LANE 1 — FIXED-FUNCTION BLOCKS · every sample · one NR-sized datapath, RAT select register</text>
-
-            <text x="60" y="26" font-size="9.5" fill="#5b6472">samples in — LTE 1.92 MSPS · NR 3.84 MSPS (8-bit I/Q)</text>
-            <path d="M48,14 V100 H68" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#lanearrow)" />
-            <path d="M48,100 V139 H232 V100 H248" fill="none" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#lanearrow)" />
-
-            <rect x="70" y="72" width="150" height="56" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" stroke-dasharray="5 4" />
-            <text x="145" y="94" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">CP autocorrelation</text>
-            <text x="145" y="109" text-anchor="middle" font-size="9.5" fill="#5b6472">delay N · fold over slots</text>
-            <text x="145" y="121" text-anchor="middle" font-size="9.5" fill="#5b6472">1 complex mult / sample</text>
-
-            <rect x="250" y="72" width="150" height="56" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" stroke-dasharray="5 4" />
-            <text x="325" y="94" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">CFO correction (NCO)</text>
-            <text x="325" y="109" text-anchor="middle" font-size="9.5" fill="#5b6472">step from the scalar core</text>
-            <text x="325" y="121" text-anchor="middle" font-size="9.5" fill="#5b6472">1 complex mult / sample</text>
-
-            <rect x="440" y="72" width="110" height="56" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" stroke-dasharray="5 4" />
-            <text x="495" y="94" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">sample buffer</text>
-            <text x="495" y="109" text-anchor="middle" font-size="9.5" fill="#5b6472">last N samples</text>
-            <text x="495" y="121" text-anchor="middle" font-size="9.5" fill="#5b6472">N = 128 | 256</text>
-
-            <rect x="590" y="72" width="150" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="665" y="94" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">PSS correlator</text>
-            <text x="665" y="109" text-anchor="middle" font-size="9.5" fill="#5b6472">3 PSS × 256 taps (NR)</text>
-            <text x="665" y="121" text-anchor="middle" font-size="9.5" fill="#5b6472">3 PSS × 128 taps (LTE)</text>
-
-            <rect x="770" y="72" width="92" height="56" rx="6" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="816" y="94" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">peak · ΣP</text>
-            <text x="816" y="109" text-anchor="middle" font-size="9.5" fill="#5b6472">timing, root,</text>
-            <text x="816" y="121" text-anchor="middle" font-size="9.5" fill="#5b6472">statistics</text>
-
-            <rect x="590" y="150" width="150" height="44" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" stroke-dasharray="5 4" />
-            <text x="665" y="169" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2b4a">coefficient bank</text>
-            <text x="665" y="184" text-anchor="middle" font-size="9.5" fill="#5b6472">LTE | NR · selected between windows</text>
-
-            <rect x="350" y="150" width="210" height="50" rx="6" fill="#ffffff" stroke="#9aa3b2" stroke-width="1" />
-            <text x="455" y="165" text-anchor="middle" font-size="9.5" fill="#5b6472">shared by size: registers and memories</text>
-            <text x="455" y="178" text-anchor="middle" font-size="9.5" fill="#5b6472">at the NR widths; LTE runs the same</text>
-            <text x="455" y="191" text-anchor="middle" font-size="9.5" fill="#5b6472">MAC array at a quarter of the duty</text>
-
-            <line x1="400" y1="100" x2="438" y2="100" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#lanearrow)" />
-            <line x1="550" y1="100" x2="588" y2="100" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#lanearrow)" />
-            <line x1="740" y1="100" x2="768" y2="100" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#lanearrow)" />
-            <line x1="665" y1="150" x2="665" y2="130" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#lanearrow)" />
-
-            <!-- lane 2: vector engine -->
-            <rect x="20" y="252" width="540" height="190" rx="8" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="34" y="272" font-size="11" font-weight="600" fill="#5b6472">LANE 2 — VECTOR (SIMD) ENGINE · once per period or window</text>
-
-            <text x="34" y="294" font-size="9.5" fill="#5b6472">primitives — one set for both RATs</text>
-            <rect x="34" y="302" width="96" height="34" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="82" y="323" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">complex dot</text>
-            <rect x="138" y="302" width="96" height="34" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="186" y="323" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">element-wise ×</text>
-            <rect x="242" y="302" width="96" height="34" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="290" y="323" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">conj × + acc</text>
-            <rect x="346" y="302" width="96" height="34" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="394" y="323" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">|x|² · argmax</text>
-            <rect x="450" y="302" width="96" height="34" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="498" y="323" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">FFT</text>
-
-            <text x="34" y="362" font-size="9.5" fill="#5b6472">programs — LTE and NR differ in length N, tables, and schedule</text>
-            <rect x="34" y="370" width="122" height="54" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="95" y="393" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">PSS tracking</text>
-            <text x="95" y="408" text-anchor="middle" font-size="9.5" fill="#5b6472">narrow window</text>
-            <rect x="164" y="370" width="122" height="54" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="225" y="393" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">SSS detection</text>
-            <text x="225" y="408" text-anchor="middle" font-size="9.5" fill="#5b6472">cell ID, frame timing</text>
-            <rect x="294" y="370" width="122" height="54" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="355" y="393" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">CP timing check</text>
-            <text x="355" y="408" text-anchor="middle" font-size="9.5" fill="#5b6472">per CFO hypothesis</text>
-            <rect x="424" y="370" width="122" height="54" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="485" y="393" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">channel estimate</text>
-            <text x="485" y="408" text-anchor="middle" font-size="9.5" fill="#5b6472">FFT + reference signals</text>
-
-            <!-- lane 3: scalar core -->
-            <rect x="590" y="252" width="290" height="190" rx="8" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="604" y="272" font-size="11" font-weight="600" fill="#5b6472">LANE 3 — SCALAR RISC-V CORE · per event</text>
-            <rect x="606" y="286" width="258" height="30" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="735" y="305" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">angle → NCO step (integer)</text>
-            <rect x="606" y="322" width="258" height="30" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="735" y="341" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">CFO hypothesis search · selection</text>
-            <rect x="606" y="358" width="258" height="30" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="735" y="377" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">threshold decision</text>
-            <rect x="606" y="394" width="258" height="30" rx="6" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.2" />
-            <text x="735" y="413" text-anchor="middle" font-size="10" font-weight="600" fill="#1c2b4a">RAT select · radio rate · sequencing</text>
-
-            <!-- flows between lanes -->
-            <path d="M570,112 V250" fill="none" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#lanearrow)" />
-            <text x="564" y="244" text-anchor="end" font-size="9.5" fill="#5b6472">sample window</text>
-            <path d="M816,128 V250" fill="none" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#lanearrow)" />
-            <text x="810" y="234" text-anchor="end" font-size="9.5" fill="#5b6472">results (registers)</text>
-            <path d="M620,252 V226 H300 V130" fill="none" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#lanearrow)" />
-            <text x="310" y="221" font-size="9.5" fill="#5b6472">step · start · RAT select</text>
-            <line x1="590" y1="330" x2="562" y2="330" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#lanearrow)" />
-            <text x="575" y="322" text-anchor="middle" font-size="8.5" fill="#5b6472">run</text>
-            <text x="575" y="392" text-anchor="middle" font-size="8.5" fill="#5b6472">out</text>
-            <line x1="560" y1="400" x2="588" y2="400" stroke="#2c3e63" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#lanearrow)" />
-
-            <!-- work-rate panel -->
-            <rect x="20" y="466" width="860" height="160" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
-            <text x="34" y="486" font-size="11" font-weight="600" fill="#5b6472">WHAT SETS THE LANE — work rate (arithmetic from N, 3 roots, and the sample rate; not measured)</text>
-
-            <text x="34" y="512" font-size="10" fill="#1c2b4a">PSS search, NR</text>
-            <rect x="170" y="502" width="420" height="13" rx="2" fill="#1c2b4a" />
-            <text x="598" y="513" font-size="10" fill="#1c2b4a">3 PSS × 256 taps (NR) × 3.84 MSPS = 2.95 G MAC/s</text>
-            <text x="866" y="513" text-anchor="end" font-size="10" font-weight="600" fill="#1c2b4a">lane 1</text>
-
-            <text x="34" y="536" font-size="10" fill="#1c2b4a">PSS search, LTE</text>
-            <rect x="170" y="526" width="105" height="13" rx="2" fill="#1c2b4a" />
-            <text x="283" y="537" font-size="10" fill="#1c2b4a">3 PSS × 128 taps (LTE) × 1.92 MSPS = 0.74 G MAC/s</text>
-            <text x="866" y="537" text-anchor="end" font-size="10" font-weight="600" fill="#1c2b4a">lane 1</text>
-
-            <text x="34" y="560" font-size="10" fill="#1c2b4a">CP autocorr, NCO</text>
-            <rect x="170" y="550" width="2" height="13" fill="#1c2b4a" />
-            <text x="180" y="561" font-size="10" fill="#1c2b4a">1 complex mult × 3.84 MSPS each — small in either lane</text>
-            <text x="866" y="561" text-anchor="end" font-size="10" font-weight="600" fill="#1c2b4a">lane 1 or 2</text>
-
-            <text x="34" y="584" font-size="10" fill="#1c2b4a">per-period work</text>
-            <text x="180" y="585" font-size="10" fill="#5b6472">once per 5 ms (LTE) / 20 ms (NR) search period — rate not yet profiled</text>
-            <text x="866" y="585" text-anchor="end" font-size="10" font-weight="600" fill="#1c2b4a">lane 2</text>
-
-            <text x="34" y="608" font-size="10" fill="#1c2b4a">decisions</text>
-            <text x="180" y="609" font-size="10" fill="#5b6472">a few values per period — angle, step, selection, threshold</text>
-            <text x="866" y="609" text-anchor="end" font-size="10" font-weight="600" fill="#1c2b4a">lane 3</text>
-          </g>
-        </svg>
-      </div>
-      <p class="diagram-caption">
-        Planned three-lane partition — not implemented. Solid blocks exist as RTL built for one RAT at a time
-        (PSS correlator and peak statistics, simulation-verified); dashed blocks, the vector engine, the RAT
-        select, and every arrow between lanes are planned. The two PSS bars are to scale; the figures are arithmetic.
-      </p>
-    </section>
-
-    <section class="detail-section">
-      <h2><span class="step-num">6</span>Roadmap <span class="status-pill">planned</span></h2>
-      <div class="diagram-card">
-        <svg viewBox="0 0 900 190" role="img" aria-labelledby="roadmap-diagram-title roadmap-diagram-desc">
-          <title id="roadmap-diagram-title">Roadmap order and dependencies</title>
-          <desc id="roadmap-diagram-desc">Four phases in sequence: architecture document, then minimal RISC-V to sync-chain link, then multi-RAT PHY golden to RTL; a dashed conditional branch leads to an NPU phase. No dates.</desc>
-          <defs>
-            <marker id="rmarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" />
-            </marker>
-          </defs>
-          <g font-family="IBM Plex Sans, sans-serif">
-            <rect x="20" y="40" width="190" height="70" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="115" y="64" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">1 · Architecture doc</text>
-            <text x="115" y="81" text-anchor="middle" font-size="10" fill="#5b6472">split · bus · memory map</text>
-            <text x="115" y="95" text-anchor="middle" font-size="10" fill="#5b6472">target board selection</text>
-
-            <rect x="250" y="40" width="190" height="70" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="345" y="64" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">2 · Minimal link</text>
-            <text x="345" y="81" text-anchor="middle" font-size="10" fill="#5b6472">RISC-V ↔ L=2 sync, AXI-Lite</text>
-            <text x="345" y="95" text-anchor="middle" font-size="10" fill="#5b6472">(ZedBoard, Zynq-7020)</text>
-
-            <rect x="480" y="40" width="190" height="70" rx="6" fill="#ffffff" stroke="#2c3e63" stroke-width="1.4" stroke-dasharray="5 4" />
-            <text x="575" y="64" text-anchor="middle" font-size="12" font-weight="600" fill="#1c2b4a">3 · Multi-RAT PHY</text>
-            <text x="575" y="81" text-anchor="middle" font-size="10" fill="#5b6472">LTE/NR: Python golden</text>
-            <text x="575" y="95" text-anchor="middle" font-size="10" fill="#5b6472">→ RTL, in that order</text>
-
-            <rect x="710" y="40" width="170" height="70" rx="6" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="5 4" />
-            <text x="795" y="64" text-anchor="middle" font-size="12" font-weight="600" fill="#5b6472">4 · NPU (conditional)</text>
-            <text x="795" y="81" text-anchor="middle" font-size="10" fill="#5b6472">only if a concrete PHY</text>
-            <text x="795" y="95" text-anchor="middle" font-size="10" fill="#5b6472">workload is identified</text>
-
-            <line x1="210" y1="75" x2="248" y2="75" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#rmarrow)" />
-            <line x1="440" y1="75" x2="478" y2="75" stroke="#1c2b4a" stroke-width="1.2" marker-end="url(#rmarrow)" />
-            <line x1="670" y1="75" x2="708" y2="75" stroke="#9aa3b2" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#rmarrow)" />
-            <text x="450" y="140" text-anchor="middle" font-size="10.5" fill="#5b6472">order and dependencies only — no dates; every phase is planned</text>
-          </g>
-        </svg>
-      </div>
-      <p class="diagram-caption">
-        Roadmap order and dependencies only — no dates; all phases are planned. The NPU phase is conditional
-        on a concrete PHY workload and may not happen.
-      </p>
-      <div class="results-grid">
-        <div class="result-stat">
-          <span class="value">Phase 1 — Architecture document <span class="status-pill">planned</span></span>
-          <span class="label">Block diagram, HW/SW split, bus and memory map, and target board selection — the document that turns this page's TBDs into decisions.</span>
-        </div>
-        <div class="result-stat">
-          <span class="value">Phase 2 — Minimal link <span class="status-pill">planned</span></span>
-          <span class="label">Connect the L=2 sync chain, already timing-closed on the ZedBoard (Zynq-7020), to a soft RISC-V core in the PL (NEORV32, the core of the simulation milestone) over AXI-Lite. The L=16 SoC follows on a larger board as the next step.</span>
-        </div>
-        <div class="result-stat">
-          <span class="value">Phase 3 — Multi-RAT PHY <span class="status-pill">planned</span></span>
-          <span class="label">Attach the multi-RAT (LTE/NR) PHY, Python golden model first, RTL second — the same golden-first order used elsewhere in this portfolio.</span>
-        </div>
-        <div class="result-stat">
-          <span class="value">Phase 4 — NPU, conditional <span class="status-pill">planned</span></span>
-          <span class="label">Only if a concrete PHY workload for it is identified; otherwise this phase does not happen.</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="detail-section">
-      <h2><span class="step-num">7</span>Limitations &amp; Open Items</h2>
-      <p>Stated plainly, so this page cannot be read as more than it is:</p>
+      <h2><span class="step-num">4</span>Results &mdash; milestone 1</h2>
+      <table class="port-table">
+        <thead><tr><th></th><th>LTE</th><th>NR</th></tr></thead>
+        <tbody>
+          <tr><td>Firmware in xsim: outputs equal to the golden</td><td>10 of 10 streams</td><td>10 of 10 streams</td></tr>
+          <tr><td>Firmware decision equal to the floating-point rule</td><td>10 of 10</td><td>10 of 10</td></tr>
+          <tr><td>Clock cycles, first result read &rarr; decision</td><td>488</td><td>443</td></tr>
+          <tr><td>Register wrapper checks (Verilator)</td><td>8 of 8 pass</td><td>8 of 8 pass</td></tr>
+          <tr><td>Wrapper: 100 streams through the registers</td><td>equal to the golden</td><td>equal to the golden</td></tr>
+        </tbody>
+      </table>
       <ul>
-        <li><strong>Target board for the full SoC — undecided.</strong> Phase 2 targets the ZedBoard; whether the planned SoC fits the board that is
-          eventually chosen (LUT/BRAM/DSP budget) is unknown; no sizing has been done.</li>
-        <li><strong>RISC-V core — NEORV32 for milestone 1 only.</strong> Simulation; no other core evaluated, no synthesis, no board run.</li>
-        <li><strong>Bus — AXI4-Lite for milestone 1; memory map undecided.</strong></li>
-        <li><strong>No performance numbers.</strong> Nothing of the SoC itself is implemented, so there is
-          nothing to measure; the only computed figures on this page are labeled as arithmetic.</li>
-        <li><strong>Vector engine — undecided.</strong> No core with a vector unit has been selected, and
-          the primitive list and the lane of each task are a plan; nothing has been profiled.</li>
-        <li><strong>NPU — no justified workload yet.</strong> It enters the roadmap only if a concrete PHY
-          workload for it is identified, and may be dropped.</li>
-        <li><strong>The sync chain itself</strong> is simulation-verified, with L=16 timing closed out-of-context on a proxy device; it is
-          evidence for the hardware side of the partition, not for the SoC.</li>
+        <li><strong>Firmware:</strong> C, RV32IMC, 2,312 bytes of code, no data. It writes START, polls DONE, reads
+          five results, decides with an integer threshold and prints over UART.</li>
+        <li><strong>Injected faults (wrapper):</strong> 10 of 10 caught, plus one argued-equivalent fault that cannot
+          be caught.</li>
+        <li><strong>Record &mdash; first run FAIL, kept:</strong> one fault survived (sample stream not gated while
+          idle), because no check offered a sample outside a run. An eighth check was declared and added, and the
+          whole gate was run again.</li>
+        <li><strong>Threshold:</strong> the ten streams per RAT are noiseless, so every decision is
+          &ldquo;detected&rdquo;. The threshold itself is checked on the host: 101,000 value pairs per RAT against the
+          floating-point rule.</li>
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">5</span>The core</h2>
+      <p>
+        The core is <a href="https://github.com/stnolting/neorv32">NEORV32</a> v1.14.0, an open-source RISC-V
+        processor under the BSD-3-Clause licence. <strong>It was not designed in this project</strong> and is used
+        unmodified. Its VHDL is converted to Verilog with GHDL for simulation. This project&rsquo;s own parts are the
+        bus bridge, the register wrapper, the PSS correlator and the firmware.
+      </p>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">6</span>Limitations</h2>
+      <ul>
+        <li><strong>Simulation only.</strong> No synthesis or timing of the whole SoC; not run on a board.</li>
+        <li><strong>CFO path not connected.</strong> The CP estimator and the NCO are separate verified blocks.</li>
+        <li><strong>No SSS,</strong> so no complete cell ID.</li>
+        <li><strong>Samples are offered with a handshake,</strong> not at the real sample rate.</li>
+        <li><strong>Code:</strong> private repository, available on request.</li>
+        <li><strong>Later:</strong> a vector extension and an NPU.</li>
       </ul>
       <div class="detail-links">
         <a href="index.html#fpga">Back to Projects →</a>
