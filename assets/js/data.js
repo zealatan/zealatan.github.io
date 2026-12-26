@@ -47,11 +47,11 @@ export const sections = [
         status: "in progress",
         title: "RISC-V SoC Architecture — Software Control over a Hardware Sync Chain",
         result:
-          "NEORV32 firmware controls the LTE / NR PSS correlator through registers and reads the same results as the golden model, in simulation.",
+          "NEORV32 firmware runs one complete LTE / NR cell search (CP estimate, CFO correction, PSS correlation, decision) through registers; every value equals the golden model in simulation.",
         metrics: [
-          "xsim: firmware outputs equal the golden, LTE 10/10 and NR 10/10 streams",
+          "xsim, real firmware at the real sample rate: LTE 10/10 and NR 2/2 searches equal the golden, 0 late NCO steps",
           "Core: open-source NEORV32 v1.14.0 (not designed here), AXI4-Lite registers",
-          "Simulation only: no SoC synthesis or timing, no board run",
+          "Timing closed out-of-context on xc7z020 with the core (+0.257 ns worst) · no board run, no SSS",
         ],
         links: [
           { label: "Project details →", href: "project-riscv-soc.html" },
