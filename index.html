@@ -84,13 +84,14 @@
     <article class="card portfolio-card">
       <div class="portfolio-card-body">
         <span class="badge">RISC-V SoC · HW/SW Split<span class="status-pill">in progress</span></span>
-        <h3>RISC-V SoC Architecture — Software Control over a Hardware Sync Chain</h3>
-        <p class="card-result">NEORV32 firmware runs one complete LTE / NR cell search (CP estimate, CFO correction, PSS correlation, decision) through registers; every value equals the golden model in simulation.</p>
-        <div class="metric-row"><span class="metric">xsim, real firmware at the real sample rate: LTE 10/10 and NR 2/2 searches equal the golden, 0 late NCO steps</span><span class="metric">Core: open-source NEORV32 v1.14.0 (not designed here), AXI4-Lite registers</span><span class="metric">Timing closed out-of-context on xc7z020 with the core: worst slack +0.257 ns (data clock), +4.588 ns (core clock) · no board run, no SSS</span></div>
+        <h3>LTE/NR Cell-Search SoC on RISC-V</h3>
+        <p class="card-result">Per-sample operations (CP autocorrelation, NCO, PSS correlation, capture) run in dedicated RTL; occasional processing (CFO, hypothesis selection, threshold, SSS, cell ID) runs in NEORV32 firmware. In simulation the result equals the integer golden up to the cell ID.</p>
+        <div class="metric-row"><span class="metric">xsim, real firmware: cell ID equal to the golden and correct — LTE 4/4, NR 2/2</span><span class="metric">Worst setup slack, out-of-context on xc7z020 with the core: +0.200 ns (data clock, 122.88 MHz), +4.827 ns (core clock, 61.44 MHz)</span><span class="metric">Limits: simulation only · not run on a board · one build per RAT · core is open-source NEORV32 (not designed here)</span><span class="metric">Roadmap: PSS ✓ → CFO ✓ → cell ID ✓ → real captures → board → MIB</span></div>
         
         
         
-        <div class="card-link-row"><a class="card-link" href="project-riscv-soc.html">Project details →</a></div>
+        <div class="card-link-row"><a class="card-link" href="project-riscv-soc.html">Project details →</a>
+<a class="card-link" href="project-zedboard-ofdm.html#multirat">Multi RAT golden and RTL →</a></div>
       </div>
       
     </article>

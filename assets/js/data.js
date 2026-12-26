@@ -45,16 +45,18 @@ export const sections = [
       {
         badge: "RISC-V SoC · HW/SW Split",
         status: "in progress",
-        title: "RISC-V SoC Architecture — Software Control over a Hardware Sync Chain",
+        title: "LTE/NR Cell-Search SoC on RISC-V",
         result:
-          "NEORV32 firmware runs one complete LTE / NR cell search (CP estimate, CFO correction, PSS correlation, decision) through registers; every value equals the golden model in simulation.",
+          "Per-sample operations (CP autocorrelation, NCO, PSS correlation, capture) run in dedicated RTL; occasional processing (CFO, hypothesis selection, threshold, SSS, cell ID) runs in NEORV32 firmware. In simulation the result equals the integer golden up to the cell ID.",
         metrics: [
-          "xsim, real firmware at the real sample rate: LTE 10/10 and NR 2/2 searches equal the golden, 0 late NCO steps",
-          "Core: open-source NEORV32 v1.14.0 (not designed here), AXI4-Lite registers",
-          "Timing closed out-of-context on xc7z020 with the core: worst slack +0.257 ns (data clock), +4.588 ns (core clock) · no board run, no SSS",
+          "xsim, real firmware: cell ID equal to the golden and correct — LTE 4/4, NR 2/2",
+          "Worst setup slack, out-of-context on xc7z020 with the core: +0.200 ns (data clock, 122.88 MHz), +4.827 ns (core clock, 61.44 MHz)",
+          "Limits: simulation only · not run on a board · one build per RAT · core is open-source NEORV32 (not designed here)",
+          "Roadmap: PSS ✓ → CFO ✓ → cell ID ✓ → real captures → board → MIB",
         ],
         links: [
           { label: "Project details →", href: "project-riscv-soc.html" },
+          { label: "Multi RAT golden and RTL →", href: "project-zedboard-ofdm.html#multirat" },
         ],
       },
     ],

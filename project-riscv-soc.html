@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>RISC-V SoC Architecture | Bumhee Lee</title>
-  <meta name="description" content="RISC-V SoC around the LTE / NR synchronization RTL: NEORV32 firmware controls the PSS correlator through registers and matches the golden model in simulation. Simulation only; no SoC synthesis, no board." />
+  <title>LTE/NR Cell-Search SoC on RISC-V | Bumhee Lee</title>
+  <meta name="description" content="LTE / NR cell-search SoC: dedicated RTL for the per-sample operations, NEORV32 firmware for CFO, hypothesis selection, threshold, SSS and cell ID. Equal to the integer golden up to the cell ID in simulation; not run on a board." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,10 +24,11 @@
 
     <section class="hero detail-hero">
       <span class="badge">RISC-V SoC · HW/SW Split<span class="status-pill progress">in progress</span></span>
-      <h1>RISC-V SoC Architecture</h1>
+      <h1>LTE/NR Cell-Search SoC on RISC-V</h1>
       <p class="tagline">
-        NEORV32 firmware runs one complete LTE / NR cell search &mdash; CP estimate, CFO correction, PSS correlation,
-        decision &mdash; through registers, and every value equals the golden model in simulation. Not run on a board.
+        Per-sample operations (CP autocorrelation, NCO, PSS correlation, capture) run in dedicated RTL; occasional
+        processing (CFO, hypothesis selection, threshold, SSS, cell ID) runs in NEORV32 firmware. In simulation the
+        result equals the integer golden up to the cell ID. Not run on a board.
       </p>
     </section>
 
@@ -35,8 +36,10 @@
       <h2><span class="step-num">1</span>Overview</h2>
       <p>
         The split: work at the sample rate stays in dedicated hardware; work per detection event moves to software on
-        a RISC-V core. Milestone 1 connected the PSS correlator to the core. Milestone 2 adds the CP estimator and the
-        NCO, so the firmware performs the whole search up to timing, PSS root and CFO.
+        a RISC-V core. Milestone 1 connected the PSS correlator to the core. Milestone 2 added the CP estimator and the
+        NCO: the whole search up to timing, PSS root and CFO. Milestone 3 adds a capture buffer and an SSS detector in
+        firmware: the cell ID. The L=2 front-end and the Wideband RTL of the ZedBoard project are not connected to
+        this SoC. Standard-waveform golden models and block RTL: <a href="project-zedboard-ofdm.html#multirat">Multi RAT tab</a>.
       </p>
     </section>
 
@@ -44,11 +47,11 @@
       <h2><span class="step-num">2</span>Block diagram <span class="status-pill progress">simulated</span></h2>
       <div class="diagram-card">
 <svg viewBox="0 0 1000 524" role="img" aria-labelledby="m2-diagram-title">
-<title id="m2-diagram-title">SoC as simulated: NEORV32 firmware controls the CP estimator, the NCO and the PSS correlator through one register block; samples go to the CP estimator and through the NCO to the PSS correlator; SSS and cell ID are planned</title>
+<title id="m2-diagram-title">SoC as simulated: NEORV32 firmware controls the CP estimator, the NCO, the PSS correlator and a capture buffer through one register block; samples go to the CP estimator and through the NCO to the PSS correlator and the capture buffer; the firmware reads the buffer and finds the SSS and the cell ID</title>
 <defs><marker id="m2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b4a" /></marker></defs>
 <g font-family="IBM Plex Sans, sans-serif">
 <rect x="8" y="8" width="984" height="176" rx="8" fill="#ffffff" stroke="#9aa3b2" stroke-width="1.2" />
-<text x="22" y="28" text-anchor="start" font-size="10" font-weight="600" fill="#5b6472">SOFTWARE &mdash; firmware on the core (C, RV32IMC, 4,380 bytes) &middot; one cell search = steps 1 to 5</text>
+<text x="22" y="28" text-anchor="start" font-size="10" font-weight="600" fill="#5b6472">SOFTWARE &mdash; firmware on the core (C, RV32IMC, 8,648 bytes) &middot; one cell search = steps 1 to 6</text>
 <rect x="22" y="40" width="178" height="66" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.3" />
 <text x="111.0" y="64.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">1 &middot; control</text>
 <text x="111.0" y="77.0" text-anchor="middle" font-size="9.5" fill="#5b6472">start, wait for the CP estimate,</text>
@@ -65,9 +68,10 @@
 <text x="681.0" y="64.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">4 &middot; selection, 5 &middot; threshold</text>
 <text x="681.0" y="77.0" text-anchor="middle" font-size="9.5" fill="#5b6472">largest ratio among the kept;</text>
 <text x="681.0" y="90.0" text-anchor="middle" font-size="9.5" fill="#5b6472">integer threshold decision</text>
-<rect x="782" y="40" width="196" height="66" rx="5" fill="#ffffff" stroke="#5b6472" stroke-width="1.3" stroke-dasharray="5 4" />
-<text x="880.0" y="70.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#5b6472">SSS, cell ID</text>
-<text x="880.0" y="83.5" text-anchor="middle" font-size="9.5" fill="#5b6472">planned</text>
+<rect x="782" y="40" width="196" height="66" rx="5" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.3" />
+<text x="880.0" y="64.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">6 &middot; SSS, cell ID</text>
+<text x="880.0" y="77.0" text-anchor="middle" font-size="9.5" fill="#5b6472">capture PSS + SSS symbols, 2 DFTs,</text>
+<text x="880.0" y="90.0" text-anchor="middle" font-size="9.5" fill="#5b6472">channel phase, 336 / 336 hypotheses</text>
 <rect x="22" y="120" width="956" height="50" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
 <text x="500.0" y="142.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">NEORV32 v1.14.0 &mdash; open-source RISC-V core (not designed here) &middot; 61.44 MHz</text>
 <text x="500.0" y="155.5" text-anchor="middle" font-size="9.5" fill="#5b6472">RV32IMC + Zicsr + Zicntr &middot; internal instruction and data memory &middot; UART0 prints every intermediate and final value &middot; GHDL-generated Verilog</text>
@@ -80,7 +84,7 @@
 <text x="22" y="282" text-anchor="start" font-size="10" font-weight="600" fill="#1c2b4a">HARDWARE &mdash; sample-rate data path, 122.88 MHz (2 &times; the core clock, same source, no asynchronous crossing) &middot; one RAT per build</text>
 <rect x="430" y="296" width="250" height="70" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
 <text x="555.0" y="322.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">register block</text>
-<text x="555.0" y="335.0" text-anchor="middle" font-size="9.5" fill="#5b6472">NCO step + sample index &middot; window start</text>
+<text x="555.0" y="335.0" text-anchor="middle" font-size="9.5" fill="#5b6472">NCO step + index &middot; window start &middot; capture start</text>
 <text x="555.0" y="348.0" text-anchor="middle" font-size="9.5" fill="#5b6472">5 result slots &middot; flags: late step, overwritten result</text>
 <rect x="190" y="296" width="190" height="70" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
 <text x="285.0" y="322.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">CP estimator (unchanged RTL)</text>
@@ -107,6 +111,13 @@
 <text x="292" y="378" text-anchor="start" font-size="9.5" fill="#5b6472">step, index</text>
 <text x="562" y="387" text-anchor="start" font-size="9.5" fill="#5b6472">peak, root, powers</text>
 <text x="386" y="324" text-anchor="start" font-size="9.5" fill="#5b6472">&tau;, Re, Im</text>
+<rect x="720" y="398" width="258" height="70" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
+<text x="849.0" y="424.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">capture buffer (new RTL)</text>
+<text x="849.0" y="437.0" text-anchor="middle" font-size="9.5" fill="#5b6472">NCO output from a given sample index</text>
+<text x="849.0" y="450.0" text-anchor="middle" font-size="9.5" fill="#5b6472">265 (LTE) / 804 (NR) samples, read by firmware</text>
+<path d="M404,433 V477 H700 V433 H718" fill="none" stroke="#1c2b4a" stroke-width="1.3" marker-end="url(#m2-arrow)" />
+<path d="M740,398 V331 H682" fill="none" stroke="#1c2b4a" stroke-width="1.3" marker-end="url(#m2-arrow)" />
+<text x="746" y="384" text-anchor="start" font-size="9.5" fill="#5b6472">samples</text>
 <rect x="800" y="296" width="178" height="70" rx="5" fill="#ffffff" stroke="#1c2b4a" stroke-width="1.3" />
 <text x="889.0" y="322.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1c2b4a">UART0 TX</text>
 <text x="889.0" y="335.0" text-anchor="middle" font-size="9.5" fill="#5b6472">decoded by the testbench</text>
@@ -116,12 +127,10 @@
 <text x="40" y="510" font-size="10" fill="#5b6472">connected and simulated (xsim, real firmware)</text>
 <rect x="322" y="500" width="12" height="12" fill="#f3f1ec" stroke="#1c2b4a" stroke-width="1.3" />
 <text x="340" y="510" font-size="10" fill="#5b6472">firmware step, runs in simulation</text>
-<rect x="572" y="500" width="12" height="12" fill="#ffffff" stroke="#5b6472" stroke-width="1.3" stroke-dasharray="4 3" />
-<text x="590" y="510" font-size="10" fill="#5b6472">planned</text>
 </g>
 </svg>
       </div>
-      <p class="diagram-caption">Solid: connected and simulated. Dashed: planned.</p>
+      <p class="diagram-caption">All blocks shown are connected and simulated.</p>
     </section>
 
     <section class="detail-section">
@@ -135,14 +144,59 @@
           <tr><td>SW</td><td>CFO angle and NCO step</td><td><strong>done</strong> &mdash; firmware, simulated</td></tr>
           <tr><td>SW</td><td>Hypothesis selection (multiples of 15 kHz), CP timing check</td><td><strong>done</strong> &mdash; firmware, simulated</td></tr>
           <tr><td>SW</td><td>Threshold decision (integer)</td><td><strong>done</strong> &mdash; firmware, simulated</td></tr>
-          <tr><td>SW</td><td>SSS</td><td>planned</td></tr>
-          <tr><td>SW</td><td>Cell ID</td><td>planned</td></tr>
+          <tr><td>HW</td><td>Capture buffer (NCO output from a given sample index)</td><td><strong>done</strong> &mdash; connected, simulated</td></tr>
+          <tr><td>SW</td><td>SSS (two DFTs, channel phase from the PSS, correlation with every hypothesis)</td><td><strong>done</strong> &mdash; firmware, simulated</td></tr>
+          <tr><td>SW</td><td>Cell ID, LTE subframe 0 / 5, frame timing</td><td><strong>done</strong> &mdash; firmware, simulated</td></tr>
         </tbody>
       </table>
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">4</span>Results &mdash; milestone 2 (full search)</h2>
+      <h2><span class="step-num">4</span>Results &mdash; milestone 3 (SSS and cell ID)</h2>
+      <table class="port-table">
+        <thead><tr><th></th><th>LTE</th><th>NR</th></tr></thead>
+        <tbody>
+          <tr><td>Real firmware in xsim: search, capture and SSS equal to the golden, cell ID correct</td><td>4 of 4 (subframes 5, 5, 0, 0)</td><td>2 of 2</td></tr>
+          <tr><td>Real firmware in xsim, noise only: &ldquo;not detected&rdquo; branch taken, no capture</td><td>1 of 1</td><td>&mdash;</td></tr>
+          <tr><td>Registers and capture buffer (Verilator, firmware C code as bus model): streams equal to the golden</td><td>100 of 100</td><td>100 of 100</td></tr>
+          <tr><td>Of these, low-SNR and noise-only streams: not detected / detected</td><td>32 / 8</td><td>33 / 7</td></tr>
+          <tr><td>Integer SSS golden, noiseless: all cell IDs right</td><td>504 &times; 2 subframes</td><td>1,008</td></tr>
+          <tr><td>Same C source on a PC: records equal to the integer golden</td><td>7,008 of 7,008</td><td>7,008 of 7,008</td></tr>
+          <tr><td>False alarms of the whole search on noise (target 0.0095)</td><td>18 / 2,000</td><td>14 / 2,000</td></tr>
+          <tr><td>SSS firmware cycles (61.44 MHz), measured</td><td>607,000 &ndash; 607,146</td><td>1,085,233 &ndash; 1,085,236</td></tr>
+          <tr><td>Timing, out-of-context on xc7z020, core included: worst setup slack, data clock (122.88 MHz)</td><td>+0.200 ns</td><td>+0.242 ns</td></tr>
+          <tr><td>Same run: worst setup slack, core clock (61.44 MHz)</td><td>+4.887 ns</td><td>+4.827 ns</td></tr>
+          <tr><td>LUT / FF / DSP, core included</td><td>9,418 / 7,238 / 12</td><td>16,626 / 11,126 / 12</td></tr>
+        </tbody>
+      </table>
+      <p><strong>SSS error rate among trials with a correct PSS</strong> (6,000 trials per RAT):</p>
+      <table class="port-table">
+        <thead><tr><th></th><th>Float, CFO from 1 period</th><th>Integer chain (CFO from 1 period)</th><th>Float, CFO from 3 periods</th><th>Integer &minus; 3-period float, 95% CI</th></tr></thead>
+        <tbody>
+          <tr><td>LTE, &minus;7.5 dB</td><td>0.0235</td><td>0.0243</td><td>0.0112</td><td>+0.0132 [+0.0099, +0.0164]</td></tr>
+          <tr><td>NR, &minus;9.8 dB</td><td>0.0332</td><td>0.0332</td><td>0.0235</td><td>+0.0097 [+0.0064, +0.0130]</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><strong>Judged criterion:</strong> integer against float with the same one-period CFO estimate &mdash; passed
+          (difference +0.0008 / +0.0000, upper limits 0.0017 / 0.0007 against 0.01).</li>
+        <li><strong>Against the three-period float the SSS error rate is higher;</strong> with that as the criterion LTE
+          would fail (upper limit 0.0164). Cause: the one-period CFO estimate, not the integer arithmetic.</li>
+        <li><strong>Record &mdash; first runs FAIL, kept:</strong> (1) one injected fault survived (capture-done flag not
+          cleared on a second capture); a ninth check was added and all 23 faults were then caught. (2) the first four
+          LTE streams in xsim all landed in subframe 0, because the choice ignored the firmware&rsquo;s UART time; two
+          streams were replaced. (3) the first noiseless LTE run did not cover both subframes for every cell ID (seed
+          mistake); corrected and run again.</li>
+        <li><strong>SSS cycles are 2.3&ndash;2.7 times the earlier estimate</strong> (226,000 / 468,000): the core is built
+          with an iterative multiplier and shifter. The SSS runs on a stored buffer, so no sample can be late.</li>
+        <li><strong>Timing:</strong> out-of-context, two related clocks, three periods each, worst of the three per
+          clock. Between the clocks: +0.586 / +0.971 ns (core &rarr; data), +1.483 / +1.836 ns (data &rarr; core). Hold met.</li>
+        <li><strong>Firmware:</strong> C, RV32IMC, 8,648 bytes of code.</li>
+      </ul>
+    </section>
+
+    <section class="detail-section">
+      <h2><span class="step-num">5</span>Results &mdash; milestone 2 (full search)</h2>
       <table class="port-table">
         <thead><tr><th></th><th>LTE</th><th>NR</th></tr></thead>
         <tbody>
@@ -171,7 +225,7 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">5</span>Results &mdash; milestone 1 (PSS correlator only)</h2>
+      <h2><span class="step-num">6</span>Results &mdash; milestone 1 (PSS correlator only)</h2>
       <ul>
         <li><strong>Firmware in xsim:</strong> outputs and decisions equal to the golden, LTE 10 of 10 and NR 10 of 10
           streams; 488 / 443 clock cycles from first read to decision; 2,312 bytes of code.</li>
@@ -186,26 +240,26 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">6</span>The core</h2>
+      <h2><span class="step-num">7</span>The core</h2>
       <p>
         The core is <a href="https://github.com/stnolting/neorv32">NEORV32</a> v1.14.0, an open-source RISC-V
         processor under the BSD-3-Clause licence. <strong>It was not designed in this project</strong> and is used
         unmodified. Its VHDL is converted to Verilog with GHDL. This project&rsquo;s own parts are the bus bridge, the
-        register block, the three signal-processing blocks and the firmware.
+        register block with the capture buffer, the three signal-processing blocks and the firmware.
       </p>
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">7</span>Limitations</h2>
+      <h2><span class="step-num">8</span>Limitations</h2>
       <ul>
         <li><strong>Not run on a board.</strong> Simulation, plus out-of-context implementation: no pins, no clock
           generator, ideal related clocks.</li>
-        <li><strong>No SSS,</strong> so no complete cell ID.</li>
-        <li><strong>&ldquo;Not detected&rdquo; is not exercised:</strong> every test stream is detected by the golden
-          model too.</li>
-        <li><strong>NR full search in xsim:</strong> two streams (100 in the faster register-level simulation).</li>
+        <li><strong>Synthetic streams only:</strong> no real captures; no PBCH / MIB.</li>
+        <li><strong>One build per RAT.</strong></li>
+        <li><strong>xsim with the real core:</strong> 5 LTE and 2 NR streams; the 100 streams per RAT run in the faster
+          register-level simulation.</li>
+        <li><strong>Not connected to this SoC:</strong> the L=2 front-end and the Wideband RTL of the ZedBoard project.</li>
         <li><strong>Code:</strong> private repository, available on request.</li>
-        <li><strong>Later:</strong> a vector extension and an NPU.</li>
       </ul>
       <div class="detail-links">
         <a href="index.html#fpga">Back to Projects →</a>
