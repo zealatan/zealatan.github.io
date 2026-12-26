@@ -180,8 +180,8 @@
       <ul>
         <li><strong>Judged criterion:</strong> integer against float with the same one-period CFO estimate &mdash; passed
           (difference +0.0008 / +0.0000, upper limits 0.0017 / 0.0007 against 0.01).</li>
-        <li><strong>Against the three-period float the SSS error rate is higher;</strong> with that as the criterion LTE
-          would fail (upper limit 0.0164). Cause: the one-period CFO estimate, not the integer arithmetic.</li>
+        <li><strong>Against the three-period float the SSS error rate is higher;</strong> with that as the criterion both
+          LTE and NR would fail (upper limits 0.0164 and 0.0130, both above 0.01). Cause: the one-period CFO estimate, not the integer arithmetic.</li>
         <li><strong>Record &mdash; first runs FAIL, kept:</strong> (1) one injected fault survived (capture-done flag not
           cleared on a second capture); a ninth check was added and all 23 faults were then caught. (2) the first four
           LTE streams in xsim all landed in subframe 0, because the choice ignored the firmware&rsquo;s UART time; two
