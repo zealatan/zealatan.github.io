@@ -152,7 +152,8 @@
           <tr><td>Firmware cycles, CP estimate ready &rarr; first NCO step written</td><td>1,692 &ndash; 1,769</td><td>1,627 &ndash; 1,632</td></tr>
           <tr><td>Cycles left before that deadline (tightest interval, measured minimum)</td><td>28,384</td><td>56,416</td></tr>
           <tr><td>Firmware cycles, read results &rarr; decision</td><td>4,986 &ndash; 5,000</td><td>6,934 &ndash; 6,946</td></tr>
-          <tr><td>Timing, out-of-context on xc7z020, core included: worst setup slack at 122.88 MHz</td><td>+0.328 ns</td><td>+0.257 ns</td></tr>
+          <tr><td>Timing, out-of-context on xc7z020, core included: worst setup slack, data clock (122.88 MHz)</td><td>+0.328 ns</td><td>+0.257 ns</td></tr>
+          <tr><td>Same run: worst setup slack, core clock (61.44 MHz)</td><td>+4.749 ns</td><td>+4.588 ns</td></tr>
           <tr><td>LUT / FF / DSP, core included</td><td>9,266 / 7,178 / 12</td><td>16,477 / 11,067 / 12</td></tr>
         </tbody>
       </table>
@@ -162,7 +163,9 @@
         <li><strong>NR in xsim:</strong> two streams with different roots, one at +35 kHz and one at &minus;12.5 kHz.</li>
         <li><strong>Injected connection faults:</strong> 13 of 13 caught (block order, window offset, step sign, late
           step, overwritten result and others).</li>
-        <li><strong>Timing:</strong> two related clocks, three periods each, worst of all shown; hold met.</li>
+        <li><strong>Timing:</strong> out-of-context, two related clocks, three periods each; the worst of the three is
+          shown per clock. Paths between the clocks: +1.279 / +0.749 ns (core &rarr; data), +3.014 / +2.617 ns (data
+          &rarr; core). Hold met.</li>
         <li><strong>Firmware:</strong> C, RV32IMC, 4,380 bytes of code. The core itself takes 1,939 LUT (LTE build).</li>
       </ul>
     </section>

@@ -51,7 +51,7 @@ export const sections = [
         metrics: [
           "xsim, real firmware at the real sample rate: LTE 10/10 and NR 2/2 searches equal the golden, 0 late NCO steps",
           "Core: open-source NEORV32 v1.14.0 (not designed here), AXI4-Lite registers",
-          "Timing closed out-of-context on xc7z020 with the core (+0.257 ns worst) · no board run, no SSS",
+          "Timing closed out-of-context on xc7z020 with the core: worst slack +0.257 ns (data clock), +4.588 ns (core clock) · no board run, no SSS",
         ],
         links: [
           { label: "Project details →", href: "project-riscv-soc.html" },
