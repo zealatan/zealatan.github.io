@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <title>Bumhee Lee | Wireless PHY Engineer — Algorithm to FPGA RTL and Over-the-air Measurement</title>
-  <meta name="description" content="Wireless PHY engineer — RF/DSP algorithm design (sync, channel estimation, radar sensing), FPGA RTL and verification, and over-the-air measurement. Portfolio of Bumhee Lee." />
+  <meta name="description" content="Wireless PHY engineer — RF/DSP algorithm design (sync, channel estimation), FPGA RTL and verification, and over-the-air measurement. Portfolio of Bumhee Lee." />
 
   <!-- Open Graph / Twitter (LinkedIn & social link previews) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Bumhee Lee — Portfolio" />
   <meta property="og:title" content="Bumhee Lee — Wireless PHY Engineer (Algorithm to FPGA RTL and Over-the-air Measurement)" />
-  <meta property="og:description" content="RF/DSP algorithm design (sync, channel estimation, OFDM radar sensing), FPGA RTL and verification, and over-the-air measurement." />
+  <meta property="og:description" content="RF/DSP algorithm design (sync, channel estimation), FPGA RTL and verification, and over-the-air measurement." />
   <meta property="og:url" content="https://zealatan.github.io/" />
   <meta property="og:image" content="https://zealatan.github.io/assets/photo.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -86,7 +86,7 @@
         <span class="badge">RISC-V SoC · HW/SW Split<span class="status-pill">in progress</span></span>
         <h3>LTE/NR Cell-Search SoC on RISC-V</h3>
         <p class="card-result">Per-sample operations (CP autocorrelation, NCO, PSS correlation, capture) run in dedicated RTL; occasional processing (CFO, hypothesis selection, threshold, SSS, cell ID) runs in NEORV32 firmware. In simulation the result equals the integer golden up to the cell ID.</p>
-        <div class="metric-row"><span class="metric">xsim, real firmware: cell ID equal to the golden and correct — LTE 4/4, NR 2/2</span><span class="metric">Worst setup slack, out-of-context on xc7z020 with the core: +0.200 ns (data clock, 122.88 MHz), +4.827 ns (core clock, 61.44 MHz)</span><span class="metric">Limits: simulation only · not run on a board · one build per RAT · core is open-source NEORV32 (not designed here)</span><span class="metric">Roadmap: PSS ✓ → CFO ✓ → cell ID ✓ → real captures → board → MIB</span></div>
+        <div class="metric-row"><span class="metric">Firmware revision 2 in xsim (real firmware on the core): cell ID equal to the golden and correct — LTE 2/2, NR 2/2</span><span class="metric">Worst setup slack of the two RATs, firmware revision 2, out-of-context on xc7z020 with the core: +0.184 ns (data clock, 122.88 MHz), +4.558 ns (core clock, 61.44 MHz)</span><span class="metric">Limits: simulation only · not run on a board · one build per RAT · core is open-source NEORV32 (not designed here)</span><span class="metric">Roadmap: PSS ✓ → CFO ✓ → cell ID ✓ (simulation) → real captures → board → MIB</span></div>
         
         
         

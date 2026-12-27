@@ -49,10 +49,10 @@ export const sections = [
         result:
           "Per-sample operations (CP autocorrelation, NCO, PSS correlation, capture) run in dedicated RTL; occasional processing (CFO, hypothesis selection, threshold, SSS, cell ID) runs in NEORV32 firmware. In simulation the result equals the integer golden up to the cell ID.",
         metrics: [
-          "xsim, real firmware: cell ID equal to the golden and correct — LTE 4/4, NR 2/2",
-          "Worst setup slack, out-of-context on xc7z020 with the core: +0.200 ns (data clock, 122.88 MHz), +4.827 ns (core clock, 61.44 MHz)",
+          "Firmware revision 2 in xsim (real firmware on the core): cell ID equal to the golden and correct — LTE 2/2, NR 2/2",
+          "Worst setup slack of the two RATs, firmware revision 2, out-of-context on xc7z020 with the core: +0.184 ns (data clock, 122.88 MHz), +4.558 ns (core clock, 61.44 MHz)",
           "Limits: simulation only · not run on a board · one build per RAT · core is open-source NEORV32 (not designed here)",
-          "Roadmap: PSS ✓ → CFO ✓ → cell ID ✓ → real captures → board → MIB",
+          "Roadmap: PSS ✓ → CFO ✓ → cell ID ✓ (simulation) → real captures → board → MIB",
         ],
         links: [
           { label: "Project details →", href: "project-riscv-soc.html" },

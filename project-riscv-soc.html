@@ -41,6 +41,7 @@
         firmware: the cell ID. The L=2 front-end and the Wideband RTL of the ZedBoard project are not connected to
         this SoC. Standard-waveform golden models and block RTL: <a href="project-zedboard-ofdm.html#multirat">Multi RAT tab</a>.
       </p>
+      <p><strong>Roadmap:</strong> PSS &#10003; &rarr; CFO &#10003; &rarr; cell ID &#10003; (simulation) &rarr; real captures &rarr; board &rarr; MIB.</p>
     </section>
 
     <section class="detail-section">
@@ -181,7 +182,8 @@
         <li><strong>Judged criterion:</strong> integer against float with the same one-period CFO estimate &mdash; passed
           (difference +0.0008 / +0.0000, upper limits 0.0017 / 0.0007 against 0.01).</li>
         <li><strong>Against the three-period float the SSS error rate is higher;</strong> with that as the criterion both
-          LTE and NR would fail (upper limits 0.0164 and 0.0130, both above 0.01). Cause: the one-period CFO estimate, not the integer arithmetic.</li>
+          LTE and NR would fail (upper limits 0.0164 and 0.0130, both above 0.01). Cause: the one-period CFO estimate, not the integer arithmetic.
+          <strong>Resolved in firmware revision 2</strong> (table below: upper limits 0.0016 and 0.0001).</li>
         <li><strong>Record &mdash; first runs FAIL, kept:</strong> (1) one injected fault survived (capture-done flag not
           cleared on a second capture); a ninth check was added and all 23 faults were then caught. (2) the first four
           LTE streams in xsim all landed in subframe 0, because the choice ignored the firmware&rsquo;s UART time; two
@@ -282,7 +284,7 @@
           results hold for that case only. Firmware revision 2 adds the term to the streams and the compensation to the firmware.</li>
         <li><strong>Clock error model:</strong> resampled synthetic streams, one oscillator for carrier and sampling, &plusmn;15 ppm.</li>
         <li><strong>One build per RAT.</strong></li>
-        <li><strong>xsim with the real core:</strong> 5 LTE and 2 NR streams; the 100 streams per RAT run in the faster
+        <li><strong>xsim with the real core:</strong> milestone 3: 5 LTE and 2 NR streams; firmware revision 2: 3 LTE and 2 NR streams. The 100 streams per RAT run in the faster
           register-level simulation.</li>
         <li><strong>Not connected to this SoC:</strong> the L=2 front-end and the Wideband RTL of the ZedBoard project.</li>
         <li><strong>Code:</strong> private repository, available on request.</li>
