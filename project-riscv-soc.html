@@ -193,6 +193,29 @@
           clock. Between the clocks: +0.586 / +0.971 ns (core &rarr; data), +1.483 / +1.836 ns (data &rarr; core). Hold met.</li>
         <li><strong>Firmware:</strong> C, RV32IMC, 8,648 bytes of code.</li>
       </ul>
+      <p><strong>Firmware revision 2</strong> (accelerator RTL unchanged; all criteria passed on the first judged run):</p>
+      <table class="port-table">
+        <thead><tr><th></th><th>LTE</th><th>NR</th></tr></thead>
+        <tbody>
+          <tr><td>SSS error rate: integer chain / float with CFO from 3 periods (6,000 trials)</td><td>0.0108 / 0.0105</td><td>0.0178 / 0.0195</td></tr>
+          <tr><td>Difference, 95% CI (criterion: upper limit &le; 0.01)</td><td>+0.0003 [&minus;0.0009, +0.0016]</td><td>&minus;0.0017 [&minus;0.0035, +0.0001]</td></tr>
+          <tr><td>Cell ID right at clock error &minus;15, &minus;10, 0, +10, +15 ppm (10 dB, 200 trials each)</td><td>200 / 200 at all five</td><td>200 / 200 at all five</td></tr>
+          <tr><td>Same trials without the timing-drift correction</td><td>200 at all five</td><td>114, 113, 200, 129, 0</td></tr>
+          <tr><td>Registers and capture buffer (Verilator): streams equal to the golden</td><td>100 of 100</td><td>100 of 100</td></tr>
+          <tr><td>Injected faults caught</td><td colspan="2">32 of 32</td></tr>
+          <tr><td>Real firmware in xsim: equal to the golden, cell ID correct</td><td>2 of 2, plus 1 noise-only</td><td>2 of 2 (non-zero carrier phase term)</td></tr>
+          <tr><td>SSS firmware cycles (milestone 3 &rarr; revision 2)</td><td>607,000 &rarr; 356,000</td><td>1,085,000 &rarr; 621,000</td></tr>
+          <tr><td>Timing, out-of-context: worst setup slack, data clock / core clock</td><td>+0.184 / +4.844 ns</td><td>+0.206 / +4.558 ns</td></tr>
+          <tr><td>LUT / FF / DSP, core included</td><td>9,451 / 7,205 / 16</td><td>16,665 / 11,093 / 16</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><strong>CFO:</strong> the CP estimate is repeated over five periods during the search and summed as a complex number.</li>
+        <li><strong>Timing drift:</strong> clock error = &minus;CFO / carrier frequency (one reference oscillator assumed); the capture start is moved by the drift. The sign is not yet checked on a real signal.</li>
+        <li><strong>NR carrier phase:</strong> a phase constant computed from the SSB frequency is applied between PSS and SSS; six frequencies with a non-zero constant tested.</li>
+        <li><strong>Core:</strong> single-cycle multiplier and barrel shifter enabled (4 more DSP blocks). Code 10,176 bytes.</li>
+        <li><strong>Frequency is a build-time constant:</strong> one firmware image per carrier.</li>
+      </ul>
     </section>
 
     <section class="detail-section">
@@ -255,6 +278,9 @@
         <li><strong>Not run on a board.</strong> Simulation, plus out-of-context implementation: no pins, no clock
           generator, ideal related clocks.</li>
         <li><strong>Synthetic streams only:</strong> no real captures; no PBCH / MIB.</li>
+        <li><strong>The NR streams of milestone 3 are synthetic signals whose carrier phase term is zero;</strong> its NR
+          results hold for that case only. Firmware revision 2 adds the term to the streams and the compensation to the firmware.</li>
+        <li><strong>Clock error model:</strong> resampled synthetic streams, one oscillator for carrier and sampling, &plusmn;15 ppm.</li>
         <li><strong>One build per RAT.</strong></li>
         <li><strong>xsim with the real core:</strong> 5 LTE and 2 NR streams; the 100 streams per RAT run in the faster
           register-level simulation.</li>
