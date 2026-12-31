@@ -223,7 +223,7 @@
         <li><strong>The xsim streams were chosen</strong> among those on which the golden finds every transmitted cell; they
           say nothing about the detection rate.</li>
         <li><strong>Firmware SSS in this build:</strong> 366,056 (LTE) / 651,712 (NR) cycles for one candidate, slightly more than in
-          the revision 2 build (&sect;5).</li>
+          the revision 2 build (&sect;6).</li>
       </ul>
       <p><strong>Limits of the engine:</strong></p>
       <ul>
@@ -237,8 +237,191 @@
       </ul>
     </section>
 
+    <section class="detail-section" id="where-sss">
+      <h2><span class="step-num">5</span>Where should SSS run? <span class="status-pill progress">simulated</span></h2>
+      <p>
+        The same SSS computation done three ways: by the firmware core, by a programmable vector unit, and by the dedicated engine of
+        &sect;4. All three give the integer golden&rsquo;s results bit for bit. The vector unit is a <strong>stand-alone
+        comparison: it is not integrated in this SoC</strong>.
+      </p>
+      <ul>
+        <li><strong>Vector unit:</strong> <a href="https://github.com/vproc/vicuna">Vicuna</a> (TU Wien) with the
+          <a href="https://github.com/lowRISC/ibex">Ibex</a> core (lowRISC). <strong>Both are open source and were not designed in this
+          project.</strong> Own parts: memories, DMA, SSS kernel and tests.</li>
+        <li><strong>Kernel:</strong> written for Vicuna and adapted to its behaviour; another vector processor would need its own
+          version and would give other numbers.</li>
+        <li><strong>Scope, the same for all three:</strong> from the samples in the buffer to the result records, with the
+          block&rsquo;s own memories. The sample buffer and the candidate list are left out everywhere, so the engine is smaller here
+          than in &sect;4.</li>
+      </ul>
+      <p><strong>Comparison, each block placed and routed alone</strong> (xc7z020, out-of-context):</p>
+      <table class="port-table">
+        <thead><tr><th></th><th>Firmware core (NEORV32)</th><th>Vector unit, 128 bit</th><th>Vector unit, 256 bit</th><th>SSS engine, 1 core (LTE / NR)</th></tr></thead>
+        <tbody>
+          <tr><td>Clock reached</td><td>142.9 MHz</td><td>56.8 MHz</td><td>58.8 MHz</td><td>142.9 / 144.9 MHz</td></tr>
+          <tr><td>LUT</td><td>2,126</td><td>13,931</td><td>21,697</td><td>2,074 / 1,863</td></tr>
+          <tr><td>DSP</td><td>4</td><td>10</td><td>19</td><td>4 / 4</td></tr>
+          <tr><td>LTE, one candidate</td><td>2.562 ms</td><td>0.304 ms</td><td>0.254 ms</td><td><strong>0.033 ms</strong></td></tr>
+          <tr><td>NR, one candidate</td><td>4.562 ms</td><td>0.450 ms</td><td>0.285 ms</td><td><strong>0.059 ms</strong></td></tr>
+          <tr><td>LTE, most candidates in 5 ms (calc)</td><td>1</td><td>16</td><td>20</td><td>152</td></tr>
+          <tr><td>NR, most candidates in 20 ms (calc)</td><td>4</td><td>45</td><td>72</td><td>337</td></tr>
+        </tbody>
+      </table>
+      <p class="result-note"><strong>Cycles come from RTL simulation, clocks from placing and routing each block alone; nothing was run on a board.</strong>
+        Times include copying the samples. <strong>calc</strong> = computing time only: the engine as built and the vector program
+        hold 16 candidates.</p>
+      <p><strong>Why these numbers differ from &sect;4:</strong> the cycles are the same, the clock is not. Alone, a block reaches a higher
+        clock than the one it runs at in the SoC.</p>
+      <table class="port-table">
+        <thead><tr><th></th><th>Firmware core, in the SoC</th><th>Firmware core, alone</th><th>SSS engine, in the SoC</th><th>SSS engine, alone</th></tr></thead>
+        <tbody>
+          <tr><td>Clock</td><td>61.44 MHz</td><td>142.9 MHz</td><td>122.88 MHz</td><td>142.9 / 144.9 MHz</td></tr>
+          <tr><td>LTE, one candidate</td><td>5.96 ms</td><td>2.562 ms</td><td>0.038 ms</td><td>0.033 ms</td></tr>
+          <tr><td>NR, one candidate</td><td>10.61 ms</td><td>4.562 ms</td><td>0.070 ms</td><td>0.059 ms</td></tr>
+          <tr><td>Most candidates per period, LTE / NR (calc)</td><td>0 / 1</td><td>1 / 4</td><td>130 / 286</td><td>152 / 337</td></tr>
+        </tbody>
+      </table>
+      <p class="result-note">The vector unit has no SoC column: it was never integrated. At 56.8 / 58.8 MHz it would not even reach the 61.44 MHz of the SoC&rsquo;s core clock and
+        would need a clock of its own.</p>
+      <div class="diagram-card">
+<svg viewBox="0 0 1000 470" role="img" aria-labelledby="sss-where-title">
+<title id="sss-where-title">Processing time against number of candidates, LTE and NR, logarithmic axes: the firmware core exceeds the period after 1 (LTE) or 4 (NR) candidates, the vector unit after 16 / 20 (LTE) or 45 / 72 (NR), the SSS engine after 152 (LTE) or 337 (NR)</title>
+<g font-family="IBM Plex Sans, sans-serif">
+<path d="M20,16 h26" stroke="#f47230" stroke-width="2" />
+<rect x="28.6" y="11.6" width="8.8" height="8.8" fill="#f47230" stroke="#ffffff" stroke-width="1.2"></rect>
+<text x="52" y="20" font-size="12" fill="#1c2b4a">firmware core (NEORV32)</text>
+<path d="M220,16 h26" stroke="#00b894" stroke-width="2" />
+<circle cx="233.0" cy="16.0" r="4.8" fill="#00b894" stroke="#ffffff" stroke-width="1.2"></circle>
+<text x="252" y="20" font-size="12" fill="#1c2b4a">vector unit, 128 bit</text>
+<path d="M420,16 h26" stroke="#f2a600" stroke-width="2" />
+<path d="M433.0,10.0 l6,6 l-6,6 l-6,-6 z" fill="#f2a600" stroke="#ffffff" stroke-width="1.2"></path>
+<text x="452" y="20" font-size="12" fill="#1c2b4a">vector unit, 256 bit</text>
+<path d="M620,16 h26" stroke="#257de0" stroke-width="2" />
+<path d="M633.0,10.2 l5.8,10.4 h-11.6 z" fill="#257de0" stroke="#ffffff" stroke-width="1.2"></path>
+<text x="652" y="20" font-size="12" fill="#1c2b4a">SSS engine, 1 core</text>
+<circle cx="26.0" cy="40.0" r="4.8" fill="#5b6472" stroke="#ffffff" stroke-width="1.2"></circle>
+<text x="38" y="44" font-size="11" fill="#5b6472">filled: clock cycles simulated</text>
+<circle cx="226.0" cy="40.0" r="4.8" fill="#ffffff" stroke="#5b6472" stroke-width="2"></circle>
+<text x="238" y="44" font-size="11" fill="#5b6472">open: calculated from them</text>
+<path d="M420,40 h26" stroke="#1c2b4a" stroke-width="1.4" stroke-dasharray="5 4" />
+<text x="452" y="44" font-size="11" fill="#5b6472">one period; a point above the line is too late</text>
+<text x="62" y="70" font-size="13" font-weight="600" fill="#1c2b4a">LTE &middot; period 5 ms</text>
+<path d="M62,371.3 h350" stroke="#e2e1da" stroke-width="1" /><text x="55" y="375.3" text-anchor="end" font-size="11" fill="#5b6472">0.1</text>
+<path d="M62,304.5 h350" stroke="#e2e1da" stroke-width="1" /><text x="55" y="308.5" text-anchor="end" font-size="11" fill="#5b6472">1</text>
+<path d="M62,237.7 h350" stroke="#e2e1da" stroke-width="1" /><text x="55" y="241.7" text-anchor="end" font-size="11" fill="#5b6472">10</text>
+<path d="M62,170.9 h350" stroke="#e2e1da" stroke-width="1" /><text x="55" y="174.9" text-anchor="end" font-size="11" fill="#5b6472">100</text>
+<path d="M62,104.1 h350" stroke="#e2e1da" stroke-width="1" /><text x="55" y="108.1" text-anchor="end" font-size="11" fill="#5b6472">1,000</text>
+<path d="M62,418 h350" stroke="#9aa3b2" stroke-width="1" />
+<text x="76.0" y="436" text-anchor="middle" font-size="11" fill="#5b6472">1</text>
+<text x="154.8" y="436" text-anchor="middle" font-size="11" fill="#5b6472">4</text>
+<text x="233.7" y="436" text-anchor="middle" font-size="11" fill="#5b6472">16</text>
+<text x="312.5" y="436" text-anchor="middle" font-size="11" fill="#5b6472">64</text>
+<text x="398.0" y="436" text-anchor="middle" font-size="11" fill="#5b6472">288</text>
+<text x="237" y="456" text-anchor="middle" font-size="11.5" fill="#5b6472">candidates in one period</text>
+<text x="55" y="82" text-anchor="end" font-size="11" fill="#5b6472">ms</text>
+<path d="M62,257.8 h350" stroke="#1c2b4a" stroke-width="1.4" stroke-dasharray="5 4" />
+<path d="M76.0,277.2 L154.8,237.0 L233.7,196.8 L312.5,156.6 L398.0,112.9" fill="none" stroke="#f47230" stroke-width="2" />
+<path d="M76.0,339.1 L154.8,299.2 L233.7,259.1 L312.5,218.9 L398.0,175.3" fill="none" stroke="#00b894" stroke-width="2" />
+<path d="M76.0,344.3 L154.8,304.5 L233.7,264.4 L312.5,224.2 L398.0,180.6" fill="none" stroke="#f2a600" stroke-width="2" />
+<path d="M76.0,403.5 L154.8,363.5 L233.7,323.1 L312.5,282.9 L398.0,239.3" fill="none" stroke="#257de0" stroke-width="2" />
+<rect x="71.6" y="272.8" width="8.8" height="8.8" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>LTE, firmware core (NEORV32), 1 candidate: 2.562 ms (simulated cycles)</title></rect>
+<rect x="150.4" y="232.6" width="8.8" height="8.8" fill="#ffffff" stroke="#f47230" stroke-width="2"><title>LTE, firmware core (NEORV32), 4 candidates: 10.250 ms (calculated)</title></rect>
+<rect x="229.3" y="192.4" width="8.8" height="8.8" fill="#ffffff" stroke="#f47230" stroke-width="2"><title>LTE, firmware core (NEORV32), 16 candidates: 40.998 ms (calculated)</title></rect>
+<rect x="308.1" y="152.2" width="8.8" height="8.8" fill="#ffffff" stroke="#f47230" stroke-width="2"><title>LTE, firmware core (NEORV32), 64 candidates: 163.993 ms (calculated)</title></rect>
+<rect x="393.6" y="108.5" width="8.8" height="8.8" fill="#ffffff" stroke="#f47230" stroke-width="2"><title>LTE, firmware core (NEORV32), 288 candidates: 737.969 ms (calculated)</title></rect>
+<circle cx="76.0" cy="339.1" r="4.8" fill="#00b894" stroke="#ffffff" stroke-width="1.2"><title>LTE, vector unit, 128 bit, 1 candidate: 0.304 ms (simulated cycles)</title></circle>
+<circle cx="154.8" cy="299.2" r="4.8" fill="#00b894" stroke="#ffffff" stroke-width="1.2"><title>LTE, vector unit, 128 bit, 4 candidates: 1.200 ms (simulated cycles)</title></circle>
+<circle cx="233.7" cy="259.1" r="4.8" fill="#00b894" stroke="#ffffff" stroke-width="1.2"><title>LTE, vector unit, 128 bit, 16 candidates: 4.785 ms (simulated cycles)</title></circle>
+<circle cx="312.5" cy="218.9" r="4.8" fill="#ffffff" stroke="#00b894" stroke-width="2"><title>LTE, vector unit, 128 bit, 64 candidates: 19.125 ms (calculated)</title></circle>
+<circle cx="398.0" cy="175.3" r="4.8" fill="#ffffff" stroke="#00b894" stroke-width="2"><title>LTE, vector unit, 128 bit, 288 candidates: 86.042 ms (calculated)</title></circle>
+<path d="M76.0,338.3 l6,6 l-6,6 l-6,-6 z" fill="#f2a600" stroke="#ffffff" stroke-width="1.2"><title>LTE, vector unit, 256 bit, 1 candidate: 0.254 ms (simulated cycles)</title></path>
+<path d="M154.8,298.5 l6,6 l-6,6 l-6,-6 z" fill="#f2a600" stroke="#ffffff" stroke-width="1.2"><title>LTE, vector unit, 256 bit, 4 candidates: 0.999 ms (simulated cycles)</title></path>
+<path d="M233.7,258.4 l6,6 l-6,6 l-6,-6 z" fill="#f2a600" stroke="#ffffff" stroke-width="1.2"><title>LTE, vector unit, 256 bit, 16 candidates: 3.981 ms (simulated cycles)</title></path>
+<path d="M312.5,218.2 l6,6 l-6,6 l-6,-6 z" fill="#ffffff" stroke="#f2a600" stroke-width="2"><title>LTE, vector unit, 256 bit, 64 candidates: 15.907 ms (calculated)</title></path>
+<path d="M398.0,174.6 l6,6 l-6,6 l-6,-6 z" fill="#ffffff" stroke="#f2a600" stroke-width="2"><title>LTE, vector unit, 256 bit, 288 candidates: 71.564 ms (calculated)</title></path>
+<path d="M76.0,397.7 l5.8,10.4 h-11.6 z" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>LTE, SSS engine, 1 core, 1 candidate: 0.033 ms (simulated cycles)</title></path>
+<path d="M154.8,357.7 l5.8,10.4 h-11.6 z" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>LTE, SSS engine, 1 core, 4 candidates: 0.131 ms (simulated cycles)</title></path>
+<path d="M233.7,317.3 l5.8,10.4 h-11.6 z" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>LTE, SSS engine, 1 core, 16 candidates: 0.526 ms (simulated cycles)</title></path>
+<path d="M312.5,277.1 l5.8,10.4 h-11.6 z" fill="#ffffff" stroke="#257de0" stroke-width="2"><title>LTE, SSS engine, 1 core, 64 candidates: 2.103 ms (calculated)</title></path>
+<path d="M398.0,233.5 l5.8,10.4 h-11.6 z" fill="#ffffff" stroke="#257de0" stroke-width="2"><title>LTE, SSS engine, 1 core, 288 candidates: 9.465 ms (calculated)</title></path>
+<text x="410.0" y="116.9" font-size="11.5" fill="#1c2b4a">firmware</text>
+<text x="410.0" y="177.9" font-size="11.5" fill="#1c2b4a">vector</text>
+<text x="410.0" y="190.9" font-size="11.5" fill="#1c2b4a">128 / 256</text>
+<text x="410.0" y="243.3" font-size="11.5" fill="#1c2b4a">engine</text>
+<text x="560" y="70" font-size="13" font-weight="600" fill="#1c2b4a">NR &middot; period 20 ms</text>
+<path d="M560,371.3 h350" stroke="#e2e1da" stroke-width="1" /><text x="553" y="375.3" text-anchor="end" font-size="11" fill="#5b6472">0.1</text>
+<path d="M560,304.5 h350" stroke="#e2e1da" stroke-width="1" /><text x="553" y="308.5" text-anchor="end" font-size="11" fill="#5b6472">1</text>
+<path d="M560,237.7 h350" stroke="#e2e1da" stroke-width="1" /><text x="553" y="241.7" text-anchor="end" font-size="11" fill="#5b6472">10</text>
+<path d="M560,170.9 h350" stroke="#e2e1da" stroke-width="1" /><text x="553" y="174.9" text-anchor="end" font-size="11" fill="#5b6472">100</text>
+<path d="M560,104.1 h350" stroke="#e2e1da" stroke-width="1" /><text x="553" y="108.1" text-anchor="end" font-size="11" fill="#5b6472">1,000</text>
+<path d="M560,418 h350" stroke="#9aa3b2" stroke-width="1" />
+<text x="574.0" y="436" text-anchor="middle" font-size="11" fill="#5b6472">1</text>
+<text x="652.8" y="436" text-anchor="middle" font-size="11" fill="#5b6472">4</text>
+<text x="731.7" y="436" text-anchor="middle" font-size="11" fill="#5b6472">16</text>
+<text x="810.5" y="436" text-anchor="middle" font-size="11" fill="#5b6472">64</text>
+<text x="896.0" y="436" text-anchor="middle" font-size="11" fill="#5b6472">288</text>
+<text x="735" y="456" text-anchor="middle" font-size="11.5" fill="#5b6472">candidates in one period</text>
+<text x="553" y="82" text-anchor="end" font-size="11" fill="#5b6472">ms</text>
+<path d="M560,217.6 h350" stroke="#1c2b4a" stroke-width="1.4" stroke-dasharray="5 4" />
+<path d="M574.0,260.5 L652.8,220.3 L731.7,180.0 L810.5,139.8 L896.0,96.2" fill="none" stroke="#f47230" stroke-width="2" />
+<path d="M574.0,327.7 L652.8,287.9 L731.7,247.8 L810.5,207.6 L896.0,164.0" fill="none" stroke="#00b894" stroke-width="2" />
+<path d="M574.0,340.9 L652.8,301.4 L731.7,261.4 L810.5,221.2 L896.0,177.6" fill="none" stroke="#f2a600" stroke-width="2" />
+<path d="M574.0,386.6 L652.8,346.3 L731.7,306.1 L810.5,265.8 L896.0,222.2" fill="none" stroke="#257de0" stroke-width="2" />
+<rect x="569.6" y="256.1" width="8.8" height="8.8" fill="#f47230" stroke="#ffffff" stroke-width="1.2"><title>NR, firmware core (NEORV32), 1 candidate: 4.562 ms (simulated cycles)</title></rect>
+<rect x="648.4" y="215.9" width="8.8" height="8.8" fill="#ffffff" stroke="#f47230" stroke-width="2"><title>NR, firmware core (NEORV32), 4 candidates: 18.248 ms (calculated)</title></rect>
+<rect x="727.3" y="175.6" width="8.8" height="8.8" fill="#ffffff" stroke="#f47230" stroke-width="2"><title>NR, firmware core (NEORV32), 16 candidates: 72.992 ms (calculated)</title></rect>
+<rect x="806.1" y="135.4" width="8.8" height="8.8" fill="#ffffff" stroke="#f47230" stroke-width="2"><title>NR, firmware core (NEORV32), 64 candidates: 291.967 ms (calculated)</title></rect>
+<rect x="891.6" y="91.8" width="8.8" height="8.8" fill="#ffffff" stroke="#f47230" stroke-width="2"><title>NR, firmware core (NEORV32), 288 candidates: 1,313.851 ms (calculated)</title></rect>
+<circle cx="574.0" cy="327.7" r="4.8" fill="#00b894" stroke="#ffffff" stroke-width="1.2"><title>NR, vector unit, 128 bit, 1 candidate: 0.450 ms (simulated cycles)</title></circle>
+<circle cx="652.8" cy="287.9" r="4.8" fill="#00b894" stroke="#ffffff" stroke-width="1.2"><title>NR, vector unit, 128 bit, 4 candidates: 1.771 ms (simulated cycles)</title></circle>
+<circle cx="731.7" cy="247.8" r="4.8" fill="#00b894" stroke="#ffffff" stroke-width="1.2"><title>NR, vector unit, 128 bit, 16 candidates: 7.056 ms (simulated cycles)</title></circle>
+<circle cx="810.5" cy="207.6" r="4.8" fill="#ffffff" stroke="#00b894" stroke-width="2"><title>NR, vector unit, 128 bit, 64 candidates: 28.196 ms (calculated)</title></circle>
+<circle cx="896.0" cy="164.0" r="4.8" fill="#ffffff" stroke="#00b894" stroke-width="2"><title>NR, vector unit, 128 bit, 288 candidates: 126.849 ms (calculated)</title></circle>
+<path d="M574.0,334.9 l6,6 l-6,6 l-6,-6 z" fill="#f2a600" stroke="#ffffff" stroke-width="1.2"><title>NR, vector unit, 256 bit, 1 candidate: 0.285 ms (simulated cycles)</title></path>
+<path d="M652.8,295.4 l6,6 l-6,6 l-6,-6 z" fill="#f2a600" stroke="#ffffff" stroke-width="1.2"><title>NR, vector unit, 256 bit, 4 candidates: 1.113 ms (simulated cycles)</title></path>
+<path d="M731.7,255.4 l6,6 l-6,6 l-6,-6 z" fill="#f2a600" stroke="#ffffff" stroke-width="1.2"><title>NR, vector unit, 256 bit, 16 candidates: 4.424 ms (simulated cycles)</title></path>
+<path d="M810.5,215.2 l6,6 l-6,6 l-6,-6 z" fill="#ffffff" stroke="#f2a600" stroke-width="2"><title>NR, vector unit, 256 bit, 64 candidates: 17.670 ms (calculated)</title></path>
+<path d="M896.0,171.6 l6,6 l-6,6 l-6,-6 z" fill="#ffffff" stroke="#f2a600" stroke-width="2"><title>NR, vector unit, 256 bit, 288 candidates: 79.483 ms (calculated)</title></path>
+<path d="M574.0,380.8 l5.8,10.4 h-11.6 z" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>NR, SSS engine, 1 core, 1 candidate: 0.059 ms (simulated cycles)</title></path>
+<path d="M652.8,340.5 l5.8,10.4 h-11.6 z" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>NR, SSS engine, 1 core, 4 candidates: 0.237 ms (simulated cycles)</title></path>
+<path d="M731.7,300.3 l5.8,10.4 h-11.6 z" fill="#257de0" stroke="#ffffff" stroke-width="1.2"><title>NR, SSS engine, 1 core, 16 candidates: 0.948 ms (simulated cycles)</title></path>
+<path d="M810.5,260.0 l5.8,10.4 h-11.6 z" fill="#ffffff" stroke="#257de0" stroke-width="2"><title>NR, SSS engine, 1 core, 64 candidates: 3.791 ms (calculated)</title></path>
+<path d="M896.0,216.4 l5.8,10.4 h-11.6 z" fill="#ffffff" stroke="#257de0" stroke-width="2"><title>NR, SSS engine, 1 core, 288 candidates: 17.058 ms (calculated)</title></path>
+<text x="908.0" y="100.2" font-size="11.5" fill="#1c2b4a">firmware</text>
+<text x="908.0" y="170.8" font-size="11.5" fill="#1c2b4a">vector</text>
+<text x="908.0" y="183.8" font-size="11.5" fill="#1c2b4a">128 / 256</text>
+<text x="908.0" y="226.2" font-size="11.5" fill="#1c2b4a">engine</text>
+</g>
+</svg>
+      </div>
+      <p class="diagram-caption">Processing time against number of candidates at the stand-alone clocks, sample copy included. Both axes are logarithmic.</p>
+      <p><strong>If a vector unit is already there for other work,</strong> SSS can borrow it. The engine is then needed only from the candidate
+        count at which the vector unit no longer finishes within one period (calculated):</p>
+      <table class="port-table">
+        <thead><tr><th>Share of the vector unit&rsquo;s time free for SSS</th><th>LTE, 128 bit</th><th>LTE, 256 bit</th><th>NR, 128 bit</th><th>NR, 256 bit</th></tr></thead>
+        <tbody>
+          <tr><td>100 %</td><td>from 17</td><td>from 21</td><td>from 46</td><td>from 73</td></tr>
+          <tr><td>50 %</td><td>from 9</td><td>from 11</td><td>from 23</td><td>from 37</td></tr>
+          <tr><td>25 %</td><td>from 5</td><td>from 6</td><td>from 12</td><td>from 19</td></tr>
+          <tr><td>10 %</td><td>from 2</td><td>from 2</td><td>from 5</td><td>from 8</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><strong>Built for SSS alone,</strong> Vicuna on this FPGA has no candidate count at which it wins: the engine is faster and
+          smaller from the first candidate.</li>
+        <li><strong>Borrowed,</strong> it is enough for a few cells, and it stays programmable. How much of its time a real modem leaves free
+          was not measured; no other workload was run on it.</li>
+        <li><strong>This is a result for Vicuna on an FPGA, not for vector processors in general.</strong> The kernel uses only 5.2 &ndash; 12.5 % of
+          the multiplier capacity (LTE 9.0 / 5.2 %, NR 12.5 / 9.7 % at 128 / 256 bit): correlation and maximum search hardly
+          multiply, and some operations handle one element per clock at any width.</li>
+        <li><strong>Twice the width does not halve the time:</strong> the kernel gets 1.16 times faster in LTE and 1.55 times in NR.</li>
+        <li><strong>Checks:</strong> 7,000 of 7,000 records per RAT equal to the golden at both widths. A first fault-injection run
+          failed because one fault had no effect on this core; it was replaced, all 8 were then caught, and the first result is kept.</li>
+      </ul>
+    </section>
+
     <section class="detail-section">
-      <h2><span class="step-num">5</span>Results &mdash; milestone 3 (SSS and cell ID)</h2>
+      <h2><span class="step-num">6</span>Results &mdash; milestone 3 (SSS and cell ID)</h2>
       <table class="port-table">
         <thead><tr><th></th><th>LTE</th><th>NR</th></tr></thead>
         <tbody>
@@ -306,7 +489,7 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">6</span>Results &mdash; milestone 2 (full search)</h2>
+      <h2><span class="step-num">7</span>Results &mdash; milestone 2 (full search)</h2>
       <table class="port-table">
         <thead><tr><th></th><th>LTE</th><th>NR</th></tr></thead>
         <tbody>
@@ -335,7 +518,7 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">7</span>Results &mdash; milestone 1 (PSS correlator only)</h2>
+      <h2><span class="step-num">8</span>Results &mdash; milestone 1 (PSS correlator only)</h2>
       <ul>
         <li><strong>Firmware in xsim:</strong> outputs and decisions equal to the golden, LTE 10 of 10 and NR 10 of 10
           streams; 488 / 443 clock cycles from first read to decision; 2,312 bytes of code.</li>
@@ -350,7 +533,7 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">8</span>The core</h2>
+      <h2><span class="step-num">9</span>The core</h2>
       <p>
         The core is <a href="https://github.com/stnolting/neorv32">NEORV32</a> v1.14.0, an open-source RISC-V
         processor under the BSD-3-Clause licence. <strong>It was not designed in this project</strong> and is used
@@ -360,7 +543,7 @@
     </section>
 
     <section class="detail-section">
-      <h2><span class="step-num">9</span>Limitations</h2>
+      <h2><span class="step-num">10</span>Limitations</h2>
       <ul>
         <li><strong>Not run on a board.</strong> Simulation, plus out-of-context implementation: no pins, no clock
           generator, ideal related clocks.</li>
