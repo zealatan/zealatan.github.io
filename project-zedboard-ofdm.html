@@ -570,7 +570,7 @@
         <p class="result-note">
           <strong>Status:</strong> the waveform layer and the PSS/SSS sequences are written and gated; the synchronization
           receiver and a fixed-point PSS correlator are done as golden models (&sect;4); PBCH has not started. A CFO path
-          is done as a fixed-point golden; its RTL (rev 2) is bit-exact with out-of-context timing met; rev 1 <strong>failed timing</strong> (&sect;6). <strong>CFO path, PSS correlator and SSS are connected in a RISC-V SoC and checked in simulation up to the cell ID; not run on a board</strong> (<a href="project-riscv-soc.html">RISC-V SoC page</a>). The PSS
+          is done as a fixed-point golden; its RTL (rev 2) is bit-exact with out-of-context timing met; rev 1 <strong>failed timing</strong> (&sect;6). <strong>CFO path, PSS correlator and a hardware SSS engine are connected in a RISC-V SoC and checked in simulation up to the cell ID; not run on a board</strong> (<a href="project-riscv-soc.html">RISC-V SoC page</a>). The PSS
           correlator with its peak statistics is also done as RTL &mdash; bit-exact to the golden on Verilator and xsim,
           out-of-context timing met on xc7z020 (&sect;5); it has not run on the board, and nothing has been measured on hardware. The waveform layer matches a separate direct-sum implementation of the
           specification equations and the srsRAN modulator/demodulator (executed; srsRAN covers LTE and NR &mu;=0 only); 15 of 15 injected faults are caught,
@@ -793,7 +793,7 @@
             <tr><td>Synchronization reference</td><td>64-tap preamble (ternary matched filter)</td><td>PSS / SSS</td></tr>
           </tbody>
         </table>
-        <p class="result-note"><strong>The board RTL does not process the second waveform; a separate PSS correlator RTL now does (&sect;5); the CFO path RTL is verified separately (&sect;6). In the <a href="project-riscv-soc.html">RISC-V SoC page</a> the CFO path, the PSS correlator and an SSS detector in firmware are connected and simulated up to the cell ID; not run on a board. A shared LTE/NR engine is not implemented.</strong></p>
+        <p class="result-note"><strong>The board RTL does not process the second waveform; a separate PSS correlator RTL now does (&sect;5); the CFO path RTL is verified separately (&sect;6). In the <a href="project-riscv-soc.html">RISC-V SoC page</a> the CFO path, the PSS correlator and a hardware SSS engine are connected and simulated up to the cell ID; not run on a board. A shared LTE/NR engine is not implemented.</strong></p>
 
         <h3>Done and not done</h3>
         <table class="port-table">
@@ -810,7 +810,7 @@
             <tr><td>PSS correlator and peak statistics RTL, one RAT per build</td><td><strong>done</strong> (Verilator and xsim bit-exact to the golden, OOC timing met; not run on the board &mdash; &sect;5)</td></tr>
             <tr><td>CFO path, fixed-point golden (CP autocorrelation, integer angle, NCO, 5-hypothesis search)</td><td><strong>done</strong> (golden model; first declaration <strong>FAIL</strong>, kept &mdash; &sect;6)</td></tr>
             <tr><td>CFO path RTL: CP accumulator and NCO, one RAT per build</td><td><strong>done</strong> (rev 2: Verilator and xsim bit-exact, OOC timing met; rev 1 timing <strong>FAIL</strong>, kept; not run on the board &mdash; &sect;6)</td></tr>
-            <tr><td>CFO path + PSS correlator + SSS (firmware) connected in a RISC-V SoC</td><td><strong>done in simulation</strong> (cell ID equal to the integer golden; not run on the board &mdash; <a href="project-riscv-soc.html">RISC-V SoC page</a>)</td></tr>
+            <tr><td>CFO path + PSS correlator + SSS (hardware engine) connected in a RISC-V SoC</td><td><strong>done in simulation</strong> (cell ID equal to the integer golden; not run on the board &mdash; <a href="project-riscv-soc.html">RISC-V SoC page</a>)</td></tr>
             <tr><td>Shared LTE/NR engine (one build for both)</td><td>planned &mdash; not implemented</td></tr>
             <tr><td>Cross-check against an independent open-source receiver</td><td>planned</td></tr>
           </tbody>
@@ -1248,7 +1248,7 @@
             24 (LTE) / 96 (NR) DSP48 for the multiplications.</li>
           <li><strong>Record:</strong> rev 1 failed timing (LTE WNS &asymp; &minus;7.7 ns) and missed the cycle budget
             (G + 5 per sample). Criteria unchanged; design revised to rev 2. Rev 1 results kept.</li>
-          <li><strong>Limits:</strong> ideal block AGC; CFO corrected in float before quantisation; no board run; no shared LTE/NR engine. CFO path, registers and SSS are connected in the <a href="project-riscv-soc.html">RISC-V SoC page</a> (simulation).</li>
+          <li><strong>Limits:</strong> ideal block AGC; CFO corrected in float before quantisation; no board run; no shared LTE/NR engine. CFO path, registers and a hardware SSS engine are connected in the <a href="project-riscv-soc.html">RISC-V SoC page</a> (simulation).</li>
         </ul>
       </section>
 

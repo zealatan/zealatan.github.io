@@ -47,12 +47,13 @@ export const sections = [
         status: "in progress",
         title: "LTE/NR Cell-Search SoC on RISC-V",
         result:
-          "Per-sample operations (CP autocorrelation, NCO, PSS correlation, capture) run in dedicated RTL; occasional processing (CFO, hypothesis selection, threshold, SSS, cell ID) runs in NEORV32 firmware. In simulation the result equals the integer golden up to the cell ID.",
+          "Per-sample operations (CP autocorrelation, NCO, PSS correlation) and an SSS engine for up to 16 candidate cells run in dedicated RTL; control and decisions (CFO, hypothesis selection, thresholds, cell ID) run in NEORV32 firmware. In simulation the result equals the integer golden up to the cell ID.",
         metrics: [
-          "Firmware revision 2 in xsim (real firmware on the core): cell ID equal to the golden and correct — LTE 2/2, NR 2/2",
-          "Worst setup slack of the two RATs, firmware revision 2, out-of-context on xc7z020 with the core: +0.184 ns (data clock, 122.88 MHz), +4.558 ns (core clock, 61.44 MHz)",
-          "Limits: simulation only · not run on a board · one build per RAT · core is open-source NEORV32 (not designed here)",
-          "Roadmap: PSS ✓ → CFO ✓ → cell ID ✓ (simulation) → real captures → board → MIB",
+          "SSS moved from firmware to hardware (simulated): 16 candidates in 0.61 ms (LTE, 5 ms period) / 1.12 ms (NR, 20 ms period); firmware needs 5.96 / 10.61 ms for one candidate",
+          "Engine RTL bit-equal to the golden on 120 periods per RAT; real firmware in xsim on one- and two-cell streams: cell IDs correct — LTE 2/2, NR 2/2",
+          "Worst setup slack, out-of-context on xc7z020 with the core (122.88 MHz): +0.197 ns LTE, +0.098 ns NR — thin margin",
+          "Limits: simulation only · not run on a board · at most 16 candidates, at most every second period · in 4 of 13 LTE test streams golden and hardware both miss cells · one build per RAT · core is open-source NEORV32 (not designed here)",
+          "Roadmap: PSS ✓ → CFO ✓ → SSS in hardware ✓ (all in simulation) → real captures → board → MIB",
         ],
         links: [
           { label: "Project details →", href: "project-riscv-soc.html" },
