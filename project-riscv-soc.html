@@ -269,7 +269,8 @@
       </table>
       <p class="result-note"><strong>Cycles come from RTL simulation, clocks from placing and routing each block alone; nothing was run on a board.</strong>
         Times include copying the samples. <strong>calc</strong> = computing time only: the engine as built and the vector program
-        hold 16 candidates.</p>
+        hold 16 candidates. The most candidates are calculated from unrounded times, with the setup time counted once, in the first
+        candidate; dividing the period by the one-candidate time shown gives slightly different numbers.</p>
       <p><strong>Why these numbers differ from &sect;4:</strong> the cycles are the same, the clock is not. Alone, a block reaches a higher
         clock than the one it runs at in the SoC.</p>
       <table class="port-table">
@@ -472,7 +473,7 @@
           <tr><td>Cell ID right at clock error &minus;15, &minus;10, 0, +10, +15 ppm (10 dB, 200 trials each)</td><td>200 / 200 at all five</td><td>200 / 200 at all five</td></tr>
           <tr><td>Same trials without the timing-drift correction</td><td>200 at all five</td><td>114, 113, 200, 129, 0</td></tr>
           <tr><td>Registers and capture buffer (Verilator): streams equal to the golden</td><td>100 of 100</td><td>100 of 100</td></tr>
-          <tr><td>Injected faults caught</td><td colspan="2">32 of 32</td></tr>
+          <tr><td>Injected faults caught (32 in total, each run on one build only)</td><td>30 of 30</td><td>2 of 2 (NR phase constant)</td></tr>
           <tr><td>Real firmware in xsim: equal to the golden, cell ID correct</td><td>2 of 2, plus 1 noise-only</td><td>2 of 2 (non-zero carrier phase term)</td></tr>
           <tr><td>SSS firmware cycles (milestone 3 &rarr; revision 2)</td><td>607,000 &rarr; 356,000</td><td>1,085,000 &rarr; 621,000</td></tr>
           <tr><td>Timing, out-of-context: worst setup slack, data clock / core clock</td><td>+0.184 / +4.844 ns</td><td>+0.206 / +4.558 ns</td></tr>

@@ -781,11 +781,11 @@
           </svg>
         </div>
 
-        <p class="diagram-caption">The PSS correlator RTL is drawn here; the CFO path RTL is in &sect;6. Everything else is the Python golden.</p>
+        <p class="diagram-caption">The PSS correlator RTL is drawn here; the CFO path RTL is in &sect;6 and the SSS engine RTL is on the <a href="project-riscv-soc.html">RISC-V SoC page</a> (simulation only). Everything else in the figure is the Python golden.</p>
 
         <h3>Two waveforms on this page</h3>
         <table class="port-table">
-          <thead><tr><th></th><th>Project waveform &mdash; processed by the board RTL</th><th>Standard LTE / NR &mdash; Python golden; PSS correlator RTL (&sect;5)</th></tr></thead>
+          <thead><tr><th></th><th>Project waveform &mdash; processed by the board RTL</th><th>Standard LTE / NR &mdash; Python golden; RTL for the PSS correlator (&sect;5), CFO path (&sect;6) and SSS (RISC-V SoC)</th></tr></thead>
           <tbody>
             <tr><td>Defined by</td><td>this project (<code>sync_top_l2.v</code> / <code>sync_top_l.v</code>, CFO micro-architecture note)</td><td>TS 36.211 / TS 38.211</td></tr>
             <tr><td>OFDM geometry</td><td>256 subcarriers, CP 32, symbol 288 samples, fixed for every symbol</td><td>LTE 15 kHz normal and extended CP; NR &mu;=0&ndash;3 normal CP; CP length varies by symbol (longer first symbol)</td></tr>
@@ -1186,7 +1186,7 @@
 
       <section class="detail-section">
         <h2><span class="step-num">4</span>Synchronization golden results</h2>
-        <p class="result-note"><strong>State: golden model complete; the PSS correlator RTL is in &sect;5, the CFO path in &sect;6; other RTL is not implemented.</strong> All numbers below are Python simulation; nothing here has run on silicon or on the board. The golden model and vectors are in a private repository, available on request (not the public repository).</p>
+        <p class="result-note"><strong>State: golden model complete; the PSS correlator RTL is in &sect;5, the CFO path in &sect;6, and a hardware SSS engine is on the <a href="project-riscv-soc.html">RISC-V SoC page</a> (simulation only); there is no other LTE / NR signal-processing RTL.</strong> All numbers below are Python simulation; nothing here has run on silicon or on the board. The golden model and vectors are in a private repository, available on request (not the public repository).</p>
 
         <h3>Synchronization receiver (floating point)</h3>
         <p>
@@ -1256,7 +1256,7 @@
         <h2><span class="step-num">6</span>CFO path <span class="status-pill">RTL verified &middot; OOC timing met</span></h2>
         <p class="result-note"><strong>State: fixed-point golden complete; RTL rev 2 is bit-exact to the golden and meets
           out-of-context timing (rev 1 failed timing, kept in the record).</strong> Simulation and out-of-context implementation only;
-          connected to the PSS correlator only in the <a href="project-riscv-soc.html">RISC-V SoC page</a> (simulation); not run on the board. Code: private repository, available on request.</p>
+          in the RISC-V SoC the CFO path, the PSS correlator and the SSS engine are all connected and simulated together (<a href="project-riscv-soc.html">RISC-V SoC page</a>); not run on the board. Code: private repository, available on request.</p>
         <div class="diagram-card">
 <svg viewBox="0 0 1000 516" role="img" aria-labelledby="cfo-arch-title">
 <title id="cfo-arch-title">CFO path: RTL computes the cyclic-prefix autocorrelation sums and applies an NCO correction; software computes the angle, the step and searches five hypotheses</title>
