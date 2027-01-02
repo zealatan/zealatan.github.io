@@ -520,6 +520,36 @@
       </p>
     </section>
 
+    <section class="detail-section" id="grid-explorer">
+      <h2>Grid explorer — 30 ms with SSB and two PRACH occasions</h2>
+      <p>
+        The figure above shows two slots. This one shows 30&nbsp;ms, so the periodic signals
+        appear too: the downlink <strong>SSB</strong> that a UE finds first, and the uplink
+        <strong>PRACH occasions</strong> where it may answer. Choose a channel, or move the
+        slider to open one slot.
+      </p>
+      <div class="rg-ctl" id="rg-views" role="group" aria-label="Channel to highlight"></div>
+      <div class="rg-ctl">
+        <label for="rg-slot">Slot</label>
+        <input id="rg-slot" type="range" min="0" max="29" step="1" value="0" />
+        <output for="rg-slot">slot 0</output>
+      </div>
+      <p class="rg-note" aria-live="polite"></p>
+      <div class="diagram-card" id="rg-overview"><noscript>This figure needs JavaScript.</noscript></div>
+      <div class="diagram-card" id="rg-detail"></div>
+      <div class="rg-key"></div>
+      <p>
+        The setting is an example: FDD, 15&nbsp;kHz subcarriers, 25&nbsp;PRB (5&nbsp;MHz), one SSB
+        every 20&nbsp;ms. PRACH uses format&nbsp;0 with configuration index&nbsp;14 of TS&nbsp;38.211
+        Table&nbsp;6.3.3.2-2: odd frames, subframe&nbsp;7, so this window has one occasion in slot&nbsp;7
+        and one in slot&nbsp;27. A UE that misses the first waits 20&nbsp;ms for the next. In those two
+        slots the 6&nbsp;PRB are kept free of PUSCH. The PUSCH and PUCCH allocations are made up for
+        the drawing, other downlink channels are left out, and uplink time is the gNB's own slot
+        timing, without propagation delay. The live simulator runs the PRACH and PUSCH chains, not
+        this 30&nbsp;ms schedule.
+      </p>
+    </section>
+
     <section class="detail-section">
       <h2>Where the 839 lives — chips vs subcarriers vs samples</h2>
       <div class="diagram-card">
@@ -840,5 +870,6 @@
     import { renderFooter } from "../assets/js/render.js?v=20261209c";
     renderFooter(document.getElementById("footer"), footerText);
   </script>
+  <script type="module" src="js/visualization/resource-grid.js"></script>
 </body>
 </html>
